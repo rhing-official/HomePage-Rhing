@@ -310,7 +310,7 @@ export default function Header() {
                 drawerX.jump(drawerX.get());
                 if (open) {
                     if (recedeRef.current.active) setRecedePhase("tilt"); // 指の位置から、全開の傾きまで動く
-                    setEdgeDragging(false); // 引き出した場合は、animate={{ x: 0 }} が、今の位置から全開まで動かす
+                    // edgeDragging は戻さない。戻すと、animate={{ x: 0 }} が遅れて再開し、直後の収納の引きと重なって、ドロワーが指に追従しなくなる。次に開く時の初期化は、onExitComplete が行う
                     animate(drawerX, 0, { type: "spring", damping: 25, restDelta: 0.5, restSpeed: 5 }); // 収納の途中で戻した場合は、animate の指定が変わらないので、ここで動かす
                 } else {
                     closeDrawer(); // 傾きは、指の位置から水平まで戻り、ドロワーは、今の位置から隠れる
@@ -358,6 +358,8 @@ export default function Header() {
             start = null;
         };
         const onStart = (e: TouchEvent) => {
+            // 前の引きが確定していないなら、先に確定する。しないと、draggingRef が true のまま残り、ドロワーが宙に浮く
+            if (dragging) finish(true);
             start = null;
             dragging = false;
             if (e.touches.length !== 1) return;
@@ -367,6 +369,8 @@ export default function Header() {
                 mode = "close";
             } else {
                 mode = "open";
+                // ピンチインで拡大している間は、横の払いは、拡大した画面の移動に使う。ドロワーは出さない
+                if ((window.visualViewport?.scale ?? 1) > 1.01) return;
                 if (t.clientX < window.innerWidth - EDGE_PX && ownsHorizontalSwipe(e.target)) return;
             }
             if (!hamburgerVisible()) return;
