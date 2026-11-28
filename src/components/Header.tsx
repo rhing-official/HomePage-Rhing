@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence, useDragControls, useMotionValue } from "framer-motion";
+import { motion, AnimatePresence, animate, useMotionValue } from "framer-motion";
 import ThemeToggle from "@/components/ThemeToggle";
 import { HEADER_BAR_SLOT_ID, usePhonePortrait } from "@/lib/usePhonePortrait";
 
@@ -92,14 +92,6 @@ function DrawerLink({
                 selected ? "text-on-surface" : "text-on-surface-variant/70"
             }`}
         >
-            {selected && (
-                <motion.span
-                    layoutId="drawer-marker"
-                    aria-hidden
-                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-on-surface"
-                    transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                />
-            )}
             {ripple > 0 &&
                 [0, 0.12].map((delay) => (
                     <motion.span
@@ -156,11 +148,32 @@ export default function Header() {
     const [selected, setSelected] = useState<string | null>(null);
     const pathname = usePathname();
     const router = useRouter();
-    const dragControls = useDragControls();
     // 画面の右端から引き出している間の、ドロワーの横位置（DRAWER_WIDTH で隠れ、0 で全開）。指に追従させる
     const drawerX = useMotionValue(DRAWER_WIDTH);
     const [edgeDragging, setEdgeDragging] = useState(false);
     // 指を押したまま滑らせて、項目を選ぶ操作の状態。axis は、最初の数ピクセルの動きで、縦（項目を選ぶ）か横（閉じる）かを決める
+    // 縦棒。項目の位置を測って、棒を1本だけ動かす（収支の月・年度の下線と同じ作り）。
+    // 以前の layoutId の共有レイアウト方式は、ドロワーが動いている間や、項目が現れる間の測り直しで、棒が下へ跳ねた
+    const railRef = useRef<HTMLDivElement>(null);
+    const barRef = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        const rail = railRef.current;
+        const bar = barRef.current;
+        if (!isOpen || !rail || !bar) return;
+        const el = selected ? rail.querySelector<HTMLElement>(`[data-drawer-href="${CSS.escape(selected)}"]`) : null;
+        if (!el) {
+            bar.style.opacity = "0";
+            return;
+        }
+        const place = (animated: boolean) => {
+            bar.style.transition = animated ? "transform 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s" : "none";
+            bar.style.transform = `translateY(${el.offsetTop + 8}px)`;
+            bar.style.height = `${el.offsetHeight - 16}px`;
+            bar.style.opacity = "1";
+        };
+        place(bar.dataset.placed === "1");
+        bar.dataset.placed = "1";
+    }, [selected, isOpen]);
     const scrubRef = useRef<{ x: number; y: number; axis: "none" | "scrub" | "close"; start: string | null; from: string | null; last: string | null } | null>(null);
     const phonePortrait = usePhonePortrait();
     // ページを傾ける動きは、スマホの縦画面だけ。動きを減らす設定は、見ない（2026-11-28、ユーザー指示）。
@@ -242,7 +255,7 @@ export default function Header() {
     // 途中で指を戻せば、そのまま指に追従して収納される。離した時に、半分を超えていたら開き、手前なら閉じる。速く払った時は、その向きに従う。
     // ハンバーガーが見えている幅だけで効く（PC用のナビバーや、画面が左右に分かれる端末では、ボタンが見えないので効かない）。
     // ページを傾ける動きは、離して開くと決まってから始める（傾きは時間で動くので、指には追従させない）。
-    const edgeRef = useRef<{ opened: boolean; begin: () => void; settle: (open: boolean) => void }>({ opened: false, begin: () => {}, settle: () => {} });
+    const edgeRef = useRef<{ opened: boolean; begin: () => void; beginClose: () => void; settle: (open: boolean) => void }>({ opened: false, begin: () => {}, beginClose: () => {}, settle: () => {} });
     useEffect(() => {
         edgeRef.current = {
             opened: isOpen,
@@ -275,14 +288,30 @@ export default function Header() {
                 setEdgeDragging(true);
                 setIsOpen(true);
             },
+            // 開いているドロワーを、右へ引いて収納する操作の始まり。位置は、今の位置（全開、または動いている途中）から引き継ぐ
+            beginClose: () => {
+                drawerX.stop();
+                const base = Math.min(Math.max(drawerX.get(), 0), DRAWER_WIDTH);
+                baseXRef.current = base;
+                drawerX.set(base);
+                if (recedeRef.current.active) {
+                    const html = document.documentElement;
+                    window.clearTimeout(recedeRef.current.timer);
+                    html.style.setProperty("--recede-progress", String(1 - base / DRAWER_WIDTH));
+                    html.dataset.recede = "drag";
+                }
+                // animate の指定は、外さない。外すと、framer が、隠れた位置（initial）へ向けて、勝手に動かし始める
+                draggingRef.current = true;
+            },
             settle: (open) => {
                 draggingRef.current = false;
+                // 指の速さを、ばねに引き継がない。引き継ぐと、開く時は全開の位置を行き過ぎ、閉じる時は逆向きに動いて、ドロワーが全開より左に描かれる。
+                // なお、行き過ぎを、値の変化の通知の中で止める作り（change の中で jump(0)）は、通知が入れ子になり、古い値が描画に残るので、使わない
+                drawerX.jump(drawerX.get());
                 if (open) {
                     if (recedeRef.current.active) setRecedePhase("tilt"); // 指の位置から、全開の傾きまで動く
-                    // 指の速さを、ばねに引き継がない。引き継ぐと、勢い良く払った時に、全開の位置を行き過ぎて、ドロワーの右端が見える。
-                    // なお、行き過ぎを、値の変化の通知の中で止める作り（change の中で jump(0)）は、通知が入れ子になり、古い値が描画に残るので、使わない
-                    drawerX.jump(drawerX.get());
-                    setEdgeDragging(false); // animate={{ x: 0 }} が、今の位置から全開まで動かす
+                    setEdgeDragging(false); // 引き出した場合は、animate={{ x: 0 }} が、今の位置から全開まで動かす
+                    animate(drawerX, 0, { type: "spring", damping: 25, restDelta: 0.5, restSpeed: 5 }); // 収納の途中で戻した場合は、animate の指定が変わらないので、ここで動かす
                 } else {
                     closeDrawer(); // 傾きは、指の位置から水平まで戻り、ドロワーは、今の位置から隠れる
                     // 退場するドロワーは、最後に描いた時の属性を保つので、ここで戻して良い。ドロワーが、まだ描かれていない時（速い払い）も、戻しておかないと、次に開く時に、位置が決まらなくなる
@@ -297,8 +326,10 @@ export default function Header() {
         const FLICK_PX_PER_S = 600; // これ以上の速さで払ったら、位置に関わらず、その向きに従う
         let start: { x: number; y: number } | null = null;
         let dragging = false;
-        let last = { x: 0, t: 0 };
+        let mode: "open" | "close" = "open"; // open: 閉じている所から引き出す。close: 開いているドロワーを、右へ引いて収納する
+        let samples: { x: number; t: number }[] = []; // 直近100ミリ秒の指の位置。速さは、この間の平均で出す（1コマだけだと、イベントの偏りで、大きくぶれる）
         let velocity = 0; // 右向きが正
+        let lastX = DRAWER_WIDTH; // 指が決めた、最後のドロワーの位置。離した時の判断は、アニメーションが書き換え得る drawerX ではなく、これで行う
         const hamburgerVisible = () =>
             (document.querySelector<HTMLElement>('button[aria-label^="メニューを"]')?.getClientRects().length ?? 0) > 0;
         // 指の動いた量だけ、ドロワーも動く（指を置いた位置に関わらず、最初は、隠れた位置から始まる）
@@ -312,11 +343,16 @@ export default function Header() {
             }
             return false;
         };
-        const finish = () => {
+        // cancelled: ブラウザや OS が操作を取り消した時（touchcancel など）。速さが信用できないので、位置だけで決める
+        const finish = (cancelled = false) => {
             if (dragging) {
                 dragging = false;
-                const x = drawerX.get();
-                const open = Math.abs(velocity) > FLICK_PX_PER_S ? velocity < 0 : x < DRAWER_WIDTH / 2;
+                const x = lastX;
+                drawerX.set(x);
+                let open: boolean;
+                if (cancelled) open = x < DRAWER_WIDTH / 2;
+                else if (Math.abs(velocity) > FLICK_PX_PER_S) open = velocity < 0;
+                else open = mode === "close" ? x < 40 : x < DRAWER_WIDTH / 2; // 収納は、40px以上引けば閉じる
                 edgeRef.current.settle(open);
             }
             start = null;
@@ -324,12 +360,18 @@ export default function Header() {
         const onStart = (e: TouchEvent) => {
             start = null;
             dragging = false;
-            if (e.touches.length !== 1 || edgeRef.current.opened) return;
+            if (e.touches.length !== 1) return;
             const t = e.touches[0];
-            if (t.clientX < window.innerWidth - EDGE_PX && ownsHorizontalSwipe(e.target)) return;
+            if (edgeRef.current.opened) {
+                // 開いている間は、画面のどこで始まった指も、収納の引きの対象（背景の押す範囲が全面を覆うので、ページ側の操作とは重ならない）
+                mode = "close";
+            } else {
+                mode = "open";
+                if (t.clientX < window.innerWidth - EDGE_PX && ownsHorizontalSwipe(e.target)) return;
+            }
             if (!hamburgerVisible()) return;
             start = { x: t.clientX, y: t.clientY };
-            last = { x: t.clientX, t: performance.now() };
+            samples = [{ x: t.clientX, t: e.timeStamp }];
             velocity = 0;
         };
         const onMove = (e: TouchEvent) => {
@@ -343,37 +385,85 @@ export default function Header() {
                     start = null;
                     return;
                 }
-                // 右へ動いた時は、ドロワーを開く操作ではない
-                if (dx > INTENT_PX) {
+                // 開く操作は左向き、収納の操作は右向き。逆向きは、この操作ではない
+                if (mode === "open" ? dx > INTENT_PX : dx < -INTENT_PX) {
                     start = null;
                     return;
                 }
-                if (dx > -INTENT_PX) return;
+                if (Math.abs(dx) < INTENT_PX) return;
                 dragging = true;
-                edgeRef.current.begin();
+                if (mode === "open") edgeRef.current.begin();
+                else edgeRef.current.beginClose();
+                lastX = baseXRef.current;
             }
             // ページが横に動かないよう、引き出している間は、ブラウザの既定の動きを止める
             if (e.cancelable) e.preventDefault();
-            const now = performance.now();
-            const dt = now - last.t;
-            if (dt > 0) velocity = ((t.clientX - last.x) / dt) * 1000;
-            last = { x: t.clientX, t: now };
+            const now = e.timeStamp; // 指が動いた時刻。処理が遅れて、まとめて届いても、速さがぶれない
+            samples.push({ x: t.clientX, t: now });
+            samples = samples.filter((s) => now - s.t <= 100);
+            const first = samples[0];
+            velocity = ((t.clientX - first.x) / Math.max(now - first.t, 16)) * 1000; // 16ミリ秒未満の短い間は、16ミリ秒として割る
             const x = fingerToX(t.clientX);
+            lastX = x;
             drawerX.set(x);
             document.documentElement.style.setProperty("--recede-progress", String(1 - x / DRAWER_WIDTH));
         };
         window.addEventListener("touchstart", onStart, { passive: true });
         window.addEventListener("touchmove", onMove, { passive: false });
-        window.addEventListener("touchend", finish, { passive: true });
-        window.addEventListener("touchcancel", finish, { passive: true });
+        const onEnd = () => finish(false);
+        const onCancel = () => finish(true);
+        window.addEventListener("touchend", onEnd, { passive: true });
+        window.addEventListener("touchcancel", onCancel, { passive: true });
+        window.addEventListener("blur", onCancel);
+        document.addEventListener("visibilitychange", onCancel);
         return () => {
             window.removeEventListener("touchstart", onStart);
             window.removeEventListener("touchmove", onMove);
-            window.removeEventListener("touchend", finish);
-            window.removeEventListener("touchcancel", finish);
+            window.removeEventListener("touchend", onEnd);
+            window.removeEventListener("touchcancel", onCancel);
+            window.removeEventListener("blur", onCancel);
+            document.removeEventListener("visibilitychange", onCancel);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // 横の払いを、ブラウザに取らせない（履歴の移動や横スクロールに奪われると、touchcancel や、止められない touchmove になり、ドロワーが乱れる）。
+    // ハンバーガーが見えている幅だけ。縦のスクロールとピンチは、そのまま
+    useEffect(() => {
+        const html = document.documentElement;
+        const update = () => {
+            const visible = (document.querySelector<HTMLElement>('button[aria-label^="メニューを"]')?.getClientRects().length ?? 0) > 0;
+            html.style.touchAction = visible ? "pan-y pinch-zoom" : "";
+        };
+        update();
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("resize", update);
+            html.style.touchAction = "";
+        };
+    }, []);
+
+    // 見張り。どの経路を通っても、閉じている間は「ドロワーは隠れ、ページは水平」、開いている間は「全開で、ページは傾く」に収束させる。
+    useEffect(() => {
+        const id = window.setInterval(() => {
+            if (draggingRef.current || exitingRef.current) return;
+            const html = document.documentElement;
+            const state = recedeRef.current;
+            if (!edgeRef.current.opened) {
+                if (drawerX.isAnimating()) return;
+                if (drawerX.get() !== DRAWER_WIDTH) drawerX.set(DRAWER_WIDTH);
+                if (state.active || html.dataset.recede) {
+                    window.clearTimeout(state.timer);
+                    state.active = false;
+                    endRecede(state.scrollY);
+                }
+            } else if (!drawerX.isAnimating() && drawerX.get() !== 0) {
+                drawerX.set(0);
+                if (state.active) setRecedePhase("tilt");
+            }
+        }, 400);
+        return () => window.clearInterval(id);
+    }, [drawerX]);
 
     // 項目を選ぶと、縦棒と輪の動きを見せてから、ドロワーを閉じる。
     const selectItem = (href: string) => {
@@ -396,8 +486,7 @@ export default function Header() {
             // 項目の外（余白）は、少し動いただけで、閉じる動きに入る。項目の上は、縦の項目移動を優先して、少し長く見る
             if (Math.hypot(dx, dy) < (s.start ? 8 : 3)) return;
             if (Math.abs(dx) > Math.abs(dy) && dx > 0) {
-                s.axis = "close";
-                dragControls.start(e);
+                s.axis = "close"; // 収納の引きは、window のタッチ処理が受け持つ
                 return;
             }
             s.axis = "scrub";
@@ -478,6 +567,7 @@ export default function Header() {
             <AnimatePresence
                 onExitComplete={() => {
                     exitingRef.current = false;
+                    drawerX.set(DRAWER_WIDTH); // 次に開く時は、必ず隠れた位置から
                     setEdgeDragging(false);
                 }}
             >
@@ -501,48 +591,25 @@ export default function Header() {
                           - 80px以上右へスワイプされたら自動的にメニューを閉じます（onDragEnd）。
                         */}
                         <motion.nav
-                            drag="x"
-                            dragControls={dragControls}
-                            dragListener={false}
-                            dragSnapToOrigin // 離した時に、閉じる条件を満たさなければ、元の位置へ戻る。閉じる時は、exit が後から上書きする
+                            data-drawer
                             onPointerDown={onScrubDown}
                             onPointerMove={onScrubMove}
                             onPointerUp={onScrubUp}
                             onPointerCancel={() => { scrubRef.current = null; }}
                             style={{ x: drawerX, y: "-50%", touchAction: "none" }} // 縦は、テキストの範囲だけの高さにして、画面の中央に置く
-                            dragConstraints={{ left: 0, right: 256 }} // メニュー幅分のみ右ドラッグを許可
-                            dragElastic={{ left: 0, right: 0.15 }}    // 引っ張ったときの心地よい弾力
-                            onDragStart={() => {
-                                // 収納する間も、ページを指に追従させる。全開の傾きと同じ値から始まるので、見た目は跳ねない
-                                draggingRef.current = true;
-                                const html = document.documentElement;
-                                if (recedeRef.current.active && html.dataset.recede === "tilt") {
-                                    html.style.setProperty("--recede-progress", String(1 - Math.min(Math.max(drawerX.get(), 0), DRAWER_WIDTH) / DRAWER_WIDTH));
-                                    html.dataset.recede = "drag";
-                                }
-                            }}
-                            onDragEnd={(event, info) => {
-                                draggingRef.current = false;
-                                // ゆっくりでも、右へ40px以上引いたら閉じる。速く払う動きなら、短くても閉じる
-                                if (info.offset.x > 40 || info.velocity.x > 500) {
-                                    closeDrawer();
-                                    return;
-                                }
-                                // 閉じずに戻る時は、ドロワーが戻りきるまで追従させる。念の為、戻りきった通知が無くても、tilt に戻す
-                                window.setTimeout(() => {
-                                    if (!draggingRef.current && document.documentElement.dataset.recede === "drag") setRecedePhase("tilt");
-                                }, 700);
-                            }}
+                            // 描画の位置は、どんな値が入っても、0〜全幅に絞る。ドロワーが、全開の位置より左に描かれることを、作りの上で無くす
+                            transformTemplate={({ x, y }) => `translateX(${Math.min(Math.max(Number.parseFloat(String(x ?? 0)) || 0, 0), DRAWER_WIDTH)}px) translateY(${y ?? "-50%"})`}
                             initial={{ x: DRAWER_WIDTH }}
                             animate={edgeDragging ? undefined : { x: 0 }} // 右端から引き出している間は、指が位置を決める
                             exit={{ x: DRAWER_WIDTH }}
-                            transition={{ type: "spring", damping: 25 }}
+                            transition={{ type: "spring", damping: 25, restDelta: 0.5, restSpeed: 5 }} // 残りが0.5px未満で止める。既定のままだと、見えない尾が長く続き、退場の完了が遅れる
                             /* 掴んでスライドできることが感覚的にわかるよう、カーソル表現を追加しています */
                             className="fixed top-1/2 right-0 w-64 bg-surface/80 backdrop-blur-md z-[80] p-10 flex flex-col gap-6 pointer-events-auto shadow-elevation-3 rounded-l-3xl border-y border-l border-outline-variant/60 text-on-surface cursor-grab active:cursor-grabbing select-none"
                         >
                             {/* 左端の細い縦線が、棒の通る線路。項目は、時間差を付けて、薄い状態から現れる */}
-                            <div className="relative flex flex-col gap-6">
+                            <div ref={railRef} className="relative flex flex-col gap-6">
                                 <span aria-hidden className="absolute left-0 inset-y-0 w-px bg-outline-variant" />
+                                <span ref={barRef} aria-hidden className="absolute left-0 top-0 w-[3px] rounded-full bg-on-surface opacity-0" />
                                 {navItems.map((item, index) => (
                                     <motion.div
                                         key={item.href}
