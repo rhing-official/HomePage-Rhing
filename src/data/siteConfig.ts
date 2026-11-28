@@ -1,5 +1,3 @@
-import { Github } from "lucide-react";
-
 export const siteConfig = {
     // ページごとのヘッダーカラー設定（一時的に全て #333333）
     headerColors: {

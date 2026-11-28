@@ -214,7 +214,6 @@ export default function HeroFloatingSection() {
 
                 // 飛散距離の計算
                 const initialX = leftVal !== undefined ? `${50 - leftVal}vw` : `${rightVal !== undefined ? rightVal - 50 : 0}vw`;
-                const initialY = `${40 - topVal * 0.8}vh`;
 
                 return (
                     <motion.div

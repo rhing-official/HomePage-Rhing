@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return routes.map((route) => ({
         url: `${baseUrl}${route.path}`,
         lastModified: currentDate,
-        changeFrequency: route.changefreq as any,
+        changeFrequency: route.changefreq as MetadataRoute.Sitemap[number]["changeFrequency"],
         priority: route.priority,
     }))
 }
