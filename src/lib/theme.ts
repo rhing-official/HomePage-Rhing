@@ -44,11 +44,16 @@ export function setPreference(pref: ThemePreference): void {
         applyTheme(pref);
         listeners.forEach((l) => l());
     };
-    // 切り替えの瞬間に、古い見た目が、にじんで消え、新しい見た目が、にじんで現れる（globals.cssの::view-transition-*）。
+    // 切り替えの瞬間に、新しい見た目が、行ごとに、上から順に、右から左へ現れる（line by line。globals.cssの::view-transition-*とtheme-flip）。
     // View Transitions APIに対応していないブラウザでは、その場で切り替える。
     // 動きを減らす設定（prefers-reduced-motion）は、見ない（2026-11-28、ユーザー指示。サイト内のアニメーションは、端末の設定に関わらず、全て実行する）。
     if (typeof document.startViewTransition === "function") {
-        document.startViewTransition(apply);
+        // 切り替えの間だけ、<html> に theme-flip を付ける。他の View Transition（上へ戻るなど）は、滲みのまま
+        const html = document.documentElement;
+        html.classList.add("theme-flip");
+        const transition = document.startViewTransition(apply);
+        const clear = () => html.classList.remove("theme-flip");
+        transition.finished.then(clear, clear);
     } else {
         apply();
     }

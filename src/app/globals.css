@@ -184,6 +184,71 @@
     animation-name: theme-blur-in;
 }
 
+/* モードの切り替えは、行ごとに、新しい見た目が、右から左へ現れる（line by line、2026-11-29、ユーザー指示）。
+   画面を 14 本の横帯に分け、上の帯から順に、少し遅れて、右から左へ広げる。古い見た目は、そのまま下に残る。
+   進み具合は、登録した数値 --theme-line-p（0 から 1）で持ち、::view-transition-new の mask に使う。
+   上の滲みは、上へ戻るボタンなど、他の View Transition が使う。切り替えの間だけ、<html> に theme-flip を付ける（lib/theme.ts） */
+@property --theme-line-p {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@keyframes theme-line-progress {
+    from {
+        --theme-line-p: 0;
+    }
+    to {
+        --theme-line-p: 1;
+    }
+}
+
+html.theme-flip::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-flip::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: theme-line-progress 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+    -webkit-mask-image:
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0000) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0000) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0538) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0538) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1077) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1077) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1615) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1615) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2154) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2154) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2692) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2692) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3231) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3231) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3769) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3769) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4308) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4308) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4846) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4846) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5385) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5385) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5923) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5923) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.6462) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.6462) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.7000) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.7000) * 100%), 100%));
+    mask-image:
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0000) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0000) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0538) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.0538) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1077) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1077) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1615) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.1615) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2154) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2154) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2692) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.2692) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3231) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3231) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3769) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.3769) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4308) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4308) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4846) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.4846) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5385) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5385) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5923) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.5923) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.6462) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.6462) * 100%), 100%)),
+        linear-gradient(to left, #000 clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.7000) * 100%), 100%), transparent clamp(0%, calc((var(--theme-line-p) * 1.7 - 0.7000) * 100%), 100%));
+    -webkit-mask-size: 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px);
+    mask-size: 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px), 100% calc(7.1429% + 3px);
+    -webkit-mask-position: 0 0.000%, 0 7.692%, 0 15.385%, 0 23.077%, 0 30.769%, 0 38.462%, 0 46.154%, 0 53.846%, 0 61.538%, 0 69.231%, 0 76.923%, 0 84.615%, 0 92.308%, 0 100.000%;
+    mask-position: 0 0.000%, 0 7.692%, 0 15.385%, 0 23.077%, 0 30.769%, 0 38.462%, 0 46.154%, 0 53.846%, 0 61.538%, 0 69.231%, 0 76.923%, 0 84.615%, 0 92.308%, 0 100.000%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+
 /* 画面遷移で、新しいページが滲んで現れる（template.tsx）。
    fill-modeをbackwardsにして、終わった後にfilterを残さない（残すと、中のposition: fixedの基準が変わる） */
 @keyframes page-blur-in {
