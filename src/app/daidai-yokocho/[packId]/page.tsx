@@ -100,10 +100,10 @@ export default async function StickerPackDetailPage({
                             )}
                         </div>
 
-                        <p className={`text-4xl font-bold ${priceClass}`}>{formatPackPrice(pack.price)}</p>
+                        <p className={`text-4xl font-bold ${priceClass} ${pack.price > 0 ? "embed-paid" : ""}`}>{formatPackPrice(pack.price)}</p>
 
                         {/* 購入パネル */}
-                        <div>
+                        <div className={pack.price > 0 ? "embed-paid" : undefined}>
                             <PurchaseButton packId={pack.id} extra={favoriteSlot} />
                         </div>
 

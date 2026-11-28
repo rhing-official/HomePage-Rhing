@@ -39,7 +39,7 @@ export default function StickerPackCard({
                 </div>
                 {/* 価格を一番上、その下にぺったん名。左端を揃える */}
                 <div className="px-6 pt-3 flex flex-col gap-1">
-                    <span className={`text-sm font-bold whitespace-nowrap ${pack.price === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                    <span className={`text-sm font-bold whitespace-nowrap ${pack.price === 0 ? "" : "embed-paid"} ${pack.price === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
                         {formatPackPrice(pack.price)}
                     </span>
                     <h2 className="text-base font-bold text-on-surface group-hover:text-blue-600 transition-colors truncate">

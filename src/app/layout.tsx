@@ -6,6 +6,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop"; // 🌟 復活
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { EMBED_INIT_SCRIPT } from "@/lib/embed";
+import EmbedAuth from "@/components/EmbedAuth";
 
 const kiwiMaru = Kiwi_Maru({
     weight: ["300", "400", "500"],
@@ -50,6 +52,8 @@ export default function RootLayout({
             <head>
                 {/* 描画の前に、保存済みの設定かOSの設定から、dark クラスを付ける（ライトで一瞬描かれてから暗くなる、ちらつきを避ける） */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+                {/* アプリ内のWebView（?embed=1）の時に、描画の前に`data-embed`を付け、アプリの明るさに合わせる。THEME_INIT_SCRIPTの後に置く */}
+                <script dangerouslySetInnerHTML={{ __html: EMBED_INIT_SCRIPT }} />
             </head>
             {/* 
               🌟 修正ポイント: 
@@ -68,7 +72,10 @@ export default function RootLayout({
                 />
 
                 {/* ヘッダーの読み込み */}
-                <Header />
+                <div className="embed-hide">
+                    <Header />
+                </div>
+                <EmbedAuth />
 
                 {/* メインコンテンツエリア */}
                 {/* ヘッダー（ロゴ・ナビ）がfixed/absoluteでドキュメントの流れから外れているため、ここで上余白を確保する */}
@@ -77,20 +84,26 @@ export default function RootLayout({
                 <div className="page-frame flex flex-grow flex-col">
                     <div className="page-shell relative flex flex-grow flex-col">
                         {/* ロゴは、ページの一部。ドロワーを開いて、ページが傾く時に、一緒に動く（page-shell が基準） */}
-                        <SiteLogo />
+                        <div className="embed-hide">
+                            <SiteLogo />
+                        </div>
                         <main className="flex-grow flex flex-col pt-28 lg:pt-40 fold:pt-12">
                             {children}
                         </main>
 
                         {/* フッターの読み込み */}
-                        <Footer />
+                        <div className="embed-hide">
+                            <Footer />
+                        </div>
                     </div>
                 </div>
 
                 {/* スクロールトップボタンの読み込み。ドロワーを開いた間、ページの傾きに追従させる為、枠と同じ動きをする専用の層に置く。
                     枠の中に置くと、傾きを解く瞬間に、置き場が付け替わって、1コマ消えて揺れる */}
                 <div className="page-overlay">
-                    <ScrollToTop />
+                    <div className="embed-hide">
+                        <ScrollToTop />
+                    </div>
                 </div>
             </body>
         </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { getAuth, onAuthStateChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, signInWithCustomToken, signOut as firebaseSignOut, type User } from "firebase/auth";
 import { firebaseApp } from "@/lib/firebase";
 
 export const auth = getAuth(firebaseApp);
@@ -33,5 +33,5 @@ export function signOut() {
     return firebaseSignOut(auth);
 }
 
-export { onAuthStateChanged };
+export { onAuthStateChanged, signInWithCustomToken };
 export type { User };

@@ -384,3 +384,13 @@
     mask-image: conic-gradient(transparent var(--wipe-a), #000 0);
     animation: chip-wipe-out 0.45s linear forwards;
 }
+
+/* アプリ内のWebView（横丁タブ、lib/embed.ts）。ヘッダー・フッター・ロゴを隠し、上の余白を詰める。
+   有料の価格と購入の導線は、ストア版の規約に合わせて隠す（アプリ内課金は別に作る） */
+html[data-embed] .embed-hide,
+html[data-embed] .embed-paid {
+    display: none !important;
+}
+html[data-embed] main {
+    padding-top: 1rem;
+}
