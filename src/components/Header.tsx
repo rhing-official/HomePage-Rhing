@@ -7,13 +7,6 @@ import { motion, AnimatePresence, animate, useMotionValue } from "framer-motion"
 import ThemeToggle from "@/components/ThemeToggle";
 import { HEADER_BAR_SLOT_ID, usePhonePortrait } from "@/lib/usePhonePortrait";
 
-const NavLink = ({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void }) => (
-    <Link href={href} onClick={onClick} className="group relative block py-3 px-4 font-bold text-on-surface hover:text-primary transition-colors">
-        {children}
-        <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-primary transition-all duration-300 ease-m3-standard group-hover:w-full"></span>
-    </Link>
-);
-
 const navItems = [
     { href: "/", label: "TOP" },
     { href: "/about", label: "ABOUT" },
@@ -89,7 +82,7 @@ function DrawerLink({
                 onSelect();
             }}
             className={`relative block py-3 px-5 font-bold tracking-[0.16em] transition-colors duration-300 ease-m3-standard ${
-                selected ? "text-on-surface" : "text-on-surface-variant/70"
+                selected ? "text-on-surface [@media(hover:hover)]:text-primary" : "text-on-surface-variant/70"
             }`}
         >
             {ripple > 0 &&
@@ -471,18 +464,41 @@ export default function Header() {
 
     // 項目を選ぶと、縦棒と輪の動きを見せてから、ドロワーを閉じる。
     const selectItem = (href: string) => {
+        pickedRef.current = true;
         setSelected(href);
         window.setTimeout(closeDrawer, DRAWER_SELECT_MS);
     };
 
     // 項目の上を指でなぞる間、棒が指に付いて動く。離した所の項目へ移る
-    const hrefAt = (x: number, y: number) =>
-        document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drawer-href]")?.dataset.drawerHref ?? null;
+    // 項目がある横の行は、左右の余白も含めて、全て、その項目として扱う（2026-11-29、ユーザー指示）。縦は、項目の間の隙間の半分まで含める。
+    // 横の位置は見ない。ドロワーの外へ出た指は、呼び出し側が、ドロワーの外として扱う
+    const rowAt = (y: number): HTMLElement | null => {
+        const nav = document.querySelector<HTMLElement>("nav[data-drawer]");
+        if (!nav) return null;
+        const items = Array.from(nav.querySelectorAll<HTMLElement>("[data-drawer-href]"));
+        for (let i = 0; i < items.length; i++) {
+            const r = items[i].getBoundingClientRect();
+            const next = items[i + 1]?.getBoundingClientRect();
+            const prev = items[i - 1]?.getBoundingClientRect();
+            const top = prev ? (prev.bottom + r.top) / 2 : r.top;
+            const bottom = next ? (r.bottom + next.top) / 2 : r.bottom;
+            if (y >= top && y < bottom) return items[i];
+        }
+        return null;
+    };
+    const hrefAt = (_x: number, y: number) => rowAt(y)?.dataset.drawerHref ?? null;
     const onScrubDown = (e: React.PointerEvent) => {
         scrubRef.current = { x: e.clientX, y: e.clientY, axis: "none", start: hrefAt(e.clientX, e.clientY), from: selected, last: null };
     };
+    // マウス（コンピューター）では、押さなくても、ポインターの下の項目が選ばれ、棒が追従する。離れると、今のページの項目へ戻る
+    const pickedRef = useRef(false);
     const onScrubMove = (e: React.PointerEvent) => {
         const s = scrubRef.current;
+        if (e.pointerType === "mouse" && e.buttons === 0 && !pickedRef.current) {
+            const href = hrefAt(e.clientX, e.clientY);
+            if (href) setSelected(href);
+            return;
+        }
         if (!s) return;
         if (s.axis === "none") {
             const dx = e.clientX - s.x;
@@ -512,6 +528,7 @@ export default function Header() {
             if (!href) setSelected(s.from);
             return;
         }
+        pickedRef.current = true;
         setSelected(href);
         if (href.startsWith("/")) router.push(href);
         else window.open(href, "_self");
@@ -527,27 +544,12 @@ export default function Header() {
             {/* ドロワーを開いている間は、背景の押す範囲（z-70）とドロワー（z-80）より手前に出して、モード切り替えなどを押せるようにする */}
             <header className={`fixed top-6 right-6 lg:right-8 ${isOpen ? "z-[90]" : "z-50"} pointer-events-none fold:hidden`}>
                 {/*
-                  🌟 変更：PC用のナビゲーションバーを美しい半透明のガラスデザインに変更
-                  - bg-surface-container-lowest/80, backdrop-blur-md, border-glass-edge/80
-                */}
-                <nav className="pointer-events-auto hidden hb:flex items-center bg-surface/80 backdrop-blur-md shadow-elevation-3 rounded-full px-6 py-2 border border-outline-variant/60">
-                    <NavLink href="/">TOP</NavLink>
-                    <NavLink href="/about">ABOUT</NavLink>
-                    <NavLink href="/services">SERVICES</NavLink>
-                    <NavLink href="/donate">DONATE</NavLink>
-                    <NavLink href="/financial">FINANCIAL</NavLink>
-                    <NavLink href="/daidai-yokocho">daidai横丁</NavLink>
-                    <NavLink href="https://note.com/rhing_official/all">NEWS</NavLink>
-                    <ThemeToggle className="ml-2" />
-                </nav>
-
-                {/*
                   🌟 変更：ハンバーガーボタンもガラス風デザインに変更
                   - bg-surface-container-lowest/80, backdrop-blur-sm, border-glass-edge/60, shadow-blue-300/10
                 */}
-                {/* 幅1500px未満（縦画面も横画面も）では、モード切り替えとハンバーガーを、1つのバーにする（daidai横丁のメニューと同じ作り）。
+                {/* 画面の幅に関わらず（2026-11-29、ユーザー指示）、モード切り替えとハンバーガーを、1つのバーにする（daidai横丁のメニューと同じ作り）。
                     daidai横丁のページでは、メニューのボタンが、左の場所に入る（DaidaiYokochoMenu.tsx） */}
-                <div className="relative hb:hidden pointer-events-auto flex items-center rounded-full bg-surface/80 backdrop-blur-md shadow-elevation-3 border border-outline-variant/60">
+                <div className="relative pointer-events-auto flex items-center rounded-full bg-surface/80 backdrop-blur-md shadow-elevation-3 border border-outline-variant/60">
                     <div id={HEADER_BAR_SLOT_ID} className="flex items-center" />
                     <div className="">
                         <ThemeToggle className="h-12 w-12" />
@@ -571,6 +573,7 @@ export default function Header() {
             <AnimatePresence
                 onExitComplete={() => {
                     exitingRef.current = false;
+                    pickedRef.current = false;
                     drawerX.set(DRAWER_WIDTH); // 次に開く時は、必ず隠れた位置から
                     setEdgeDragging(false);
                 }}
@@ -600,6 +603,14 @@ export default function Header() {
                             onPointerMove={onScrubMove}
                             onPointerUp={onScrubUp}
                             onPointerCancel={() => { scrubRef.current = null; }}
+                            onClick={(e) => {
+                                // 項目の文字の外（行の余白）を押した時も、その行の項目を押した扱いにする
+                                if ((e.target as Element).closest("a")) return;
+                                rowAt(e.clientY)?.click();
+                            }}
+                            onPointerLeave={(e) => {
+                                if (e.pointerType === "mouse" && !pickedRef.current && e.buttons === 0) selectCurrent();
+                            }}
                             style={{ x: drawerX, y: "-50%", touchAction: "none" }} // 縦は、テキストの範囲だけの高さにして、画面の中央に置く
                             // 描画の位置は、どんな値が入っても、0〜全幅に絞る。ドロワーが、全開の位置より左に描かれることを、作りの上で無くす
                             transformTemplate={({ x, y }) => `translateX(${Math.min(Math.max(Number.parseFloat(String(x ?? 0)) || 0, 0), DRAWER_WIDTH)}px) translateY(${y ?? "-50%"})`}
@@ -613,7 +624,7 @@ export default function Header() {
                             {/* 左端の細い縦線が、棒の通る線路。項目は、時間差を付けて、薄い状態から現れる */}
                             <div ref={railRef} className="relative flex flex-col gap-6">
                                 <span aria-hidden className="absolute left-0 inset-y-0 w-px bg-outline-variant" />
-                                <span ref={barRef} aria-hidden className="absolute left-0 top-0 w-[3px] rounded-full bg-on-surface opacity-0" />
+                                <span ref={barRef} aria-hidden className="absolute left-0 top-0 w-[3px] rounded-full bg-on-surface [@media(hover:hover)]:bg-primary opacity-0" />
                                 {navItems.map((item, index) => (
                                     <motion.div
                                         key={item.href}

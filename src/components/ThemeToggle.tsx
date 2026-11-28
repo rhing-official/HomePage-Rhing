@@ -20,9 +20,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         <button
             type="button"
             aria-label={dark ? "ライトに切り替える" : "ダークに切り替える"}
-            title={dark ? "ライトに切り替える" : "ダークに切り替える"}
             onClick={() => setPreference(dark ? "light" : "dark")}
-            className={`flex h-10 w-10 items-center justify-center rounded-full text-on-surface hover:bg-primary-container/60 hover:text-primary transition-colors ${className}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full text-on-surface ${className}`}
         >
             <Sun className="h-5 w-5 dark:hidden" aria-hidden />
             <Moon className="hidden h-5 w-5 dark:block" aria-hidden />

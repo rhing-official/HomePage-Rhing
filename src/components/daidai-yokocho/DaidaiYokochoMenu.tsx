@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
@@ -162,7 +162,7 @@ export default function DaidaiYokochoMenu() {
         await signOut();
     };
 
-    // ハンバーガーのバーが出ている画面（幅1500px未満の縦画面・横画面）では、ヘッダーの右上のバーの中（ハンバーガーとモード切り替えの左）へ入れて、1つのバーにする。
+    // ハンバーガーのバーが出ている画面（折りたたみ端末のサイドメニューの時を除く全ての画面）では、ヘッダーの右上のバーの中（ハンバーガーとモード切り替えの左）へ入れて、1つのバーにする。
     // それ以外では、今までどおり、ヘッダーの下に固定する
     const headerSlot = useSyncExternalStore(
         () => () => {},
@@ -170,10 +170,79 @@ export default function DaidaiYokochoMenu() {
         () => null,
     );
     const merged = useHeaderBarMerged(headerSlot);
+    // ヘッダーのバーへ入る時と、出る時に、横へ滑らせる（2026-11-29、ユーザー指示）。
+    // 幅は、固定の px ではなく、グリッドの列の 0fr と 1fr の間で動かす。入る間に、ログインの確認が終わって、お気に入りとカートが増えても、列が中身に合わせて伸びるので、途中で切れて、最後に飛ぶことが無い。
+    // 以前は、入る時に測った幅（ログインの確認前の、狭い幅）まで動かしていた。そのため、確認が終わると、増えた分が隠れ、終わった瞬間に、残りが一気に現れた。
+    // 入る: 列を 0fr から広げながら、右から滑り込む。バーは右端に固定なので、ハンバーガーとモード切り替えは、右へ寄った位置から、元の位置へ滑って戻る。
+    // 出る: このメニューは、ページの移動で、描画ごと消える。消える直前（layout effect の片付け。DOM を外す前）に、今の見た目を複製して、バーの中へ残し、その複製を畳んで消す。
+    const slideRef = useRef<HTMLDivElement>(null);
+    const slideElRef = useRef<HTMLElement | null>(null);
+    // ログインの確認と、プロフィールの読み込みが終わるまでは、畳んで隠したまま待つ。
+    // 待たずに入ると、動いている途中で、お気に入りとカートが現れ、バーの幅が、一気に増える。
+    const slideReady = authReady && !profileLoading;
+    const enteredRef = useRef(false);
+    useLayoutEffect(() => {
+        const wrap = slideRef.current;
+        const el = containerRef.current;
+        if (!merged || !wrap || !el) {
+            slideElRef.current = null;
+            return;
+        }
+        slideElRef.current = wrap;
+        // 一度入った後に、ログインやプロフィールの読み込みで、また待ち状態に戻っても、畳み直さない
+        if (enteredRef.current) return;
+        if (!slideReady) {
+            wrap.style.gridTemplateColumns = "0fr";
+            wrap.style.opacity = "0";
+            el.style.overflow = "hidden";
+            return;
+        }
+        enteredRef.current = true;
+        wrap.style.gridTemplateColumns = "";
+        wrap.style.opacity = "";
+        el.style.overflow = "hidden";
+        const anim = wrap.animate(
+            [
+                { gridTemplateColumns: "0fr", opacity: 0, transform: "translateX(32px)" },
+                { gridTemplateColumns: "1fr", opacity: 1, transform: "translateX(0)" },
+            ],
+            { duration: 1050, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+        );
+        const done = () => {
+            el.style.overflow = "";
+        };
+        anim.onfinish = done;
+        anim.oncancel = done;
+    }, [merged, slideReady]);
+    useLayoutEffect(() => {
+        const mountedAt = performance.now();
+        return () => {
+            // 開発モードの StrictMode は、描画の直後に、片付けを試しに呼ぶ。本当に消える時だけ、複製を残す
+            if (performance.now() - mountedAt < 100) return;
+            const wrap = slideElRef.current;
+            const parent = wrap?.parentElement;
+            if (!wrap || !parent) return;
+            const ghost = wrap.cloneNode(true) as HTMLElement;
+            ghost.setAttribute("aria-hidden", "true");
+            ghost.setAttribute("inert", "");
+            const inner = ghost.firstElementChild as HTMLElement | null;
+            if (inner) inner.style.overflow = "hidden";
+            parent.insertBefore(ghost, wrap);
+            const anim = ghost.animate(
+                [
+                    { gridTemplateColumns: "1fr", opacity: 1, transform: "translateX(0)" },
+                    { gridTemplateColumns: "0fr", opacity: 0, transform: "translateX(32px)" },
+                ],
+                { duration: 1050, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "forwards" },
+            );
+            anim.onfinish = () => ghost.remove();
+            anim.oncancel = () => ghost.remove();
+        };
+    }, []);
     const dividerClass = merged ? "block h-6 w-px bg-outline/80" : "block h-px w-6 md:h-6 md:w-px bg-outline/80";
 
-    const bar = (
-        <div ref={containerRef} className={merged ? "flex items-center" : "recede-hide fixed top-24 right-6 lg:top-28 lg:right-8 z-40"}>
+    const core = (
+        <div ref={containerRef} className={merged ? "flex min-w-0 items-center" : "recede-hide fixed top-24 right-6 lg:top-28 lg:right-8 z-40"}>
             {/* 入った時は、開いた一覧の位置の基準を、ヘッダーのバー（relative）にする。基準を、この中に置かない */}
             <div className={merged ? "flex items-center" : "relative"}>
                     {/* お気に入り・カート・アカウントを1つのバーにする（モバイルは縦、PCは横）。お気に入りとカートは、ログイン中だけ */}
@@ -441,6 +510,13 @@ export default function DaidaiYokochoMenu() {
                 </AnimatePresence>
                 </div>
             </div>
+    );
+    const bar = merged ? (
+        <div ref={slideRef} className="grid grid-cols-[1fr]">
+            {core}
+        </div>
+    ) : (
+        core
     );
 
     return (

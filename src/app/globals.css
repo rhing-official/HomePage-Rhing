@@ -11,14 +11,6 @@
     }
 }
 
-/* ヘッダーを、PC用のナビバーにする幅。これ未満は、全て、ハンバーガーのバー（縦画面も横画面も同じ）。
-   hb: 幅1500px以上（2026-11-28、ユーザー指示）。画面が左右2つに分かれる端末は、fold が優先でヘッダーごと隠れる（Header.tsx） */
-@custom-variant hb {
-    @media (min-width: 1500px) {
-        @slot;
-    }
-}
-
 :root {
     /* サイドメニューの幅と、ページ本体の開始位置。ヒンジで分かれる端末では、左の画面にメニューを置き、右の画面から本文を始める */
     --fold-menu-width: 14rem;
@@ -233,15 +225,44 @@
 /* ヒーローのカード（14枚）の背景のぼかしは、スマホの縦画面では付けない。
    ドロワーを閉じて、傾きを解く時に、ぼかしが戻る瞬間の再描画で、1コマが約100ミリ秒になり、引っ掛かった（2026-11-28、計測）。
    半透明の白い縁の中のぼかしで、外しても、見た目の差は、ほぼ無い */
-@media (max-width: 1499.98px) and ((orientation: portrait) or (min-height: 600px)) {
+@media ((orientation: portrait) or (min-height: 600px)) {
     .hero-card {
         backdrop-filter: none;
     }
 }
 
-@media (max-width: 1499.98px) and ((orientation: portrait) or (min-height: 600px)) {
+@media ((orientation: portrait) or (min-height: 600px)) {
     html[data-recede] body {
         background: var(--color-surface-container-high);
+    }
+    /* 傾いたページの後ろに敷く絵。ページの枠（z-index 20）より奥、画面に固定。
+       元の絵は白い紙に円が描かれているので、円で切り抜く。濃さは、傾きと同じ値（--recede-progress）に追従する */
+    html[data-recede]::before {
+        content: "";
+        position: fixed;
+        z-index: 10;
+        top: 50%;
+        /* 円の直径は 160vmin。絵の中の少女（円の左から約68%）が、画面の幅の約70%の所に来るように置く */
+        left: calc(70vw - 109vmin);
+        width: 160vmin;
+        height: 160vmin;
+        transform: translateY(-50%);
+        background: url("/illustrations/drawer-background.webp") center / cover no-repeat;
+        clip-path: circle(49.5%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.45s var(--ease-m3-standard);
+    }
+    html[data-recede="tilt"]::before {
+        opacity: 0.9;
+    }
+    html[data-recede="drag"]::before {
+        transition: none;
+        opacity: calc(var(--recede-progress, 0) * 0.9);
+    }
+    .dark html[data-recede]::before,
+    html.dark[data-recede]::before {
+        filter: brightness(0.75);
     }
     /* ページの枠と、ボタンの層は、同じ傾きで動かす */
     html[data-recede] :is(.page-frame, .page-overlay) {
