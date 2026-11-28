@@ -236,22 +236,39 @@
         background: var(--color-surface-container-high);
     }
     /* 傾いたページの後ろに敷く絵。ページの枠（z-index 20）より奥、画面に固定。
-       元の絵は白い紙に円が描かれているので、円で切り抜く。濃さは、傾きと同じ値（--recede-progress）に追従する */
+       絵は白い紙の四角なので、角を少し丸める。濃さは、傾きと同じ値（--recede-progress）に追従する */
     html[data-recede]::before {
         content: "";
         position: fixed;
         z-index: 10;
         top: 50%;
-        /* 円の直径は 160vmin。絵の中の少女（円の左から約68%）が、画面の幅の約70%の所に来るように置く */
-        left: calc(70vw - 109vmin);
-        width: 160vmin;
-        height: 160vmin;
+        /* 絵の一辺は、画面の縦横比ごとの拡大率（--drawer-bg-size、下の @media で決める）。絵の中の鳥（左から約64%）が、画面の幅の約70%の所に来るように置く */
+        --drawer-bg-size: 160vmin;
+        left: calc(70vw - 0.64 * var(--drawer-bg-size));
+        width: var(--drawer-bg-size);
+        height: var(--drawer-bg-size);
         transform: translateY(-50%);
         background: url("/illustrations/drawer-background.webp") center / cover no-repeat;
-        clip-path: circle(49.5%);
+        border-radius: 3%;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.45s var(--ease-m3-standard);
+    }
+    /* 縦横比（幅÷高さ）ごとの、絵の大きさ。傾いたページの後ろに見える面の形が、縦横比で変わるため。値は仮で、実機を見て決める */
+    @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+        html[data-recede]::before {
+            --drawer-bg-size: 140vmin; /* タブレットの縦画面など */
+        }
+    }
+    @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+        html[data-recede]::before {
+            --drawer-bg-size: 100vmin; /* タブレットの横画面など */
+        }
+    }
+    @media (min-aspect-ratio: 3/2) {
+        html[data-recede]::before {
+            --drawer-bg-size: 90vmin; /* PCの横長の画面 */
+        }
     }
     html[data-recede="tilt"]::before {
         opacity: 0.9;
