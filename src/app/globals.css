@@ -249,6 +249,15 @@ html.theme-flip::view-transition-new(root) {
     mask-repeat: no-repeat;
 }
 
+/* ドロワーの縦の位置。タッチの端末は、親指が届く、画面の中央（Header.tsx の top-1/2 と、既定の --drawer-y: -50%）。
+   マウスなどの、ホバーできる端末（PC）は、ハンバーガーから遠いので、ヘッダーのバーの真下へ上寄せする（2026-11-29、ユーザー指示） */
+@media (hover: hover) and (pointer: fine) {
+    nav[data-drawer] {
+        top: 5.5rem;
+        --drawer-y: 0px;
+    }
+}
+
 /* 画面遷移で、新しいページが滲んで現れる（template.tsx）。
    fill-modeをbackwardsにして、終わった後にfilterを残さない（残すと、中のposition: fixedの基準が変わる） */
 @keyframes page-blur-in {

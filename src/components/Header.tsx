@@ -82,7 +82,7 @@ function DrawerLink({
                 onSelect();
             }}
             className={`relative block py-3 px-5 font-bold tracking-[0.16em] transition-colors duration-300 ease-m3-standard ${
-                selected ? "text-on-surface [@media(hover:hover)]:text-primary" : "text-on-surface-variant/70"
+                selected ? "text-primary" : "text-on-surface-variant/70"
             }`}
         >
             {ripple > 0 &&
@@ -425,17 +425,23 @@ export default function Header() {
     }, []);
 
     // 横の払いを、ブラウザに取らせない（履歴の移動や横スクロールに奪われると、touchcancel や、止められない touchmove になり、ドロワーが乱れる）。
-    // ハンバーガーが見えている幅だけ。縦のスクロールとピンチは、そのまま
+    // ハンバーガーが見えている幅だけ。縦のスクロールとピンチは、そのまま。
+    // ピンチインで拡大している間は、この制限を外す。pan-y のままだと、拡大した画面を、横にも斜めにも動かせない（2026-11-29、ユーザー報告）。
+    // 拡大中は、横の払いでドロワーを開かない（onStart）ので、ブラウザに任せて問題が無い
     useEffect(() => {
         const html = document.documentElement;
+        const vv = window.visualViewport;
         const update = () => {
             const visible = (document.querySelector<HTMLElement>('button[aria-label^="メニューを"]')?.getClientRects().length ?? 0) > 0;
-            html.style.touchAction = visible ? "pan-y pinch-zoom" : "";
+            const zoomed = (vv?.scale ?? 1) > 1.01;
+            html.style.touchAction = visible && !zoomed ? "pan-y pinch-zoom" : "";
         };
         update();
         window.addEventListener("resize", update);
+        vv?.addEventListener("resize", update);
         return () => {
             window.removeEventListener("resize", update);
+            vv?.removeEventListener("resize", update);
             html.style.touchAction = "";
         };
     }, []);
@@ -611,9 +617,9 @@ export default function Header() {
                             onPointerLeave={(e) => {
                                 if (e.pointerType === "mouse" && !pickedRef.current && e.buttons === 0) selectCurrent();
                             }}
-                            style={{ x: drawerX, y: "-50%", touchAction: "none" }} // 縦は、テキストの範囲だけの高さにして、画面の中央に置く
+                            style={{ x: drawerX, touchAction: "none" }} // 縦は、テキストの範囲だけの高さにして、画面の中央に置く。ホバーできる端末（PC）だけ、上寄せ（globals.css の nav[data-drawer]）
                             // 描画の位置は、どんな値が入っても、0〜全幅に絞る。ドロワーが、全開の位置より左に描かれることを、作りの上で無くす
-                            transformTemplate={({ x, y }) => `translateX(${Math.min(Math.max(Number.parseFloat(String(x ?? 0)) || 0, 0), DRAWER_WIDTH)}px) translateY(${y ?? "-50%"})`}
+                            transformTemplate={({ x }) => `translateX(${Math.min(Math.max(Number.parseFloat(String(x ?? 0)) || 0, 0), DRAWER_WIDTH)}px) translateY(var(--drawer-y, -50%))`}
                             initial={{ x: DRAWER_WIDTH }}
                             animate={edgeDragging ? undefined : { x: 0 }} // 右端から引き出している間は、指が位置を決める
                             exit={{ x: DRAWER_WIDTH }}
