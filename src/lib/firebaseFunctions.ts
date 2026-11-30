@@ -194,7 +194,7 @@ export async function finishPasskeyRecovery(data: {
 }
 
 // 意匠の投稿を提出する。素材は、先にStorageの themePackSubmissions/{uid}/{submissionId}/ へ置いておく。
-// サーバーが素材を再検査し、投稿数（1人5件）を確かめる。TODO: サーバー側は未実装（文書/意匠_サーバー側の変更案.md の3）。
+// サーバーが素材を再検査し、投稿数（1人5件）を確かめる。TODO: サーバー側は未実装（文書/直近/意匠_サーバー側の変更案.md の3）。
 export async function submitThemePack(data: {
     submissionId: string;
     rightsAccepted: true;

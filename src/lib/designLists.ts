@@ -5,7 +5,7 @@ import { timestampToMillis } from "@/lib/mixedList";
 
 // 意匠のお気に入りとカート。ぺったんの favorites.ts・cart.ts と同じ作りで、保存先だけを分ける。
 // users/{uid}/favoriteDesigns/{packId}と users/{uid}/cartDesigns/{packId}は、
-// DaiDaiリポジトリのfirestore.rulesで本人のみ読み書き可能にする（文書/意匠のお気に入りとカート_DaiDai側の依頼.md）。
+// DaiDaiリポジトリのfirestore.rulesで本人のみ読み書き可能にする（文書/直近/意匠のお気に入りとカート_DaiDai側の依頼.md）。
 // ドキュメントが存在すること自体が印で、名前などは保存せず、表示のたびにthemePacksから取得する。
 
 export const DESIGN_CART_MAX_ITEMS = 50;

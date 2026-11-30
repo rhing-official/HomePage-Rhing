@@ -455,8 +455,24 @@ html.theme-flip::view-transition-new(root) {
 .page-dot {
     position: absolute;
     border-radius: 9999px;
-    background: var(--color-surface-tint);
+    /* 色はロゴから流用: 緑 #2ECC71（Rhingの葉）、赤 #E74C3C（Rhingの実）、橙 #EE7800（DaiDai）、薄い緑 #7DB29A（Rhingの幹）。
+       --dot-strengthで、背景に混ぜる濃さを決める。文字の読みやすさを保てる範囲で、ダークは濃くして見やすくする */
+    --dot-color: #2ecc71;
+    --dot-strength: 38%;
+    background: color-mix(in srgb, var(--dot-color) var(--dot-strength), transparent);
     animation: page-dot 0.8s ease-out backwards;
+}
+.page-dot[data-tone="1"] {
+    --dot-color: #e74c3c;
+}
+.page-dot[data-tone="2"] {
+    --dot-color: #ee7800;
+}
+.page-dot[data-tone="3"] {
+    --dot-color: #7db29a;
+}
+.dark .page-dot {
+    --dot-strength: 52%;
 }
 
 
