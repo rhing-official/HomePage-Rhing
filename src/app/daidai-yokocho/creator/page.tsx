@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import {
-    getStickerPacksByCreator,
+    getOwnStickerPacks,
     getAllTags,
     formatPackPrice,
     getPackCover,
@@ -75,7 +75,7 @@ export default function CreatorDashboardPage() {
     const reloadPacks = useCallback(async (uid: string) => {
         setLoadingPacks(true);
         try {
-            const [loaded, requests] = await Promise.all([getStickerPacksByCreator(uid), getMyDeletionRequests(uid)]);
+            const [loaded, requests] = await Promise.all([getOwnStickerPacks(uid), getMyDeletionRequests(uid)]);
             setPacks(loaded);
             setDeletionRequests(requests);
         } finally {
@@ -252,7 +252,7 @@ export default function CreatorDashboardPage() {
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2 min-w-0">
                                                 <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-on-primary">
-                                                    公開中
+                                                    {item.pack.visibility === "unlisted" ? "限定公開" : "公開中"}
                                                 </span>
                                                 <Link
                                                     href={`/daidai-yokocho/${item.pack.id}`}

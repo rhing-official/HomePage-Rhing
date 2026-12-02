@@ -28,6 +28,7 @@ export async function createStickerPack(data: {
     category: string;
     tags: string[];
     coverStickerId?: string;
+    visibility?: "public" | "unlisted";
 }): Promise<{ packId: string }> {
     const result = await httpsCallable(functions, "createStickerPack")(data);
     return result.data as { packId: string };
@@ -38,6 +39,7 @@ export async function updateStickerPackMeta(data: {
     name?: string;
     price?: number;
     coverStickerId?: string;
+    visibility?: "public" | "unlisted";
 }): Promise<void> {
     await httpsCallable(functions, "updateStickerPackMeta")(data);
 }

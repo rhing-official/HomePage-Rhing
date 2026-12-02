@@ -3,8 +3,6 @@ import {
     doc,
     getDoc,
     getDocs,
-    limit,
-    orderBy,
     query,
     Timestamp,
     where,
@@ -46,6 +44,8 @@ export interface StickerPack {
     tags: string[];
     salesCount: number;
     ownerCount: number;
+    // 公開範囲。unlistedは限定公開で、一覧・検索・出品者ページに出ず、URLを知っている人だけが開ける
+    visibility: "public" | "unlisted";
     // 運営が承認した、削除の予定の日時（ミリ秒）。あれば、新しく入手できない
     deleteScheduledAt: number | null;
     createdAt: number | null;
@@ -67,6 +67,7 @@ function toStickerPack(id: string, data: DocumentData): StickerPack {
         tags: Array.isArray(data.tags) ? data.tags : [],
         salesCount: typeof data.salesCount === "number" ? data.salesCount : 0,
         ownerCount: typeof data.ownerCount === "number" ? data.ownerCount : 0,
+        visibility: data.visibility === "unlisted" ? "unlisted" : "public",
         deleteScheduledAt: data.deleteScheduledAt instanceof Timestamp ? data.deleteScheduledAt.toMillis() : null,
         createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : null,
         updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toMillis() : null,
@@ -77,12 +78,16 @@ function toStickerPack(id: string, data: DocumentData): StickerPack {
 // Firebase未設定・ネットワーク不通時でもページがクラッシュしないよう、
 // 呼び出し側の一覧・販売ページの描画には失敗しても空配列/nullを返す。
 
+// firestore.rulesは、listを、visibilityがpublicのクエリか、ログイン中の本人のcreatorIdのクエリだけ許可する。
+// クエリ側にも同じ条件が要る。複合インデックスを作らない為、並べ替えは取得後にコードで行う（whereの等価条件だけなら、単一項目のインデックスで足りる）
+const PUBLIC_ONLY = where("visibility", "==", "public");
+
 export async function getAllStickerPacks(): Promise<StickerPack[]> {
     try {
-        const snapshot = await getDocs(
-            query(collection(db, "stickerPacks"), orderBy("createdAt", "desc")),
-        );
-        return snapshot.docs.map((d) => toStickerPack(d.id, d.data()));
+        const snapshot = await getDocs(query(collection(db, "stickerPacks"), PUBLIC_ONLY));
+        return snapshot.docs
+            .map((d) => toStickerPack(d.id, d.data()))
+            .sort((x, y) => (y.createdAt ?? 0) - (x.createdAt ?? 0));
     } catch {
         return [];
     }
@@ -90,8 +95,22 @@ export async function getAllStickerPacks(): Promise<StickerPack[]> {
 
 export async function getTrendingStickerPacks(count: number): Promise<StickerPack[]> {
     try {
+        const snapshot = await getDocs(query(collection(db, "stickerPacks"), PUBLIC_ONLY));
+        return snapshot.docs
+            .map((d) => toStickerPack(d.id, d.data()))
+            .sort((x, y) => y.salesCount - x.salesCount)
+            .slice(0, count);
+    } catch {
+        return [];
+    }
+}
+
+// 公開のぺったんだけを取得する（出品者ページ・詳細ページの「ほかのぺったん」用。未ログインでも取得できる）。
+// 出品者本人が、限定公開を含めて見る時は、getOwnStickerPacksを使う
+export async function getStickerPacksByCreator(uid: string): Promise<StickerPack[]> {
+    try {
         const snapshot = await getDocs(
-            query(collection(db, "stickerPacks"), orderBy("salesCount", "desc"), limit(count)),
+            query(collection(db, "stickerPacks"), where("creatorId", "==", uid), PUBLIC_ONLY),
         );
         return snapshot.docs.map((d) => toStickerPack(d.id, d.data()));
     } catch {
@@ -99,7 +118,8 @@ export async function getTrendingStickerPacks(count: number): Promise<StickerPac
     }
 }
 
-export async function getStickerPacksByCreator(uid: string): Promise<StickerPack[]> {
+// ログイン中の本人の、限定公開を含む全てのぺったん（マイページ用）。rulesは、creatorIdが本人のuidのクエリにだけ、限定公開を見せる
+export async function getOwnStickerPacks(uid: string): Promise<StickerPack[]> {
     try {
         const snapshot = await getDocs(
             query(collection(db, "stickerPacks"), where("creatorId", "==", uid)),

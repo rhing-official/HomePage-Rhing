@@ -24,6 +24,7 @@ import {
     type PackEditDraft,
 } from "@/lib/packDrafts";
 import { deleteStickerPackAssetByUrl } from "@/lib/firebaseStorage";
+import VisibilityField, { type PackVisibility } from "@/components/daidai-yokocho/VisibilityField";
 import StickerRowActions from "@/components/daidai-yokocho/StickerRowActions";
 import { deletionRequestId, getMyDeletionRequests, type PackDeletionRequest } from "@/lib/packDeletion";
 
@@ -73,6 +74,7 @@ function PackEditorForm({
 
     const [name, setName] = useState(initialDraft?.name ?? pack.name);
     const [price, setPrice] = useState(String(initialDraft?.price ?? pack.price));
+    const [visibility, setVisibility] = useState<PackVisibility>(pack.visibility);
     const [pendingStickers, setPendingStickers] = useState<StickerDraft[]>(
         () => (initialDraft?.addedStickers ?? []).map((st) => ({ uploaded: st, roles: st.roles })),
     );
@@ -174,6 +176,10 @@ function PackEditorForm({
             setError("有料ぺったんの出品は準備中の為、価格は0円のみ設定出来ます");
             return null;
         }
+        if (visibility === "unlisted" && priceValue > 0) {
+            setError("限定公開は、無料のみ設定出来ます");
+            return null;
+        }
         return { trimmedName, priceValue };
     };
 
@@ -231,6 +237,7 @@ function PackEditorForm({
                 packId: pack.id,
                 name: v.trimmedName,
                 price: v.priceValue,
+                ...(visibility !== pack.visibility ? { visibility } : {}),
                 ...(coverStickerId ? { coverStickerId } : {}),
             });
             // 公開できたら、編集用の下書きは不要（追加した画像は、ぺったんが使うので消さない）
@@ -446,6 +453,14 @@ function PackEditorForm({
                     現在の価格: {formatPackPrice(pack.price)}
                     {pack.price === 0 && "（有料ぺったんの出品は準備中の為、当面は無料のみ設定出来ます）"}
                 </p>
+                <VisibilityField
+                    value={visibility}
+                    onChange={(v) => {
+                        setVisibility(v);
+                        setNotice(null);
+                    }}
+                    packId={pack.visibility === "unlisted" ? pack.id : undefined}
+                />
                 {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
                 {notice && <p className="text-xs text-emerald-700 dark:text-emerald-200" role="status">{notice}</p>}
                 <div className="flex flex-col sm:flex-row gap-3">

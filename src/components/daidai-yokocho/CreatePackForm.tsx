@@ -18,6 +18,7 @@ import {
     type PackDraft,
 } from "@/lib/packDrafts";
 import { deleteStickerPackAssetByUrl } from "@/lib/firebaseStorage";
+import VisibilityField, { type PackVisibility } from "@/components/daidai-yokocho/VisibilityField";
 
 const MIN_STICKERS_PER_PACK = 4;
 const MAX_TAGS = 5;
@@ -43,6 +44,7 @@ export default function CreatePackForm({
 }) {
     const [name, setName] = useState(draft?.name ?? "");
     const [category, setCategory] = useState(draft?.category ?? "");
+    const [visibility, setVisibility] = useState<PackVisibility>("public");
     const [tags, setTags] = useState<string[]>(draft?.tags ?? []);
     const [stickers, setStickers] = useState<StickerDraft[]>(
         () => (draft?.stickers ?? []).map((s) => ({ uploaded: s, roles: s.roles })),
@@ -126,6 +128,7 @@ export default function CreatePackForm({
                 category,
                 tags,
                 coverStickerId: stickerInputs[effectiveCover]?.stickerId,
+                visibility,
             });
             // 下書きから公開したら、下書きは消す（画像は、ぺったんが使うので消さない）
             if (draftId) {
@@ -137,6 +140,7 @@ export default function CreatePackForm({
             }
             setName("");
             setCategory("");
+            setVisibility("public");
             setTags([]);
             setStickers([]);
             setCoverIndex(0);
@@ -184,6 +188,8 @@ export default function CreatePackForm({
                     ))}
                 </select>
             </label>
+
+            <VisibilityField value={visibility} onChange={setVisibility} />
 
             <div className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
                 タグ（任意、最大{MAX_TAGS}個）

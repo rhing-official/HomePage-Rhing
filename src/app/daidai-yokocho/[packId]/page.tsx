@@ -24,6 +24,8 @@ export async function generateMetadata({
     return {
         title: `${pack.name} | daidai横丁 | Rhing`,
         description: `daidai横丁で頒布中のぺったん「${pack.name}」。`,
+        // 限定公開は、検索に出さない
+        ...(pack.visibility === "unlisted" ? { robots: { index: false, follow: false } } : {}),
     };
 }
 
