@@ -522,3 +522,11 @@ html[data-embed] .embed-paid {
 html[data-embed] main {
     padding-top: 1rem;
 }
+/* お気に入り・カート・アカウントのバーは、埋め込みでは横並び（右からアカウント・カート・お気に入り）。区切りは縦線 */
+html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] {
+    flex-direction: row;
+}
+html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] > span[aria-hidden] {
+    width: 1px;
+    height: 1.5rem;
+}
