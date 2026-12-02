@@ -21,9 +21,9 @@ export default function PrivacyPolicyPage() {
                 {/* 
                   🌟 修正ポイント2: セクション全体をガラス風カードに変更 
                   - bg-surface-container-lowest/40 (半透明), backdrop-blur-md (ぼかし), border-glass-edge/80, shadow-md
-                  - 左の黒太線（border-l-4 border-l-gray-900）は維持しています
+                  - 左の太線（border-l-4 border-l-on-surface）は維持しています。色は、ライトでは黒、ダークでは明るい色になる
                 */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-8 tracking-wide border-b border-on-surface/10 pb-4">基本方針</h2>
                     <p className="text-on-surface-variant leading-loose text-lg font-medium mb-6">
                         Rhingは、ユーザーのプライバシーを尊重します。以下の情報を一切収集しません。
@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
                 </section>
 
                 {/* 収集する情報テーブル */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-8 tracking-wide border-b border-on-surface/10 pb-4">収集する情報</h2>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
@@ -92,7 +92,7 @@ export default function PrivacyPolicyPage() {
                 </section>
 
                 {/* データの取り扱い */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-12 tracking-wide border-b border-on-surface/10 pb-4">データの取り扱い</h2>
 
                     <div className="text-on-surface">
@@ -122,7 +122,7 @@ export default function PrivacyPolicyPage() {
                 </section>
 
                 {/* 第三者サービステーブル */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-6 tracking-wide border-b border-on-surface/10 pb-4">第三者サービス</h2>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
@@ -155,7 +155,7 @@ export default function PrivacyPolicyPage() {
                 </section>
 
                 {/* ユーザーの権利 */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-6 tracking-wide border-b border-on-surface/10 pb-4">ユーザーの権利</h2>
                     <ul className="list-disc pl-6 space-y-2 text-on-surface-variant text-lg">
                         <li>データの開示請求</li>

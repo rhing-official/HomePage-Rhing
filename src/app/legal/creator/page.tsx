@@ -31,7 +31,7 @@ export default function CreatorPolicyPage() {
                   🌟 修正ポイント2: セクションカードをガラスデザインに変更
                   - bg-surface-container-lowest/40 (半透明), backdrop-blur-md, border-glass-edge/80
                 */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-8 tracking-wide border-b border-on-surface/10 pb-4">ロゴとサービス名の利用について</h2>
                     <p className="text-on-surface-variant leading-loose text-lg font-medium mb-10">
                         Rhingに関するロゴとサービス名は、事前の許可や連絡なしに、自由に使えます。用意した素材をそのまま使うことも、自分で描き直すことも、変形や加工をすることもできます。作品の中でも外でも、商用でも非商用でも構いません。クレジットの表記も要りません。
@@ -52,7 +52,7 @@ export default function CreatorPolicyPage() {
                 </section>
 
                 {/* 方針 */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-6 tracking-wide border-b border-on-surface/10 pb-4">方針</h2>
                     <ul className="list-disc pl-6 space-y-4 text-on-surface-variant leading-relaxed text-lg font-medium">
                         <li>ロゴやキャラクター等の権利は、Rhingと代表に帰属します。権利を放棄するものではなく、自由な利用を許諾するものです。</li>
@@ -62,7 +62,7 @@ export default function CreatorPolicyPage() {
                 </section>
 
                 {/* ダウンロード */}
-                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
+                <section className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500">
                     <h2 className="text-2xl font-black text-on-surface mb-8 tracking-wide border-b border-on-surface/10 pb-4">ダウンロード</h2>
                     <p className="text-on-surface-variant leading-loose text-lg font-medium mb-8">
                         ロゴ素材をブランド毎にダウンロード出来ます。

@@ -46,13 +46,13 @@ export default function DisclaimerPage() {
                 {disclaimers.map((item, index) => (
                     /* 
                       🌟 修正ポイント2: 条文カードをガラスデザイン仕様に変更 
-                      - 黒の太い左境界線（border-l-4 border-l-gray-900）は維持しています。
+                      - 左の太い境界線（border-l-4 border-l-on-surface）は維持しています。色は、ライトでは黒、ダークでは明るい色になる。
                       - bg-surface-container-lowest/40 (半透明), backdrop-blur-md, border-glass-edge/80 (他3辺の境界線) を設定しています。
                       - ホバー時には、明るいガラス（hover:bg-surface-container-lowest/60）とほのかなブルーの影（hover:shadow-blue-300/10）へ滑らかに遷移します。
                     */
                     <section
                         key={index}
-                        className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-10 border border-glass-edge/80 border-l-4 border-l-gray-900 shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500"
+                        className="bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-10 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500"
                     >
                         {/* 🌟 区切り線をガラスの透過率に合うように微調整 */}
                         <h3 className="text-xl font-bold text-on-surface mb-6 tracking-wide border-b border-on-surface/10 pb-4">
