@@ -11,6 +11,9 @@
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",
+    "@tsparticles/engine": "^4.6.0",
+    "@tsparticles/react": "^4.6.0",
+    "@tsparticles/slim": "^4.6.0",
     "chart.js": "^4.5.1",
     "embla-carousel-react": "^8.6.0",
     "fflate": "^0.8.3",

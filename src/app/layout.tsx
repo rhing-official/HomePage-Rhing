@@ -8,6 +8,7 @@ import ScrollToTop from "@/components/ScrollToTop"; // 🌟 復活
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { EMBED_INIT_SCRIPT } from "@/lib/embed";
 import EmbedAuth from "@/components/EmbedAuth";
+import ParticlesLoader from "@/components/ParticlesLoader";
 
 const kiwiMaru = Kiwi_Maru({
     weight: ["300", "400", "500"],
@@ -70,6 +71,9 @@ export default function RootLayout({
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
                 />
+
+                {/* 背景の粒子。傾くページの枠（page-frame）の外に置き、画面に固定する。embedでは出さない（globals.cssの.embed-hide） */}
+                <ParticlesLoader />
 
                 {/* ヘッダーの読み込み */}
                 <div className="embed-hide">
