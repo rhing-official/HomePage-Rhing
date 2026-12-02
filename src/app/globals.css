@@ -272,7 +272,7 @@ html.theme-flip::view-transition-new(root) {
 }
 
 .page-blur-in {
-    /* mainいっぱいに伸ばし、短いページでもフッターの上端まで水玉の領域にする */
+    /* mainいっぱいに伸ばし、短いページでもフッターの上端までページの範囲にする */
     flex: 1 0 auto;
     position: relative;
     isolation: isolate;
@@ -424,55 +424,6 @@ html.theme-flip::view-transition-new(root) {
         opacity: 0;
         pointer-events: none;
     }
-}
-
-/* 画面遷移のたびに、ページ全体に薄い黄緑の水玉がぽつぽつと現れ、そのまま残る（template.tsx、PageDots.tsx）。
-   ヘッダー・フッターには掛けず、ページ（.page-blur-inの範囲）の中だけに敷く。
-   - .page-bleed-areaがページの範囲で切り抜く
-   - .page-blur-inをisolationで独立させ、z-index: -1の水玉をページの中身の下に敷く
-   不透明度は水玉ごとにインラインで指定している。終わった状態が通常の状態なので、fill-modeはbackwardsでよい */
-@keyframes page-dot {
-    from {
-        transform: scale(0);
-        filter: blur(6px);
-    }
-    to {
-        transform: scale(1);
-        filter: blur(0);
-    }
-}
-
-.page-bleed-area {
-    position: absolute;
-    inset: 0;
-    overflow: clip;
-    pointer-events: none;
-    z-index: -1;
-    /* 端で水玉が真っ二つに切れないよう、上下の端（大きい水玉の高さ分）で透明にする */
-    mask-image: linear-gradient(to bottom, transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%);
-}
-
-.page-dot {
-    position: absolute;
-    border-radius: 9999px;
-    /* 色はロゴから流用: 緑 #2ECC71（Rhingの葉）、赤 #E74C3C（Rhingの実）、橙 #EE7800（DaiDai）、薄い緑 #7DB29A（Rhingの幹）。
-       --dot-strengthで、背景に混ぜる濃さを決める。文字の読みやすさを保てる範囲で、ダークは濃くして見やすくする */
-    --dot-color: #2ecc71;
-    --dot-strength: 38%;
-    background: color-mix(in srgb, var(--dot-color) var(--dot-strength), transparent);
-    animation: page-dot 0.8s ease-out backwards;
-}
-.page-dot[data-tone="1"] {
-    --dot-color: #e74c3c;
-}
-.page-dot[data-tone="2"] {
-    --dot-color: #ee7800;
-}
-.page-dot[data-tone="3"] {
-    --dot-color: #7db29a;
-}
-.dark .page-dot {
-    --dot-strength: 52%;
 }
 
 

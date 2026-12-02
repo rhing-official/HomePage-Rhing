@@ -6,9 +6,9 @@ import { loadSlim } from "@tsparticles/slim";
 import type { ISourceOptions } from "@tsparticles/engine";
 
 // 全ページの背景に敷く、粒子と線（network風）。マウスの近くで、線が伸びる。
-// 画面に固定し、水玉（globals.cssの.page-bleed-area、z-index:-1）の後ろに置く。
+// 画面に固定し、ページの中身の後ろ（z-index:-2）に置く。背景の水玉は、2026-12-02に外した。
 // 動きを減らす設定（prefers-reduced-motion）は、見ない（2026-11-28、ユーザー指示。サイト内のアニメーションは、全て実行する）。
-// 色は、ダークでは水玉と同じ、ロゴの4色（緑・赤・橙・薄い緑）。ライトでは、点も線も、黒っぽい色（見えやすくする為）。
+// 色は、ダークでは、ロゴの4色（緑・赤・橙・薄い緑）。ライトでは、点も線も、黒っぽい色（見えやすくする為）。
 
 const COLORS = ["#2ecc71", "#e74c3c", "#ee7800", "#7db29a"];
 
