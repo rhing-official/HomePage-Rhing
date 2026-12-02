@@ -8,9 +8,11 @@ import type { ISourceOptions } from "@tsparticles/engine";
 // 全ページの背景に敷く、粒子と線（network風）。マウスの近くで、線が伸びる。
 // 画面に固定し、ページの中身の後ろ（z-index:-2）に置く。背景の水玉は、2026-12-02に外した。
 // 動きを減らす設定（prefers-reduced-motion）は、見ない（2026-11-28、ユーザー指示。サイト内のアニメーションは、全て実行する）。
-// 色は、ダークでは、ロゴの4色（緑・赤・橙・薄い緑）。ライトでは、点も線も、黒っぽい色（見えやすくする為）。
+// 色は、ライトもダークも同じで、点はロゴの4色（緑・赤・橙・薄い緑）、線は薄い緑のグレー。DaiDaiアプリの`background_particles.dart`と同じ見た目。
+// 変えるのは不透明度だけで、ライトは、白い背景で見えるよう、ダークより上げている。
 
 const COLORS = ["#2ecc71", "#e74c3c", "#ee7800", "#7db29a"];
+const LINK_COLOR = "#9fb8ad";
 
 function subscribeDark(listener: () => void): () => void {
     const observer = new MutationObserver(listener);
@@ -30,14 +32,15 @@ function buildOptions(dark: boolean): ISourceOptions {
         detectRetina: true,
         particles: {
             number: { value: 60, density: { enable: true, height: 900, width: 900 } },
-            color: { value: dark ? COLORS : "#2b2f33" },
-            opacity: { value: dark ? 0.55 : 0.6 },
+            // tsParticles v4では、点の色は、particles.colorではなく、paint.fill.colorで指定する
+            paint: { fill: { enable: true, color: { value: COLORS } } },
+            opacity: { value: dark ? 0.55 : 0.75 },
             size: { value: { min: 1.5, max: 3 } },
             links: {
                 enable: true,
-                color: dark ? "#9fb8ad" : "#2b2f33",
+                color: LINK_COLOR,
                 distance: 150,
-                opacity: dark ? 0.28 : 0.35,
+                opacity: dark ? 0.28 : 0.6,
                 width: 1,
             },
             move: { enable: true, speed: 0.6, outModes: { default: "bounce" } },
@@ -45,7 +48,7 @@ function buildOptions(dark: boolean): ISourceOptions {
         interactivity: {
             detectsOn: "window",
             events: { onHover: { enable: true, mode: "grab" } },
-            modes: { grab: { distance: 180, links: { opacity: dark ? 0.6 : 0.7, color: dark ? "#9fb8ad" : "#2b2f33" } } },
+            modes: { grab: { distance: 180, links: { opacity: dark ? 0.6 : 0.85, color: LINK_COLOR } } },
         },
     };
 }
