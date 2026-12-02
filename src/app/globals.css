@@ -520,13 +520,50 @@ html[data-embed] .embed-paid {
     display: none !important;
 }
 html[data-embed] main {
-    padding-top: 1rem;
+    padding-top: 4.5rem !important;
 }
-/* お気に入り・カート・アカウントのバーは、埋め込みでは横並び（右からアカウント・カート・お気に入り）。区切りは縦線 */
+/* お気に入り・カート・アカウントのバーは、埋め込みでは横並び（右からアカウント・カート・お気に入り）で、右上の端へ寄せる。
+   見た目は、ホームページのヘッダーのバーに揃える（DaiDaiアプリのWebViewの差し込みと同じ内容） */
 html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] {
-    flex-direction: row;
+    flex-direction: row !important;
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent) !important;
+    box-shadow: var(--shadow-elevation-3) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(12px) !important;
+    border-radius: 9999px !important;
 }
 html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] > span[aria-hidden] {
-    width: 1px;
-    height: 1.5rem;
+    width: 1px !important;
+    height: 1.5rem !important;
+}
+html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] a,
+html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] button {
+    border-radius: 9999px !important;
+}
+html[data-embed] .recede-hide.fixed {
+    top: 0.75rem !important;
+    right: 0.75rem !important;
+    left: auto !important;
+}
+/* 左上の「daidai横丁」（EmbedChrome.tsxが作る） */
+html[data-embed] #daidai-app-home {
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    z-index: 50;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--color-on-surface);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+/* 背景の粒子は、埋め込みでも出す */
+html[data-embed] #particles-bg.embed-hide {
+    display: block !important;
 }

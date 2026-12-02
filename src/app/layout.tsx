@@ -8,6 +8,7 @@ import ScrollToTop from "@/components/ScrollToTop"; // 🌟 復活
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { EMBED_INIT_SCRIPT } from "@/lib/embed";
 import EmbedAuth from "@/components/EmbedAuth";
+import EmbedChrome from "@/components/EmbedChrome";
 import ParticlesLoader from "@/components/ParticlesLoader";
 
 const kiwiMaru = Kiwi_Maru({
@@ -80,6 +81,7 @@ export default function RootLayout({
                     <Header />
                 </div>
                 <EmbedAuth />
+                <EmbedChrome />
 
                 {/* メインコンテンツエリア */}
                 {/* ヘッダー（ロゴ・ナビ）がfixed/absoluteでドキュメントの流れから外れているため、ここで上余白を確保する */}
