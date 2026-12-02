@@ -514,7 +514,8 @@ html[data-embed] #daidai-app-home {
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
 }
-/* 背景の粒子は、埋め込みでも出す */
-html[data-embed] #particles-bg.embed-hide {
-    display: block !important;
+/* 背景を透明にする時（bg=transparent）は、アプリの背景（粒子を含む）を見せる。ページ自身の粒子は出さない */
+html[data-embed-clear],
+html[data-embed-clear] body {
+    background: transparent !important;
 }
