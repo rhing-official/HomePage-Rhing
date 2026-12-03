@@ -73,9 +73,6 @@ export default function RootLayout({
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
                 />
 
-                {/* 背景の粒子。傾くページの枠（page-frame）の外に置き、画面に固定する。embedでは出さない（globals.cssの.embed-hide） */}
-                <ParticlesLoader />
-
                 {/* ヘッダーの読み込み */}
                 <div className="embed-hide">
                     <Header />
@@ -88,6 +85,9 @@ export default function RootLayout({
                 {/* page-frame と page-shell は、スマホ縦画面でドロワーを開いた間、ページを傾けて奥へ退かせるための包み（Header.tsx、globals.css）。
                     通常時は、見た目も配置も変えない。ヘッダー・ドロワーは、この外に置く */}
                 <div className="page-frame flex flex-grow flex-col">
+                    {/* 背景の粒子。page-frame の中に置く。外に置くと、ドロワーを開いた時に、画面全体を覆う枠の不透明な背景と、背景の絵の後ろに隠れて消える。
+                        中なら、枠の背景の上に描かれ、傾く時も、ページと一緒に動いて、常に見える。embedでは出さない（globals.cssの.embed-hide） */}
+                    <ParticlesLoader />
                     <div className="page-shell relative flex flex-grow flex-col">
                         {/* ロゴは、ページの一部。ドロワーを開いて、ページが傾く時に、一緒に動く（page-shell が基準） */}
                         <div className="embed-hide">
