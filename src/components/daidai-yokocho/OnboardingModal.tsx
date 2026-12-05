@@ -82,8 +82,6 @@ export default function OnboardingModal({
                         daidai横丁について詳しくは
                         <a
                             href="/services/daidai-yokocho"
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="underline underline-offset-2 hover:text-on-surface-variant transition-colors"
                         >
                             こちら

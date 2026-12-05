@@ -56,7 +56,7 @@ export default function SubmitPanel({ user, result, onSubmitted }: { user: User;
                 <label className="flex items-start gap-3 text-sm text-on-surface-variant leading-relaxed cursor-pointer">
                     <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 w-4 h-4 accent-primary" />
                     <span>
-                        <Link href="/legal/terms" className="underline underline-offset-2 hover:text-on-surface" target="_blank">
+                        <Link href="/legal/terms" className="underline underline-offset-2 hover:text-on-surface">
                             利用規約
                         </Link>
                         に同意します。

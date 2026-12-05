@@ -1,4 +1,5 @@
 "use client";
+import { linkTarget } from "@/lib/externalLink";
 
 import { useState } from "react";
 import { Link2 } from "lucide-react";
@@ -46,8 +47,7 @@ export default function SnsLinkList({ urls }: { urls: string[] }) {
                 <li key={raw} className="min-w-0 max-w-full">
                     <a
                         href={url.href}
-                        target="_blank"
-                        rel="noreferrer noopener"
+                        {...linkTarget(url.href)}
                         className="inline-flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 underline decoration-dotted break-all"
                     >
                         <ServiceIcon origin={url.origin} />

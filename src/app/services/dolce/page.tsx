@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/externalLink";
 import { Metadata } from "next";
 import CtaCard from "@/components/ui/CtaCard";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -153,7 +154,7 @@ export default function DolcePage() {
                                 );
 
                                 return p.url ? (
-                                    <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" className={`${cardClass} block`}>
+                                    <a key={p.name} href={p.url} {...linkTarget(p.url)} className={`${cardClass} block`}>
                                         {content}
                                     </a>
                                 ) : (

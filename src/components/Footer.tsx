@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/externalLink";
 import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
@@ -8,7 +9,7 @@ const UnderlineLink = ({ href, children, external = false }: { href: string; chi
 
     if (external) {
         return (
-            <a href={href} target="_blank" rel="noopener noreferrer" className={baseClasses}>
+            <a href={href} {...linkTarget(href)} className={baseClasses}>
                 {children}
                 {underline}
             </a>

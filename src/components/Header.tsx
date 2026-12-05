@@ -102,6 +102,17 @@ function DrawerLink({
     );
 }
 
+// data-recede の付け外しで、ページ内の backdrop-filter が切り替わる。カードやボタンは transition-all を持つので、
+// そのまま切り替えると、ぼかしが300ms かけて動き、その間 GPU が詰まって、コマが落ちる（2026-12-05、トレースで確認。PCの120Hzで目立つ）。
+// 切り替えの間だけ、ページの中の transition を止め、スタイルを確定させてから戻す。ぼかしは、一瞬で切り替わる。
+function withoutPageTransitions(change: () => void) {
+    const html = document.documentElement;
+    html.dataset.recedeSwap = "1";
+    change();
+    void html.getBoundingClientRect();
+    delete html.dataset.recedeSwap;
+}
+
 // ページを傾けて奥へ退かせる動きの、html への印と、スクロール位置の固定と復元。見た目は globals.css の data-recede が決める。
 // drag: 右端から引き出している間。傾けず、指の位置（--recede-progress、0 が水平、1 が全開）に合わせて、毎コマ傾ける。離した時に、tilt か flat へ移る。
 function startRecede(scrollY: number, mode: "tilt" | "drag" = "tilt") {
@@ -112,10 +123,10 @@ function startRecede(scrollY: number, mode: "tilt" | "drag" = "tilt") {
     html.style.setProperty("--recede-offset", `${scrollY}px`);
     if (mode === "drag") {
         html.style.setProperty("--recede-progress", "0");
-        html.dataset.recede = "drag";
+        withoutPageTransitions(() => { html.dataset.recede = "drag"; });
         return;
     }
-    html.dataset.recede = "flat";
+    withoutPageTransitions(() => { html.dataset.recede = "flat"; });
     // flat の描画を確定させてから tilt にして、transition を働かせる。
     void html.getBoundingClientRect();
     html.dataset.recede = "tilt";
@@ -127,8 +138,48 @@ function setRecedePhase(phase: "flat" | "tilt" | "offset0") {
     else html.dataset.recede = phase;
 }
 
+// 【一時の計測】収納の後のカクつきの原因を探す為。原因が分かったら消す。開発サーバーだけで動く。
+// 収納の押下から1.2秒の間、毎コマの間隔と、長いフレームの中身を、console に [drawer-jank] として出す。
+let closeTraceT0 = 0;
+function traceCloseJank() {
+    if (process.env.NODE_ENV === "production") return;
+    const t0 = performance.now();
+    closeTraceT0 = t0;
+    const rel = (t: number) => Math.round(t - t0);
+    const observers: PerformanceObserver[] = [];
+    for (const type of ["long-animation-frame", "longtask"]) {
+        try {
+            const o = new PerformanceObserver((list) => {
+                for (const e of list.getEntries()) {
+                    const scripts = ((e as unknown as { scripts?: { sourceFunctionName?: string; invoker?: string; duration: number }[] }).scripts ?? [])
+                        .map((x) => `${x.invoker || x.sourceFunctionName || "?"} ${Math.round(x.duration)}ms`);
+                    console.log(`[drawer-jank] ${type} 開始${rel(e.startTime)}ms 長さ${Math.round(e.duration)}ms`, scripts.join(" / "));
+                }
+            });
+            o.observe({ type, buffered: false });
+            observers.push(o);
+        } catch {
+            // このブラウザが対応していない種類は、飛ばす
+        }
+    }
+    let last = t0;
+    const frames: string[] = [];
+    const tick = (now: number) => {
+        const d = now - last;
+        last = now;
+        if (d > 20) frames.push(`${rel(now)}ms:${Math.round(d)}`);
+        if (now - t0 < 1200) requestAnimationFrame(tick);
+        else {
+            observers.forEach((o) => o.disconnect());
+            console.log("[drawer-jank] 20msを超えたコマ（押下からの時刻:間隔）", frames.join(", ") || "無し");
+        }
+    };
+    requestAnimationFrame(tick);
+}
+
 function endRecede(scrollY: number) {
     const html = document.documentElement;
+    console.log(`[drawer-jank] endRecede 実行 押下から${Math.round(performance.now() - closeTraceT0)}ms`);
     delete html.dataset.recede;
     html.style.overflow = "";
     html.style.removeProperty("--recede-offset");
@@ -205,6 +256,8 @@ export default function Header() {
     };
 
     const openDrawer = () => {
+        // 退場の途中で開き直すと、AnimatePresence は退場を取り消し、onExitComplete を呼ばない。ここで戻す
+        exitingRef.current = false;
         selectCurrent();
         beginRecede();
         setIsOpen(true);
@@ -212,6 +265,7 @@ export default function Header() {
 
     // 閉じる全ての経路が通る。ページは水平に戻りながら全面に広がり、戻りきったら、通常の配置とスクロール位置に戻す。
     const closeDrawer = () => {
+        traceCloseJank();
         exitingRef.current = true;
         setIsOpen(false);
         const state = recedeRef.current;
@@ -602,7 +656,7 @@ export default function Header() {
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
+                            exit={{ opacity: 0, pointerEvents: "none" }} // 退場の間も、背景がハンバーガーを覆って、押しを吸わないようにする
                             onClick={closeDrawer}
                             className={`fixed inset-0 z-[70] pointer-events-auto ${recede ? "" : "bg-black/20"}`}
                         />
@@ -634,7 +688,7 @@ export default function Header() {
                             transformTemplate={({ x }) => `translateX(${Math.min(Math.max(Number.parseFloat(String(x ?? 0)) || 0, 0), DRAWER_WIDTH)}px) translateY(var(--drawer-y, -50%))`}
                             initial={{ x: DRAWER_WIDTH }}
                             animate={edgeDragging ? undefined : { x: 0 }} // 右端から引き出している間は、指が位置を決める
-                            exit={{ x: DRAWER_WIDTH }}
+                            exit={{ x: DRAWER_WIDTH, pointerEvents: "none" }}
                             transition={{ type: "spring", damping: 25, restDelta: 0.5, restSpeed: 5 }} // 残りが0.5px未満で止める。既定のままだと、見えない尾が長く続き、退場の完了が遅れる
                             /* 掴んでスライドできることが感覚的にわかるよう、カーソル表現を追加しています */
                             className="fixed top-1/2 right-0 w-64 bg-surface/80 backdrop-blur-md z-[80] p-10 flex flex-col gap-6 pointer-events-auto shadow-elevation-3 rounded-l-3xl border-y border-l border-outline-variant/60 text-on-surface cursor-grab active:cursor-grabbing select-none"

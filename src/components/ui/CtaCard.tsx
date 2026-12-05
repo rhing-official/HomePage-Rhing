@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/externalLink";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -65,7 +66,7 @@ export default function CtaCard({ href, label, title, caption, heading = "h3", l
 
     if (/^https?:\/\//.test(href)) {
         return (
-            <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+            <a href={href} {...linkTarget(href)} className={cls}>
                 {inner}
             </a>
         );

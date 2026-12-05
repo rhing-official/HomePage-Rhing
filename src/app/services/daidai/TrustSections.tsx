@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/externalLink";
 import Link from "next/link";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { Check, Minus, ChevronDown, ArrowRight, Database, TriangleAlert, Workflow, Scale, CircleHelp, BookOpen, StickyNote } from "lucide-react";
@@ -350,8 +351,7 @@ export function CompareSection({ id = "compare", geek = false }: { id?: string; 
                                                 {c.href && (
                                                     <a
                                                         href={c.href}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
+                                                        {...linkTarget(c.href)}
                                                         className="inline-block mt-2 text-xs text-outline underline hover:text-on-surface-variant"
                                                     >
                                                         出典

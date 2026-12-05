@@ -64,7 +64,9 @@ export default function ParticlesBackground() {
                 id="particles-bg"
                 className="particles-bg embed-hide"
                 options={options}
-                style={{ position: "fixed", inset: 0, zIndex: -2, pointerEvents: "none" }}
+                // inset: 0 にすると、傾きを解く瞬間に、基準が page-frame（文書の高さ）になり、1コマだけ、背景が文書の高さへ伸びる。
+                // 粒子の再配置と巨大な描画が起きて、カクつく。大きさは、画面の単位で決める
+                style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100dvh", zIndex: -2, pointerEvents: "none" }}
             />
         </ParticlesProvider>
     );

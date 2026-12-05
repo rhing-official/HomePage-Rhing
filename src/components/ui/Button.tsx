@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/externalLink";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -42,7 +43,7 @@ export default function Button(
         const { href, ...anchor } = rest as { href: string } & ComponentProps<"a">;
         if (/^https?:\/\//.test(href)) {
             return (
-                <a href={href} target="_blank" rel="noopener noreferrer" className={cls} {...anchor}>
+                <a href={href} {...linkTarget(href)} className={cls} {...anchor}>
                     {children}
                 </a>
             );

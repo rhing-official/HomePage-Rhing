@@ -416,6 +416,11 @@ html.theme-flip::view-transition-new(root) {
         /* 前置き付きの行は書かない。Lightning CSS が、前置きなしの行を落として、前置き付きだけを残し、Chrome で効かなくなる */
         backdrop-filter: none !important;
     }
+    /* data-recede を付け外しする一瞬だけ（Header.tsx の withoutPageTransitions）、ページの中の transition を止める。
+       ぼかしの切り替えが、transition-all で300ms 動き、コマが落ちるのを防ぐ。枠自身と、消える動きの部品は、除く */
+    html[data-recede-swap] .page-frame *:not(.recede-hide) {
+        transition: none !important;
+    }
     /* 傾いたページの中に入ると不自然な部品は、開いている間だけ消す */
     .recede-hide {
         transition: opacity 0.2s;
@@ -513,4 +518,12 @@ html[data-embed] #daidai-app-home {
     color: var(--color-on-surface);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* ページ全体の縦スクロールバーは出さない。ホイール・タッチ・キーボードでのスクロールは、そのまま使える */
+html {
+    scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+    display: none;
 }

@@ -92,8 +92,6 @@ export default function AccountDeleteDialog({
                 <p className="text-sm text-on-surface-subtle -mt-2">DaiDaiのアカウントも削除されます</p>
                 <a
                     href="/legal/delete-account"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="text-xs text-on-surface-subtle underline hover:text-on-surface -mt-2"
                 >
                     削除の方法と、削除されるデータについて

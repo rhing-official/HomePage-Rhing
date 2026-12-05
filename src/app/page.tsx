@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/externalLink";
 import { Suspense } from "react";
 import HeroFloatingSection from "@/components/HeroFloatingSection";
 import { newsList } from "@/data/newsData";
@@ -97,8 +98,7 @@ export default function Home() {
                         <a
                             href={news.url}
                             key={news.id}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            {...linkTarget(news.url)}
                             className="group flex flex-col h-full bg-surface-container-lowest/50 backdrop-blur-md border border-glass-edge/70 shadow-elevation-1 hover:shadow-elevation-3 transition-all duration-300 ease-m3-standard overflow-hidden rounded-m3-md"
                         >
                             <div className="relative w-full aspect-[16/9] overflow-hidden bg-surface-container-high/50">

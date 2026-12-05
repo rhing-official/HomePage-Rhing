@@ -61,8 +61,6 @@ export default function AboutPage() {
                                 畑中 新 {/* ← 実際の代表者名に書き換えてください */}
                                 <a
                                     href="https://github.com/arag616"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
                                     aria-label="GitHub"
                                     className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-outline/50 text-on-surface-variant hover:text-surface hover:bg-on-surface hover:border-on-surface transition-colors"
                                 >
@@ -83,8 +81,6 @@ export default function AboutPage() {
                                 </a>
                                 <a
                                     href="https://www.pixiv.net/users/94193546"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
                                     aria-label="pixiv"
                                     className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-outline/50 text-on-surface-variant hover:text-surface hover:bg-on-surface hover:border-on-surface transition-colors"
                                 >

@@ -392,8 +392,6 @@ function GeneralContent() {
                 </ul>
                 <a
                     href="https://daidai.rhing.jp"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 bg-tertiary text-white px-8 py-3 rounded-full font-bold tracking-wider hover:bg-tertiary/90 hover:shadow-elevation-2 transition-all mb-4"
                 >
                     アプリで購入する
