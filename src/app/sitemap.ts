@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { path: '/legal/disclaimer', priority: 0.5, changefreq: 'monthly' },
         { path: '/legal/creator', priority: 0.5, changefreq: 'monthly' },
         { path: '/legal/delete-account', priority: 0.5, changefreq: 'monthly' },
+        { path: '/legal/child-safety', priority: 0.5, changefreq: 'monthly' },
     ]
 
     return routes.map((route) => ({

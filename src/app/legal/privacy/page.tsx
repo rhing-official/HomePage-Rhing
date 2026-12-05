@@ -101,7 +101,7 @@ export default function PrivacyPolicyPage() {
                             <h4 className="text-2xl font-bold text-on-surface mb-6">1. 暗号化</h4>
                             <ul className="list-disc pl-6 space-y-3 leading-relaxed text-lg text-on-surface-variant">
                                 <li>全ての通信はTLS 1.3で暗号化</li>
-                                <li>メッセージはE2E暗号化し、運営も閲覧不可</li>
+                                <li>メッセージのE2E暗号化は、まだ実装していない。内容は、サーバー側で技術的に読める</li>
                             </ul>
                         </div>
 
@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
                                 <tr className="border-b border-on-surface/10 hover:bg-surface-container-lowest/50 transition-colors">
                                     <td className="p-4 font-bold">Google Cloud Platform</td>
                                     <td className="p-4">サーバー・データベース</td>
-                                    <td className="p-4 text-sm">メッセージ、ユーザー情報（暗号化済み）</td>
+                                    <td className="p-4 text-sm">メッセージ、ユーザー情報</td>
                                 </tr>
                                 <tr className="border-b border-on-surface/10 hover:bg-surface-container-lowest/50 transition-colors">
                                     <td className="p-4 font-bold">NOWPayments</td>

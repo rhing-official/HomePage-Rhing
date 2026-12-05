@@ -103,6 +103,7 @@ export default function Footer() {
                                 <li><UnderlineLink href="/legal/terms">利用規約</UnderlineLink></li>
                                 <li><UnderlineLink href="/legal/disclaimer">免責事項</UnderlineLink></li>
                                 <li><UnderlineLink href="/legal/delete-account">Rhing Seedの削除</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/child-safety">子どもの安全基準</UnderlineLink></li>
                                 <li><UnderlineLink href="/legal/creator">クリエイター向けポリシー</UnderlineLink></li>
                                 <li><UnderlineLink href="/about#tokushoho">特定商取引法に基づく表記</UnderlineLink></li>
                             </ul>

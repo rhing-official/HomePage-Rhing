@@ -242,12 +242,13 @@ export default function ContactForm() {
                         {/* お問い合わせ種別 */}
                         <div>
                             <label htmlFor="category" className="block text-sm font-bold text-on-surface-variant mb-2">お問い合わせ種別 <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">必須</span></label>
-                            <select id="category" name="お問い合わせ種別" required className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all appearance-none cursor-pointer">
+                            <select id="category" name="お問い合わせ種別" required defaultValue={searchParams.get("category") ?? ""} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all appearance-none cursor-pointer">
                                 <option value="" className="text-on-surface bg-surface-container-lowest">選択してください</option>
                                 {activeTab === "user" ? (
                                     <>
                                         <option value="サービスの使い方について" className="text-on-surface bg-surface-container-lowest">サービスの使い方について</option>
-                                        <option value="不具合の報告" className="text-on-surface bg-surface-container-lowest">不具合 of 報告</option>
+                                        <option value="不具合の報告" className="text-on-surface bg-surface-container-lowest">不具合の報告</option>
+                                        <option value="子どもの安全に関する通報" className="text-on-surface bg-surface-container-lowest">子どもの安全に関する通報</option>
                                         <option value="ご意見・ご要望" className="text-on-surface bg-surface-container-lowest">ご意見・ご要望</option>
                                         <option value="その他" className="text-on-surface bg-surface-container-lowest">その他</option>
                                     </>
