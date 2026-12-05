@@ -1,10 +1,12 @@
 import { linkTarget } from "@/lib/externalLink";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
+import { getTranslations } from "next-intl/server";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const UnderlineLink = ({ href, children, external = false }: { href: string; children: React.ReactNode; external?: boolean }) => {
-    const baseClasses = "group relative inline-block pb-1 text-on-surface font-bold tracking-wide transition-colors whitespace-nowrap text-sm xl:text-base";
+    const baseClasses = "group relative inline-block pb-1 text-on-surface font-bold tracking-wide transition-colors lg:whitespace-nowrap max-w-full text-sm xl:text-base";
     const underline = <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-current transition-all duration-300 group-hover:w-full"></span>;
 
     if (external) {
@@ -26,7 +28,7 @@ const UnderlineLink = ({ href, children, external = false }: { href: string; chi
 // フッターの「発信・交流」の並び。YouTubeは、動画を公開するまで載せない
 const mediaGroups = [
     {
-        label: "読む",
+        key: "read",
         links: [
             { name: "Zenn", href: siteConfig.socialLinks.zenn },
             { name: "Qiita", href: siteConfig.socialLinks.qiita },
@@ -34,7 +36,7 @@ const mediaGroups = [
         ],
     },
     {
-        label: "呟く",
+        key: "post",
         links: [
             { name: "X", href: siteConfig.socialLinks.x },
             { name: "Instagram", href: siteConfig.socialLinks.instagram },
@@ -42,16 +44,17 @@ const mediaGroups = [
         ],
     },
     {
-        label: "集う",
+        key: "gather",
         links: [{ name: "Discord", href: siteConfig.socialLinks.discord }],
     },
     {
-        label: "作る",
+        key: "make",
         links: [{ name: "GitHub", href: siteConfig.socialLinks.github }],
     },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+    const t = await getTranslations("footer");
     return (
         <footer className="force-light w-full mt-24">
             {/* 左右2カラムの分割を lg（1024px以上）から適用 */}
@@ -83,41 +86,41 @@ export default function Footer() {
 
                         {/* お問い合わせ */}
                         <div>
-                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 whitespace-nowrap">
-                                お問い合わせ
+                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 lg:whitespace-nowrap">
+                                {t("contact")}
                             </h3>
                             <ul className="space-y-4 pl-2">
-                                <li><UnderlineLink href="/contact?type=user">ユーザー</UnderlineLink></li>
-                                <li><UnderlineLink href="/contact?type=business">企業</UnderlineLink></li>
+                                <li><UnderlineLink href="/contact?type=user">{t("contactUser")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/contact?type=business">{t("contactBusiness")}</UnderlineLink></li>
                             </ul>
                         </div>
 
                         {/* 法務関連 */}
                         <div>
-                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 whitespace-nowrap">
-                                法務関連
+                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 lg:whitespace-nowrap">
+                                {t("legal")}
                             </h3>
                             <ul className="space-y-4 pl-2">
-                                <li><UnderlineLink href="/legal/charter">Rhing憲章</UnderlineLink></li>
-                                <li><UnderlineLink href="/legal/privacy">プライバシーポリシー</UnderlineLink></li>
-                                <li><UnderlineLink href="/legal/terms">利用規約</UnderlineLink></li>
-                                <li><UnderlineLink href="/legal/disclaimer">免責事項</UnderlineLink></li>
-                                <li><UnderlineLink href="/legal/delete-account">Rhing Seedの削除</UnderlineLink></li>
-                                <li><UnderlineLink href="/legal/child-safety">子どもの安全基準</UnderlineLink></li>
-                                <li><UnderlineLink href="/legal/creator">クリエイター向けポリシー</UnderlineLink></li>
-                                <li><UnderlineLink href="/about#tokushoho">特定商取引法に基づく表記</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/charter">{t("charter")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/privacy">{t("privacy")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/terms">{t("terms")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/disclaimer">{t("disclaimer")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/delete-account">{t("deleteAccount")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/child-safety">{t("childSafety")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/creator">{t("creator")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/about#tokushoho">{t("tokushoho")}</UnderlineLink></li>
                             </ul>
                         </div>
 
                         {/* 発信・交流。役割ごとに、小見出しで区切る（読む: 発信の本編、呟く: SNS、集う: コミュニティ、作る: ソース） */}
                         <div>
-                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 whitespace-nowrap">
-                                発信・交流
+                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 lg:whitespace-nowrap">
+                                {t("media")}
                             </h3>
                             <div className="space-y-5 pl-2">
                                 {mediaGroups.map((group) => (
-                                    <div key={group.label} className="flex flex-col gap-2 xl:flex-row xl:items-baseline xl:gap-4">
-                                        <p className="shrink-0 text-xs font-bold tracking-widest text-on-surface-variant xl:w-10">{group.label}</p>
+                                    <div key={group.key} className="flex flex-col gap-2 xl:flex-row xl:items-baseline xl:gap-4">
+                                        <p className="shrink-0 text-xs font-bold tracking-widest text-on-surface-variant xl:w-10">{t(`mediaGroups.${group.key}`)}</p>
                                         <ul className="flex flex-wrap gap-x-5 gap-y-2">
                                             {group.links.map((link) => (
                                                 <li key={link.name}>
@@ -130,6 +133,9 @@ export default function Footer() {
                             </div>
                         </div>
 
+                    </div>
+                    <div className="mt-10 pl-2">
+                        <LanguageSwitcher label={t("language")} />
                     </div>
                 </div>
             </div>

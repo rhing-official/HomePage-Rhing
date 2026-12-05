@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, Heart, KeyRound, LogOut, PackageCheck, PenTool, ShoppingCart, Store, Trash2, Users } from "lucide-react";
@@ -20,7 +20,7 @@ import { usePasskeyAuth } from "@/hooks/usePasskeyAuth";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { formatUnreadCount } from "@/lib/notices";
 import { fetchUnreadCount } from "@/lib/noticesClient";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { HEADER_BAR_SLOT_ID, useHeaderBarMerged } from "@/lib/usePhonePortrait";
 import { useShownChipCount } from "@/lib/chipCount";
 import { ACCOUNT_CHIPS_SLOT_ID, quickIconClass } from "./YokochoQuickIcons";

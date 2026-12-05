@@ -1,0 +1,27 @@
+{
+  "footer": {
+    "contact": "Contact",
+    "contactUser": "Users",
+    "contactBusiness": "Businesses",
+    "legal": "Legal",
+    "charter": "Rhing Charter",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "disclaimer": "Disclaimer",
+    "deleteAccount": "Delete your Rhing Seed",
+    "childSafety": "Child Safety Standards",
+    "creator": "Creator Policy",
+    "tokushoho": "Commercial Transactions Act notice",
+    "media": "Follow us",
+    "language": "Language",
+    "mediaGroups": {
+      "read": "Read",
+      "post": "Post",
+      "gather": "Join",
+      "make": "Build"
+    }
+  },
+  "header": {
+    "language": "Language"
+  }
+}

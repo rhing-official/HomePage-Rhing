@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import {
     APP_PLATFORMS,

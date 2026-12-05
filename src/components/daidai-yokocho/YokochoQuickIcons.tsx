@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { publishChipCount, useShownChipCount } from "@/lib/chipCount";

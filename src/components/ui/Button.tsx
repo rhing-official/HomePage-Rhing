@@ -1,5 +1,5 @@
 import { linkTarget } from "@/lib/externalLink";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ComponentProps, ReactNode } from "react";
 
 // Material Design 3 のボタン種別。glass は、これまでの半透明のピルボタン

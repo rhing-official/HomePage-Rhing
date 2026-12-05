@@ -1,0 +1,27 @@
+{
+  "footer": {
+    "contact": "お問い合わせ",
+    "contactUser": "ユーザー",
+    "contactBusiness": "企業",
+    "legal": "法務関連",
+    "charter": "Rhing憲章",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "disclaimer": "免責事項",
+    "deleteAccount": "Rhing Seedの削除",
+    "childSafety": "子どもの安全基準",
+    "creator": "クリエイター向けポリシー",
+    "tokushoho": "特定商取引法に基づく表記",
+    "media": "発信・交流",
+    "language": "言語",
+    "mediaGroups": {
+      "read": "読む",
+      "post": "呟く",
+      "gather": "集う",
+      "make": "作る"
+    }
+  },
+  "header": {
+    "language": "言語"
+  }
+}

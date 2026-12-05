@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Star } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import ImageViewer from "@/components/ImageViewer";

@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { routing } from '@/i18n/routing'
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const baseUrl = 'https://rhing.jp'
@@ -26,10 +27,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { path: '/legal/child-safety', priority: 0.5, changefreq: 'monthly' },
     ]
 
-    return routes.map((route) => ({
-        url: `${baseUrl}${route.path}`,
-        // lastModifiedは入れない。実際の更新日と合わない値を毎回返すと、検索エンジンに信用されなくなる為
-        changeFrequency: route.changefreq as MetadataRoute.Sitemap[number]["changeFrequency"],
-        priority: route.priority,
-    }))
+    // 英語・仏語の本文を訳し終えたページだけ、言語別のURLを載せる。未訳のページは、/en・/fr でも日本語の本文が出るため、
+    // 載せると、同じ内容の重複として検索エンジンに見られる。訳したら、ここへパスを足す（段階1の進行に合わせる）
+    const translatedPaths = new Set<string>([])
+
+    // 日本語は接頭辞なし、他の言語は /en・/fr を付ける。全ての言語のURLを、互いの代替として示す（hreflang）
+    const urlFor = (locale: string, path: string) =>
+        `${baseUrl}${locale === routing.defaultLocale ? '' : `/${locale}`}${path}` || baseUrl
+
+    return routes.flatMap((route) =>
+        (translatedPaths.has(route.path) ? routing.locales : [routing.defaultLocale]).map((locale) => ({
+            url: urlFor(locale, route.path),
+            ...(translatedPaths.has(route.path)
+                ? { alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, urlFor(l, route.path)])) } }
+                : {}),
+            // lastModifiedは入れない。実際の更新日と合わない値を毎回返すと、検索エンジンに信用されなくなる為
+            changeFrequency: route.changefreq as MetadataRoute.Sitemap[number]["changeFrequency"],
+            priority: route.priority,
+        })),
+    )
 }

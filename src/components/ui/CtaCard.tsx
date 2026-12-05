@@ -1,5 +1,5 @@
 import { linkTarget } from "@/lib/externalLink";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 
 // 大きなカード型のリンク（CTA）。トップの導線カードの大きさ・角丸・影・余白を基準に、サイト全体で揃える。

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
 // 左上のロゴ。ページの先頭に、絶対配置で置く（スクロールすると、ページと一緒に流れる）。

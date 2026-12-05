@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { PackagePlus } from "lucide-react";
 import { withdrawThemePack } from "@/lib/firebaseFunctions";
 import {

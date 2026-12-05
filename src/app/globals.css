@@ -282,6 +282,19 @@ html.theme-flip::view-transition-new(root) {
     animation: page-blur-in 0.4s ease-in-out backwards;
 }
 
+/* 言語の切り替え（i18n/switchLocale.ts）。押した瞬間に、今の画面が、動いたまま、滲んで消え始める。
+   切り替えを待つ間も、粒子（page-frame の中、別の root）は動き続けるので、止まって見えない。
+   新しい画面が描かれて、時間が過ぎたら、data-locale-leaving が外れ、新しい画面が、滲んで現れる。
+   filter は、切り替えの間だけ。残すと、中の position: fixed の基準が変わる */
+body[data-locale-switching] .page-shell {
+    transition: opacity 0.6s ease-in-out, filter 0.6s ease-in-out;
+}
+
+body[data-locale-leaving] .page-shell {
+    opacity: 0;
+    filter: blur(14px);
+}
+
 /* スマホとタブレットで、右ドロワーを開いた間、ページを傾けて奥へ退かせる。Header.tsx が html の data-recede を切り替える。
    - flat: ページを、画面1枚分の枠に切り取って固定する。見た目は、通常のページと同じ
    - tilt: 枠ごと縮めて傾ける。flat へ戻すと、水平に戻りながら全面に広がる
@@ -419,6 +432,12 @@ html.theme-flip::view-transition-new(root) {
     /* data-recede を付け外しする一瞬だけ（Header.tsx の withoutPageTransitions）、ページの中の transition を止める。
        ぼかしの切り替えが、transition-all で300ms 動き、コマが落ちるのを防ぐ。枠自身と、消える動きの部品は、除く */
     html[data-recede-swap] .page-frame *:not(.recede-hide) {
+        transition: none !important;
+    }
+    /* 言語の切り替えで作り直された時だけ（Header.tsx の startRecede の instant）、傾く動きを見せず、最初から傾いた状態にする */
+    html[data-recede-instant] :is(.page-frame, .page-overlay),
+    html[data-recede-instant] .page-frame,
+    html[data-recede-instant]::before {
         transition: none !important;
     }
     /* 傾いたページの中に入ると不自然な部品は、開いている間だけ消す */

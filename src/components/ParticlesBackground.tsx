@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { createRoot } from "react-dom/client";
 import Particles, { ParticlesProvider } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
 import type { ISourceOptions } from "@tsparticles/engine";
@@ -54,7 +55,7 @@ function buildOptions(dark: boolean): ISourceOptions {
     };
 }
 
-export default function ParticlesBackground() {
+function Particle() {
     const dark = useSyncExternalStore(subscribeDark, getDark, () => false);
     const options = useMemo(() => buildOptions(dark), [dark]);
 
@@ -70,4 +71,29 @@ export default function ParticlesBackground() {
             />
         </ParticlesProvider>
     );
+}
+
+// 粒子は、言語を切り替えて、ページの枠（page-frame など）が作り直されても、作り直さない。
+// 作り直すと、同じ id の粒子が、古いものの破棄と重なって、消えて止まる（2026-12-05、言語の切り替えで確認）。
+// そのため、粒子の描画は、ページの木とは別の根（React root）に、1度だけ作り、その入れ物の要素を、
+// 新しい枠の中へ付け替える。入れ物は、ページの木の外に保たれるので、粒子と canvas は、動き続ける。
+let host: HTMLDivElement | null = null;
+
+function ensureHost(): HTMLDivElement {
+    if (!host) {
+        host = document.createElement("div");
+        host.dataset.particlesHost = "";
+        createRoot(host).render(<Particle />);
+    }
+    return host;
+}
+
+export default function ParticlesBackground() {
+    const slot = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const el = slot.current;
+        if (!el) return;
+        el.appendChild(ensureHost());
+    }, []);
+    return <div ref={slot} style={{ display: "contents" }} />;
 }

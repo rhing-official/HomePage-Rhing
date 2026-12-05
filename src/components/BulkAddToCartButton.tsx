@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { addManyToCart, selectAddableToCart, type AddManyResult } from "@/lib/cart";
 import type { StickerPack } from "@/lib/stickerPacks";
 import { useCart } from "@/components/CartProvider";

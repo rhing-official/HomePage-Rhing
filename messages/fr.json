@@ -1,0 +1,27 @@
+{
+  "footer": {
+    "contact": "Contact",
+    "contactUser": "Utilisateurs",
+    "contactBusiness": "Entreprises",
+    "legal": "Mentions légales",
+    "charter": "Charte de Rhing",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation",
+    "disclaimer": "Avertissement",
+    "deleteAccount": "Supprimer votre Rhing Seed",
+    "childSafety": "Normes de sécurité des enfants",
+    "creator": "Politique pour les créateurs",
+    "tokushoho": "Loi sur les transactions commerciales",
+    "media": "Nous suivre",
+    "language": "Langue",
+    "mediaGroups": {
+      "read": "Lire",
+      "post": "Publier",
+      "gather": "Rejoindre",
+      "make": "Construire"
+    }
+  },
+  "header": {
+    "language": "Langue"
+  }
+}

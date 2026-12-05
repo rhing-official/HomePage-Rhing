@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { StickerPack } from "@/lib/stickerPacks";
 import { formatPackPrice, getPackCover } from "@/lib/stickerPacks";
 import type { CreatorProfile } from "@/lib/creatorProfiles";

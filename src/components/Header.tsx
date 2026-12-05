@@ -1,10 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { takeKeepDrawerOpen } from "@/i18n/switchLocale";
 import { motion, AnimatePresence, animate, useMotionValue } from "framer-motion";
 import ThemeToggle from "@/components/ThemeToggle";
+import LanguageMenu from "@/components/LanguageMenu";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/Skeleton";
 import { HEADER_BAR_SLOT_ID, usePhonePortrait } from "@/lib/usePhonePortrait";
 
@@ -45,7 +49,10 @@ function FoldSideMenu() {
                     </Link>
                 );
             })}
-            <ThemeToggle className="mt-auto self-start" />
+            <div className="mt-auto flex items-center gap-1 self-start">
+                <ThemeToggle />
+                <LanguageMenu placement="up" />
+            </div>
         </nav>
     );
 }
@@ -115,7 +122,8 @@ function withoutPageTransitions(change: () => void) {
 
 // ページを傾けて奥へ退かせる動きの、html への印と、スクロール位置の固定と復元。見た目は globals.css の data-recede が決める。
 // drag: 右端から引き出している間。傾けず、指の位置（--recede-progress、0 が水平、1 が全開）に合わせて、毎コマ傾ける。離した時に、tilt か flat へ移る。
-function startRecede(scrollY: number, mode: "tilt" | "drag" = "tilt") {
+// instant: 言語の切り替えで作り直された時。既に傾いていたページなので、傾く動きは見せず、最初から傾いた状態にする。
+function startRecede(scrollY: number, mode: "tilt" | "drag" | "instant" = "tilt") {
     const html = document.documentElement;
     // 枠が固定になると、文書の高さが縮む。スクロール位置を保つため、元の高さを body に持たせる。
     document.body.style.minHeight = `${html.scrollHeight}px`;
@@ -124,6 +132,13 @@ function startRecede(scrollY: number, mode: "tilt" | "drag" = "tilt") {
     if (mode === "drag") {
         html.style.setProperty("--recede-progress", "0");
         withoutPageTransitions(() => { html.dataset.recede = "drag"; });
+        return;
+    }
+    if (mode === "instant") {
+        html.dataset.recedeInstant = "1"; // 枠・ボタンの層・後ろの絵の transition を止める（globals.css）
+        withoutPageTransitions(() => { html.dataset.recede = "tilt"; });
+        void html.getBoundingClientRect();
+        delete html.dataset.recedeInstant;
         return;
     }
     withoutPageTransitions(() => { html.dataset.recede = "flat"; });
@@ -189,12 +204,14 @@ function endRecede(scrollY: number) {
 }
 
 export default function Header() {
-    const [isOpen, setIsOpen] = useState(false);
+    // 言語の切り替えで、ヘッダーが作り直された時に、ドロワーが開いていたら、開いたまま始める（収納しない）。最初の描画で、一度だけ読む
+    const [restored] = useState(() => (typeof window === "undefined" ? false : takeKeepDrawerOpen()));
+    const [isOpen, setIsOpen] = useState(restored);
     const [selected, setSelected] = useState<string | null>(null);
     const pathname = usePathname();
     const router = useRouter();
     // 画面の右端から引き出している間の、ドロワーの横位置（DRAWER_WIDTH で隠れ、0 で全開）。指に追従させる
-    const drawerX = useMotionValue(DRAWER_WIDTH);
+    const drawerX = useMotionValue(restored ? 0 : DRAWER_WIDTH);
     const [edgeDragging, setEdgeDragging] = useState(false);
     // 指を押したまま滑らせて、項目を選ぶ操作の状態。axis は、最初の数ピクセルの動きで、縦（項目を選ぶ）か横（閉じる）かを決める
     // 縦棒。項目の位置を測って、棒を1本だけ動かす（収支の月・年度の下線と同じ作り）。
@@ -220,6 +237,7 @@ export default function Header() {
         bar.dataset.placed = "1";
     }, [selected, isOpen]);
     const scrubRef = useRef<{ x: number; y: number; axis: "none" | "scrub" | "close"; start: string | null; from: string | null; last: string | null } | null>(null);
+    const tHeader = useTranslations("header");
     const phonePortrait = usePhonePortrait();
     // ページを傾ける動きは、スマホの縦画面だけ。動きを減らす設定は、見ない（2026-11-28、ユーザー指示）。
     const recede = phonePortrait;
@@ -241,7 +259,7 @@ export default function Header() {
     };
 
     // ページを傾けて退かせる動きを始める（スマホ・タブレットの縦画面など）
-    const beginRecede = () => {
+    const beginRecede = (instant = false) => {
         const state = recedeRef.current;
         if (!recede) return;
         window.clearTimeout(state.timer);
@@ -249,7 +267,7 @@ export default function Header() {
             state.scrollY = window.scrollY;
             state.pathname = pathname;
             state.active = true;
-            startRecede(state.scrollY);
+            startRecede(state.scrollY, instant ? "instant" : "tilt");
         } else {
             setRecedePhase("tilt");
         }
@@ -262,6 +280,15 @@ export default function Header() {
         beginRecede();
         setIsOpen(true);
     };
+
+    // 作り直されて、開いたまま始まった時は、ページを傾ける動きも、付け直す。画面が切り替わる時に、`<html>` の data-recede などは、React に消される。
+    // 描画の前に行い、傾いていないページが、一瞬見えないようにする
+    useLayoutEffect(() => {
+        if (!restored) return;
+        selectCurrent();
+        beginRecede(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // 閉じる全ての経路が通る。ページは水平に戻りながら全面に広がり、戻りきったら、通常の配置とスクロール位置に戻す。
     const closeDrawer = () => {
@@ -626,6 +653,10 @@ export default function Header() {
                     <div className="">
                         <ThemeToggle className="h-12 w-12" />
                     </div>
+                    {/* 言語は、幅が狭い時は、バーが詰まるので、ここに出さず、ドロワーの中に置く（下） */}
+                    <div className="hidden min-[640px]:block">
+                        <LanguageMenu className="h-12 w-12" />
+                    </div>
                     <span aria-hidden className="block h-6 w-px bg-outline/80" />
                     <button
                         aria-label={isOpen ? "メニューを閉じる" : "メニューを開く"}
@@ -643,6 +674,7 @@ export default function Header() {
 
             {/* ドロワーメニュー */}
             <AnimatePresence
+                initial={!restored} // 作り直された時は、既に開いていたので、出てくる動きを付けない
                 onExitComplete={() => {
                     exitingRef.current = false;
                     pickedRef.current = false;
@@ -713,6 +745,14 @@ export default function Header() {
                                         </DrawerLink>
                                     </motion.div>
                                 ))}
+                            </div>
+                            {/* 言語。バーに出さない幅（640px未満）だけ。押した操作が、ドロワーの項目の選択や、なぞる操作へ伝わらないようにする */}
+                            <div
+                                className="min-[640px]:hidden border-t border-outline-variant/60 pt-5"
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <LanguageSwitcher label={tHeader("language")} />
                             </div>
                         </motion.nav>
                     </>
