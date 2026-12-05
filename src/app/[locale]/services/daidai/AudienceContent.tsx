@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
     ShieldCheck,
     Ban,
@@ -41,41 +42,44 @@ import {
     GlossarySection,
 } from "./TrustSections";
 
-const generalContents: ContentsItem[] = [
-    { href: "#pillars", label: "選ばれる理由" },
-    { href: "#data", label: "取得する情報と、取得しない情報" },
-    { href: "#honest", label: "現在の制限事項と今後の予定" },
-    { href: "#features", label: "主な機能" },
-    { href: "#screenshots", label: "アプリの画面" },
-    { href: "#more", label: "その他の機能" },
-    { href: "#plan", label: "極みプラン" },
-    { href: "#creators", label: "ぺったんと意匠を作る" },
-    { href: "#lifecycle", label: "データの扱いの流れ・電気通信事業の届出" },
-    { href: "#compare", label: "他のアプリとの比較" },
-    { href: "#faq", label: "よくある質問" },
-    { href: "#glossary", label: "用語集" },
-    { href: "#future", label: "未実装の機能について" },
+type TFn = ReturnType<typeof useTranslations>;
+
+const generalContents = (t: TFn): ContentsItem[] => [
+    { href: "#pillars(t)", label: t("s001") },
+    { href: "#data", label: t("s002") },
+    { href: "#honest", label: t("s003") },
+    { href: "#features", label: t("s004") },
+    { href: "#screenshots", label: t("s005") },
+    { href: "#more", label: t("s006") },
+    { href: "#plan", label: t("s007") },
+    { href: "#creators", label: t("s008") },
+    { href: "#lifecycle", label: t("s009") },
+    { href: "#compare", label: t("s010") },
+    { href: "#faq", label: t("s011") },
+    { href: "#glossary", label: t("s012") },
+    { href: "#future", label: t("s013") },
 ];
 
-const geekContents: ContentsItem[] = [
-    { href: "#stack", label: "技術スタック" },
-    { href: "#security", label: "プライバシー・セキュリティ" },
-    { href: "#data", label: "取得する情報と、取得しない情報" },
-    { href: "#honest", label: "現在の制限事項と今後の予定" },
-    { href: "#lifecycle", label: "データの扱いの流れ・電気通信事業の届出" },
-    { href: "#architecture", label: "アーキテクチャ" },
-    { href: "#compare", label: "他のアプリとの比較" },
-    { href: "#roadmap", label: "実装ロードマップ" },
-    { href: "#pending", label: "未実装の機能について" },
-    { href: "#creators", label: "ぺったんと意匠を作る" },
-    { href: "#faq", label: "よくある質問" },
-    { href: "#glossary", label: "用語集" },
-    { href: "#github", label: "リポジトリ" },
+const geekContents = (t: TFn): ContentsItem[] => [
+    { href: "#stack", label: t("s014") },
+    { href: "#security", label: t("s015") },
+    { href: "#data", label: t("s002") },
+    { href: "#honest", label: t("s003") },
+    { href: "#lifecycle", label: t("s009") },
+    { href: "#architecture", label: t("s016") },
+    { href: "#compare", label: t("s010") },
+    { href: "#roadmap(t)", label: t("s017") },
+    { href: "#pending", label: t("s013") },
+    { href: "#creators", label: t("s008") },
+    { href: "#faq", label: t("s011") },
+    { href: "#glossary", label: t("s012") },
+    { href: "#github", label: t("s018") },
 ];
 
 export function AudienceHeader() {
+    const t = useTranslations("audience");
     const { audience } = useAudience();
-    const items = audience === "general" ? generalContents : geekContents;
+    const items = audience === "general" ? generalContents(t) : geekContents(t);
 
     return (
         <div className="flex flex-col md:flex-row gap-8 md:items-start mb-20">
@@ -98,85 +102,88 @@ export function AudienceHeader() {
     );
 }
 
-const pillars: { icon: typeof ShieldCheck; title: string; desc: React.ReactNode }[] = [
+const pillars = (t: TFn): { icon: typeof ShieldCheck; title: string; desc: React.ReactNode }[] => [
     {
         icon: ShieldCheck,
-        title: "電話番号・現在地は集めない",
+        title: t("s019"),
         desc: (
             <>
-                電話番号と現在地は集めません。Googleでログインすると、Gmailアドレスが保存されます。Appleでログインした場合は、メールアドレスも名前も受け取りません。
-                <a href="#data" className="underline underline-offset-2 hover:text-on-surface">詳しくは、こちら</a>
+                {t("s020")}
+                <a href="#data" className="underline underline-offset-2 hover:text-on-surface">{t("s021")}</a>
             </>
         ),
     },
     {
         icon: Ban,
-        title: "広告なし",
-        desc: "広告に邪魔されず、大切な人とのやり取りに集中出来ます。",
+        title: t("s022"),
+        desc: t("s023"),
     },
     {
         icon: KeyRound,
-        title: "かんたん・安全なログイン",
-        desc: "Google/Appleアカウント、またはパスキーだけで使えます。認証アプリによる2段階認証にも対応しています。",
+        title: t("s024"),
+        desc: t("s025"),
     },
 ];
 
-type FeatureStatus = "近日実装予定" | "将来実装予定" | "検討中";
+// 状態の識別子。表示の文言は、辞書（audience.status_*）に有る
+type FeatureStatus = "soon" | "future" | "considering";
 
 const featureRoadmapBadge: Record<FeatureStatus, string> = {
-    近日実装予定: "text-tertiary bg-tertiary/10",
-    将来実装予定: "text-on-surface-subtle bg-surface-container-high",
-    検討中: "text-outline border border-outline/50",
+    soon: "text-tertiary bg-tertiary/10",
+    future: "text-on-surface-subtle bg-surface-container-high",
+    considering: "text-outline border border-outline/50",
 };
 
-const featureRoadmap: { name: string; status: FeatureStatus }[] = [
-    { name: "iPhone・Mac・Windows・Linuxでの通知対応", status: "近日実装予定" },
-    { name: "カードが無くても買える、極みの期間パス（PayPay等）", status: "近日実装予定" },
-    { name: "災害時の安否確認", status: "近日実装予定" },
+// general: 一般向けでは、外部サービスの名前を出さない言い方にする
+const featureRoadmap = (t: TFn): { name: string; general?: string; status: FeatureStatus }[] => [
+    { name: t("s026"), status: "soon" },
+    { name: t("s027"), general: t("s028"), status: "soon" },
+    { name: t("s029"), status: "soon" },
   {
-    name: "読み込み中の表示をスケルトンスクリーンに", status: "近日実装予定" },
-    { name: "使い方ガイドの実装", status: "近日実装予定" },
-    { name: "表示言語にマンダリンを追加", status: "近日実装予定" },
-    { name: "通知音・着信音の拡充", status: "近日実装予定" },
-    { name: "既読表示の細かい設定（極み向け）", status: "近日実装予定" },
-    { name: "各SNSにロゴの使用許可を取り、プロフィールカードに使えるようにする", status: "近日実装予定" },
-    { name: "誰でも参加出来る広場等、コミュニティ機能の拡張", status: "将来実装予定" },
-    { name: "広場の通話の人数拡大に向けた通信基盤の強化", status: "将来実装予定" },
-    { name: "大容量ファイルの直接送信", status: "将来実装予定" },
-    { name: "1080p高画質ビデオ通話（極みプラン向け）", status: "将来実装予定" },
-    { name: "画面の配置のカスタマイズ・極み限定カラー等、極みプランの特典の追加", status: "将来実装予定" },
-    { name: "通知タイミングの詳細設定", status: "将来実装予定" },
-    { name: "ドイツ語・オランダ語・イタリア語・スペイン語・ポルトガル語の表示言語", status: "将来実装予定" },
-    { name: "新しいUIスタイル（回路風）", status: "将来実装予定" },
-    { name: "画面を切り替えるときの、部品のアニメーション", status: "将来実装予定" },
-    { name: "共有ノートの使い心地をObsidianに更に近づける", status: "将来実装予定" },
-    { name: "画像・動画の拡大表示のなめらかさの向上", status: "将来実装予定" },
-    { name: "祝日・祭日の画像表示", status: "将来実装予定" },
-    { name: "タブレットのマウス等、「戻る」「進む」操作の対応拡大", status: "将来実装予定" },
-    { name: "認証アプリ上でのRhingのアイコン表示", status: "将来実装予定" },
-    { name: "不正利用の検知の強化", status: "将来実装予定" },
-    { name: "ブラウザの「戻る」操作での画面復元", status: "検討中" },
-    { name: "送信前の画像編集（トリミング・回転・モザイク・落書き）", status: "検討中" },
-    { name: "Rhing Seedでの友達追加のあり方の見直し", status: "検討中" },
+    name: t("s030"), status: "soon" },
+    { name: t("s031"), status: "soon" },
+    { name: t("s032"), status: "soon" },
+    { name: t("s033"), status: "soon" },
+    { name: t("s034"), status: "soon" },
+    { name: t("s035"), status: "soon" },
+    { name: t("s036"), status: "future" },
+    { name: t("s037"), status: "future" },
+    { name: t("s038"), status: "future" },
+    { name: t("s039"), status: "future" },
+    { name: t("s040"), status: "future" },
+    { name: t("s041"), status: "future" },
+    { name: t("s042"), status: "future" },
+    { name: t("s043"), status: "future" },
+    { name: t("s044"), status: "future" },
+    { name: t("s045"), general: t("s046"), status: "future" },
+    { name: t("s047"), status: "future" },
+    { name: t("s048"), status: "future" },
+    { name: t("s049"), status: "future" },
+    { name: t("s050"), status: "future" },
+    { name: t("s051"), status: "future" },
+    { name: t("s052"), status: "considering" },
+    { name: t("s053"), status: "considering" },
+    { name: t("s054"), status: "considering" },
 ];
 
-const notPlannedFeatures = [
-    "広告表示",
-    "個人情報の売却",
-    "メールアドレス・電話番号での登録",
-    "DaiDai独自ポイント",
-    "マイナンバー連携",
-    "着せ替え機能",
-    "メーラー機能",
-    "一方的な友達解除（ブロックで対応）",
+const notPlannedFeatures = (t: TFn) => [
+    t("s055"),
+    t("s056"),
+    t("s057"),
+    t("s058"),
+    t("s059"),
+    t("s060"),
+    t("s061"),
+    t("s062"),
 ];
 
-function RoadmapRow({ status, items, muted = false }: { status: FeatureStatus | "実装しない機能"; items: string[]; muted?: boolean }) {
-    const badge = status === "実装しない機能" ? "text-outline border border-outline/50" : featureRoadmapBadge[status];
+function RoadmapRow({ status, items, muted = false }: { status: FeatureStatus | "notPlanned"; items: string[]; muted?: boolean }) {
+    const t = useTranslations("audience");
+    const badge = status === "notPlanned" ? "text-outline border border-outline/50" : featureRoadmapBadge[status];
     return (
         <div className={`bg-surface-container-lowest shadow-sm border border-outline-variant rounded-m3-lg p-6 md:p-8 flex flex-col md:flex-row gap-4 md:gap-10`}>
             <div className="md:w-40 shrink-0">
-                <span className={`inline-block text-xs font-bold tracking-wide rounded-full px-3 py-1 ${badge}`}>{status}</span>
+                <span className={`inline-block text-xs font-bold tracking-wide rounded-full px-3 py-1 ${badge}`}>{t(`status_${status}`)}</span>
             </div>
             <ul className="flex-1 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
                 {items.map((f) => (
@@ -190,34 +197,29 @@ function RoadmapRow({ status, items, muted = false }: { status: FeatureStatus | 
     );
 }
 
-// 一般向けは、外部サービスの名前を出さない言い方にする
-const generalNames: Record<string, string> = {
-    "カードが無くても買える、極みの期間パス（PayPay等）": "カードが無くても買える、極みの期間パス（スマホ決済等）",
-    "共有ノートの使い心地をObsidianに更に近づける": "共有ノートの使い心地を、本格的なメモアプリに更に近づける",
-};
-
 function FeatureRoadmapSection({ id }: { id: string }) {
+    const t = useTranslations("audience");
     const [open, setOpen] = useState(false);
     const { audience } = useAudience();
-    const label = (n: string) => (audience === "general" ? generalNames[n] ?? n : n);
-    const itemsOf = (status: FeatureStatus) => featureRoadmap.filter((f) => f.status === status).map((f) => label(f.name));
+    const label = (f: { name: string; general?: string }) => (audience === "general" ? f.general ?? f.name : f.name);
+    const itemsOf = (status: FeatureStatus) => featureRoadmap(t).filter((f) => f.status === status).map((f) => label(f));
     return (
         <div id={id} className="scroll-mt-8">
-            <SectionHeading label="UNIMPLEMENTED FEATURES" title="未実装の機能について" icon={Hourglass} mb="mb-8" />
+            <SectionHeading label="UNIMPLEMENTED FEATURES" title={t("s013")} icon={Hourglass} mb="mb-8" />
             <div className="flex flex-col gap-6">
-                <RoadmapRow status="近日実装予定" items={itemsOf("近日実装予定")} />
+                <RoadmapRow status="soon" items={itemsOf("soon")} />
 
                 {/* 時期の目処がある予定は、近日実装予定とは分けて扱う */}
                 <div className="bg-surface-container-lowest rounded-m3-lg shadow-sm border border-outline-variant p-6 md:p-8 flex flex-col md:flex-row gap-4 md:gap-10">
                     <div className="md:w-40 shrink-0">
                         <span className="inline-block text-xs font-bold tracking-wide rounded-full px-3 py-1 text-on-surface-variant bg-surface-container-high">
-                            時期の目処が有る予定
+                            {t("s063")}
                         </span>
                     </div>
                     <div className="flex-1 flex items-start gap-3 text-sm text-on-surface-variant leading-relaxed">
                         <span className="w-1.5 h-1.5 bg-tertiary rounded-full shrink-0 mt-2" />
                         <p>
-                            {audience === "general" ? "メッセージを、送った人と受け取った人だけが読める暗号化" : "メッセージのE2E暗号化"}を、2027年夏頃を目処に実装する予定です。約束ではなく、予定です。専門家のセキュリティレビューを経て本番に投入します。
+                            {audience === "general" ? t("e2eGeneral") : t("e2eGeek")}
                         </p>
                     </div>
                 </div>
@@ -229,7 +231,7 @@ function FeatureRoadmapSection({ id }: { id: string }) {
                     aria-controls={`${id}-more`}
                     className="self-start inline-flex items-center gap-2 text-sm font-bold text-on-surface-variant border border-outline/50 rounded-full px-5 py-2 hover:bg-surface-container-lowest transition-colors"
                 >
-                    将来実装予定・検討中・実装しない機能を{open ? "閉じる" : "見る"}
+                    {open ? t("moreClose") : t("moreOpen")}
                     <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} strokeWidth={1.5} />
                 </button>
                 <AnimatePresence initial={false}>
@@ -244,9 +246,9 @@ function FeatureRoadmapSection({ id }: { id: string }) {
                             className="overflow-hidden"
                         >
                             <div className="flex flex-col gap-6">
-                                <RoadmapRow status="将来実装予定" items={itemsOf("将来実装予定")} />
-                                <RoadmapRow status="検討中" items={itemsOf("検討中")} />
-                                <RoadmapRow status="実装しない機能" items={notPlannedFeatures} muted />
+                                <RoadmapRow status="future" items={itemsOf("future")} />
+                                <RoadmapRow status="considering" items={itemsOf("considering")} />
+                                <RoadmapRow status="notPlanned" items={notPlannedFeatures(t)} muted />
                             </div>
                         </motion.div>
                     )}
@@ -256,23 +258,24 @@ function FeatureRoadmapSection({ id }: { id: string }) {
     );
 }
 
-const moreFeatures = [
-    { icon: Users, title: "役職・呼び名の色分け", desc: "広場毎に役職を自由に作り、寄合の管理や招待リンクの発行等の権限と、呼び名の色を細かく設定出来ます。" },
-    { icon: Layers, title: "蔵・仕立て", desc: "アイコンや呼び名等の素材を蔵に登録しておき、仕立てで組み合わせて、プロフィールカードを作ります。無料では最大3枚、極みプランでは10枚まで作れます。呼び名や一言も、カード毎に設定出来ます。" },
-    { icon: QrCode, title: "縁結び", desc: "招待リンクやQRコードで、簡単に友達を追加出来ます。" },
-    { icon: StickyNote, title: "共有ノート・カレンダー・投票・アルバム", desc: "グループでのメモ共有、予定調整、多数決、写真の保管もアプリ内で完結します。" },
-    { icon: Bell, title: "通知音・着信音のカスタマイズ", desc: "用意された音から選べる他、自分の音源をアップロードすることもできます。" },
-    { icon: KeyRound, title: "かんたん・安全なログイン", desc: "Google/Appleアカウント、パスキー、2段階認証（認証アプリ対応）、QRコードでのログインに対応しています。Appleでのログインは、本番環境のWeb版でログイン出来ることを確認しています。Android・iOS・macOS・Windowsのアプリ版は、確認出来た範囲から順にお知らせします。" },
-    { icon: Mic, title: "通話のノイズ除去", desc: "通話中の雑音を抑えるノイズ除去を使えます。Web版のみで、アプリ版は未対応です。" },
-    { icon: ScreenShare, title: "画面共有", desc: "広場と一対の通話で、画面を共有出来ます。Web,Android版で使えます。" },
+const moreFeatures = (t: TFn) => [
+    { icon: Users, title: t("s064"), desc: t("s065") },
+    { icon: Layers, title: t("s066"), desc: t("s067") },
+    { icon: QrCode, title: t("s068"), desc: t("s069") },
+    { icon: StickyNote, title: t("s070"), desc: t("s071") },
+    { icon: Bell, title: t("s072"), desc: t("s073") },
+    { icon: KeyRound, title: t("s024"), desc: t("s074") },
+    { icon: Mic, title: t("s075"), desc: t("s076") },
+    { icon: ScreenShare, title: t("s077"), desc: t("s078") },
 ];
 
 function GeneralContent() {
+    const t = useTranslations("audience");
     return (
         <div className="max-w-5xl mx-auto">
             {/* 3支柱ブロック */}
-            <div id="pillars" className="grid md:grid-cols-3 gap-8 mb-24 scroll-mt-8">
-                {pillars.map((p, i) => (
+            <div id="pillars(t)" className="grid md:grid-cols-3 gap-8 mb-24 scroll-mt-8">
+                {pillars(t).map((p, i) => (
                     <div key={i} className="bg-surface-container-lowest p-8 rounded-m3-lg shadow-sm border border-outline-variant text-left">
                         <p.icon className="w-8 h-8 mb-4 text-tertiary" strokeWidth={1.5} />
                         <h3 className="text-lg font-bold mb-3 text-balance">{p.title}</h3>
@@ -290,62 +293,62 @@ function GeneralContent() {
                 {/* 一対・広場 */}
                 <div className="flex flex-col lg:flex-row gap-12 items-center">
                     <div className="w-full lg:w-1/2">
-                        <SectionHeading label="TALK" title="一対（いっつい）・広場（ひろば）" icon={MessageCircle} mb="mb-4" />
+                        <SectionHeading label="TALK" title={t("s079")} icon={MessageCircle} mb="mb-4" />
                         <p className="text-on-surface-variant leading-relaxed text-pretty mb-6">
-                            友達との1対1のやりとりは「一対」。一対の中に寄合を複数作って、話題毎に分けることもできます。
+                            {t("s080")}
                         </p>
                         <ul className="space-y-2">
                             <li className="flex items-center gap-3 text-on-surface-variant text-sm">
                                 <MessageCircle className="w-4 h-4 text-on-surface-subtle" strokeWidth={1.5} />
-                                一対の中に複数の寄合を作成可能
+                                {t("s081")}
                             </li>
                             <li className="flex items-center gap-3 text-on-surface-variant text-sm">
                                 <Users className="w-4 h-4 text-on-surface-subtle" strokeWidth={1.5} />
-                                3人以上のグループ「広場」
+                                {t("s082")}
                             </li>
                         </ul>
                     </div>
                     <div className="w-full lg:w-1/2">
-                        <ScreenshotPlaceholder label="[SCREENSHOT: デスクトップ(Web) - ホーム画面（一対・広場一覧の左右分割表示）]" aspect="video" {...screenshots.home} />
+                        <ScreenshotPlaceholder label={t("s083")} aspect="video" {...screenshots.home} />
                     </div>
                 </div>
 
                 {/* ぺったん自動提案（配置反転） */}
                 <div className="flex flex-col lg:flex-row-reverse gap-12 items-center">
                     <div className="w-full lg:w-1/2">
-                        <SectionHeading label="STICKERS" title="メッセージに合わせて届くぺったん" icon={StickyNote} mb="mb-4" />
+                        <SectionHeading label="STICKERS" title={t("s084")} icon={StickyNote} mb="mb-4" />
                         <p className="text-on-surface-variant leading-relaxed text-pretty">
-                            メッセージの内容に合わせて使えそうなぺったんを自動で提案してくれます。
+                            {t("s085")}
                         </p>
                     </div>
                     <div className="w-full lg:w-1/2">
-                        <ScreenshotPlaceholder label="[SCREENSHOT: デスクトップ(Web) - チャット画面（メッセージ内容に応じたぺったん自動提案）]" aspect="photo" {...screenshots.suggest} className="max-w-[451px] mx-auto" />
+                        <ScreenshotPlaceholder label={t("s086")} aspect="photo" {...screenshots.suggest} className="max-w-[451px] mx-auto" />
                     </div>
                 </div>
 
                 {/* 音声・ビデオ通話 */}
                 <div className="flex flex-col lg:flex-row gap-12 items-center">
                     <div className="w-full lg:w-1/2">
-                        <SectionHeading label="CALL" title="音声・ビデオ通話" icon={Mic} mb="mb-4" />
+                        <SectionHeading label="CALL" title={t("s087")} icon={Mic} mb="mb-4" />
                         <p className="text-on-surface-variant leading-relaxed text-pretty">
-                            一対でも広場でも、音声・ビデオ通話が使えます。
+                            {t("s088")}
                         </p>
                     </div>
                     <div className="w-full lg:w-1/2">
-                        <ScreenshotPlaceholder label="[SCREENSHOT: デスクトップ(Web) - ビデオ通話画面]" aspect="video" {...screenshots.call} />
+                        <ScreenshotPlaceholder label={t("s089")} aspect="video" {...screenshots.call} />
                     </div>
                 </div>
 
                 {/* 見た目切り替え（配置反転） */}
                 <div className="flex flex-col lg:flex-row-reverse gap-12 items-center">
                     <div className="w-full lg:w-1/2">
-                        <SectionHeading label="APPEARANCE" title="好みの見た目に切り替え" icon={Palette} mb="mb-4" />
+                        <SectionHeading label="APPEARANCE" title={t("s090")} icon={Palette} mb="mb-4" />
                         <p className="text-on-surface-variant leading-relaxed text-pretty">
-                            「フラット」「ガラス」「劇画」「版画」の4スタイルに加え、外観は胡粉・墨・鈍色・漆黒の4つから選べます。アクセントカラーはカラーコードで自由に指定でき、フォントも25種類から選べます。
+                            {t("s091")}
                         </p>
                     </div>
                     <div className="w-full lg:w-1/2">
-                        <ScreenshotPlaceholder label="[SCREENSHOT: デスクトップ(Web) - UIスタイル切り替え（フラット/劇画/ガラスの見た目比較）]" aspect="video" {...screenshots.style} />
+                        <ScreenshotPlaceholder label={t("s092")} aspect="video" {...screenshots.style} />
                     </div>
                 </div>
             </div>
@@ -353,20 +356,20 @@ function GeneralContent() {
             {/* スクリーンショットギャラリー */}
             <div id="screenshots" className="bg-surface-container-lowest/50 rounded-m3-xl p-8 md:p-12 mb-24 scroll-mt-8">
                 <div className="text-center mb-12">
-                    <SectionHeading label="SCREENSHOTS" title="アプリの画面" icon={Smartphone} mb="mb-0" center />
+                    <SectionHeading label="SCREENSHOTS" title={t("s005")} icon={Smartphone} mb="mb-0" center />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
-                    <ScreenshotPlaceholder label="[SCREENSHOT: モバイル - 一対・広場タブ、下部ナビゲーション]" aspect="phone" {...screenshots.mobileTalks} />
-                    <ScreenshotPlaceholder label="[SCREENSHOT: モバイル - チャット画面]" aspect="phone" {...screenshots.mobileChat} />
-                    <ScreenshotPlaceholder label="[SCREENSHOT: モバイル - 蔵・仕立て（プロフィール管理画面）]" aspect="phone" {...screenshots.mobileKura} />
-                    <ScreenshotPlaceholder label="[SCREENSHOT: モバイル - 縁結び（招待QRコード画面）]" aspect="phone" {...screenshots.mobileEnmusubi} />
-                    <ScreenshotPlaceholder label="[SCREENSHOT: ログイン画面（パスキー・Google/Appleログインの選択肢）]" aspect="phone" {...screenshots.login} />
+                    <ScreenshotPlaceholder label={t("s093")} aspect="phone" {...screenshots.mobileTalks} />
+                    <ScreenshotPlaceholder label={t("s094")} aspect="phone" {...screenshots.mobileChat} />
+                    <ScreenshotPlaceholder label={t("s095")} aspect="phone" {...screenshots.mobileKura} />
+                    <ScreenshotPlaceholder label={t("s096")} aspect="phone" {...screenshots.mobileEnmusubi} />
+                    <ScreenshotPlaceholder label={t("s097")} aspect="phone" {...screenshots.login} />
                 </div>
             </div>
 
             {/* その他の機能タイル */}
             <div id="more" className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24 scroll-mt-8">
-                {moreFeatures.map((f, i) => (
+                {moreFeatures(t).map((f, i) => (
                     <div key={i} className="bg-surface-container-lowest p-6 rounded-m3-lg shadow-sm border border-outline-variant">
                         <f.icon className="w-6 h-6 mb-3 text-tertiary" strokeWidth={1.5} />
                         <h3 className="text-base font-bold mb-2 text-on-surface text-balance">{f.title}</h3>
@@ -378,12 +381,12 @@ function GeneralContent() {
             {/* 極みプラン */}
             <div id="plan" className="bg-surface-container-lowest rounded-m3-lg shadow-sm border border-outline-variant p-8 md:p-12 text-center max-w-2xl mx-auto mb-24 scroll-mt-8">
                 <span className="inline-block text-xs font-bold tracking-widest text-tertiary bg-tertiary/10 rounded-full px-4 py-1 mb-4">
-                    ご利用いただけます
+                    {t("s098")}
                 </span>
-                <h3 className="text-2xl font-bold text-on-surface mb-2">極み</h3>
-                <p className="text-on-surface-subtle text-sm mb-6">￥300 / 月</p>
+                <h3 className="text-2xl font-bold text-on-surface mb-2">{t("s099")}</h3>
+                <p className="text-on-surface-subtle text-sm mb-6">{t("s100")}</p>
                 <ul className="space-y-2 text-left w-fit max-w-full mx-auto mb-6">
-                    {["既読の非表示", "限定フォント10種", "プロフィールカードを3枚から10枚に、SNSのURLの登録上限も拡大", "複数アカウントの切り替え"].map((feature) => (
+                    {[t("s101"), t("s102"), t("s103"), t("s104")].map((feature) => (
                         <li key={feature} className="flex items-center gap-3 text-on-surface-variant text-sm">
                             <span className="w-1.5 h-1.5 bg-tertiary rounded-full shrink-0" />
                             {feature}
@@ -394,11 +397,11 @@ function GeneralContent() {
                     href="https://daidai.rhing.jp"
                     className="inline-flex items-center justify-center gap-2 bg-tertiary text-white px-8 py-3 rounded-full font-bold tracking-wider hover:bg-tertiary/90 hover:shadow-elevation-2 transition-all mb-4"
                 >
-                    アプリで購入する
+                    {t("s105")}
                     <ArrowRight className="w-5 h-5" />
                 </a>
                 <p className="text-xs text-outline tracking-wide leading-relaxed">
-                    ログインして、アプリの「設定」の「アカウント」から、購入と契約の管理ができます。特典は、今後も追加していく予定です。
+                    {t("s106")}
                 </p>
             </div>
 
@@ -418,35 +421,36 @@ function GeneralContent() {
     );
 }
 
-const techStack: [string, string][] = [
-    ["フロントエンド", "Flutter（全てのプラットフォームを1つのコードベースで展開）"],
-    ["状態管理", "Riverpod"],
-    ["バックエンド", "Firebase（Firestore / Storage / Functions / FCM / Auth）"],
-    ["通話", "WebRTC（flutter_webrtc）、シグナリングはFirestore経由、STUN／TURN。広場の通話は、メッシュ型P2Pで現在は最大5人"],
-    ["画像処理", "flutter_image_compress（WebP圧縮）"],
-    ["認証", "Google Sign-In / Sign in with Apple（メール・名前を要求しない設定。本番環境のWeb版でログインを確認済み）/ WebAuthn（パスキー、Cloud Functions側で@simplewebauthn/serverによる自前Relying Party実装）"],
-    ["ルーティング", "go_router"],
-    ["決済", "Stripe + Webhook（ブラウザ決済のみ、アプリ内課金は不使用）。極み: 稼働中、ぺったん: 無料配布中（有料化は準備中）"],
+const techStack = (t: TFn): [string, string][] => [
+    [t("s107"), t("s108")],
+    [t("s109"), "Riverpod"],
+    [t("s110"), "Firebase（Firestore / Storage / Functions / FCM / Auth）"],
+    [t("s111"), t("s112")],
+    [t("s113"), t("s114")],
+    [t("s115"), t("s116")],
+    [t("s117"), "go_router"],
+    [t("s118"), t("s119")],
 ];
 
-const roadmap: [string, string, string][] = [
-    ["フェーズ1（MVP）", "Google/Apple認証、一対・広場、720pビデオ通話、基本スパム対策", "実装済み"],
-    ["フェーズ2（拡充）", "極みプラン（課金化）、ぺったん、E2E暗号化、QRコードログイン", "ぺったん・QRログイン・2段階認証・パスキー・極みプランは前倒しで実装済み。E2E暗号化は未着手（2027年夏頃を目処に実装する予定。約束ではない）"],
-    ["フェーズ3（高度化）", "表広場、安否確認、方言対応", "一対の複数会話・広場のカスタムロール機能は前倒しで実装済み。表広場・安否確認は未着手"],
-    ["フェーズ4（将来）", "AI搭載メッセージ整理、ぺったん作成アプリ", "未着手"],
+const roadmap = (t: TFn): [string, string, string][] => [
+    [t("s120"), t("s121"), t("s122")],
+    [t("s123"), t("s124"), t("s125")],
+    [t("s126"), t("s127"), t("s128")],
+    [t("s129"), t("s130"), t("s131")],
 ];
 
 function GeekContent() {
+    const t = useTranslations("audience");
     return (
         <div className="max-w-5xl mx-auto">
             <div className="flex flex-col gap-20">
                 {/* 技術スタック */}
                 <div id="stack" className="scroll-mt-8">
-                    <SectionHeading label="TECH STACK" title="技術スタック" icon={Cpu} mb="mb-8" />
+                    <SectionHeading label="TECH STACK" title={t("s014")} icon={Cpu} mb="mb-8" />
                     <div className="overflow-x-auto bg-surface-container-lowest rounded-m3-lg shadow-sm border border-outline-variant">
                         <table className="w-full text-left">
                             <tbody className="text-on-surface-variant">
-                                {techStack.map((row, i) => (
+                                {techStack(t).map((row, i) => (
                                     <tr key={i} className="border-b last:border-0 border-outline-variant">
                                         <td className="p-5 font-bold text-on-surface whitespace-nowrap align-top w-40">{row[0]}</td>
                                         <td className="p-5 text-sm leading-relaxed">{row[1]}</td>
@@ -459,19 +463,19 @@ function GeekContent() {
 
                 {/* プライバシー・セキュリティ設計 */}
                 <div id="security" className="scroll-mt-8">
-                    <SectionHeading label="PRIVACY & SECURITY" title="プライバシー・セキュリティ設計" icon={Lock} mb="mb-8" />
+                    <SectionHeading label="PRIVACY & SECURITY" title={t("s132")} icon={Lock} mb="mb-8" />
                     <ul className="space-y-4 text-on-surface-variant leading-relaxed text-sm">
                         <li>
-                            メールアドレスは、画面に表示せず、DaiDai自身のデータベース（Firestore）にも保存しません。Googleでログインした場合は、認証基盤（Firebase Authentication）にGoogleアカウントのメールアドレスが保存されます。Appleでログインした場合は、メールアドレスも名前も受け取りません（スコープを要求しない設定）。電話番号と現在地は集めません。アカウントはGoogle/Apple認証への委任、またはパスキー（WebAuthn、DaiDai自身がRelying Partyとして運用）で成立させており、DaiDai自身はパスワード等の認証情報を保持しません。
+                            {t("s133")}
                         </li>
                         <li>
-                            2段階認証は、Firebase AuthenticationのMulti-Factor Authentication機能を利用し、認証アプリによるワンタイムパスコードのみ対応しています。
+                            {t("s134")}
                         </li>
                         <li>
-                            メッセージのE2E暗号化は、鍵管理・オフライン受信・端末紛失時の鍵失効まで含めて実績の有るSignal Protocolと同じ方式を採用する方針で、2027年夏頃を目処に実装する予定です。専門家のセキュリティレビューを経て本番に投入する予定ですが、未計画なので変わる可能性も有ります。
+                            {t("s135")}
                         </li>
                         <li>
-                            メッセージの削除は、参加者全員が削除操作を終えた時点で初めてサーバーからも物理削除される設計です。それまでは自分の画面から見えなくなるだけです。
+                            {t("s136")}
                         </li>
                     </ul>
                 </div>
@@ -482,16 +486,16 @@ function GeekContent() {
 
                 {/* アーキテクチャ */}
                 <div id="architecture" className="scroll-mt-8">
-                    <SectionHeading label="ARCHITECTURE" title="アーキテクチャ" icon={Network} mb="mb-8" />
+                    <SectionHeading label="ARCHITECTURE" title={t("s016")} icon={Network} mb="mb-8" />
                     <ul className="space-y-4 text-on-surface-variant leading-relaxed text-sm">
                         <li>
-                            バックエンドをFirebaseから段階的に移行していく計画の為、全レイヤーをRepositoryパターンで抽象化しており、UI・ビジネスロジックからFirestore等のSDKを直接叩きません。
+                            {t("s137")}
                         </li>
                         <li>
-                            広場の役職・権限は、Firestoreセキュリティルールが動的な権限計算をできない制約に対応する為、実効権限を非正規化キャッシュとして持たせる方式で実装しています。
+                            {t("s138")}
                         </li>
                         <li>
-                            寄合は「単一モード」「複数モード」を後から自由に切り替えられる設計で、シンプルに使いたい人・会話を細かく分けたい人の両方に対応します。
+                            {t("s139")}
                         </li>
                     </ul>
                 </div>
@@ -499,19 +503,19 @@ function GeekContent() {
                 <CompareSection geek />
 
                 {/* 実装ロードマップ */}
-                <div id="roadmap" className="scroll-mt-8">
-                    <SectionHeading label="ROADMAP" title="実装ロードマップ" icon={Route} mb="mb-8" />
+                <div id="roadmap(t)" className="scroll-mt-8">
+                    <SectionHeading label="ROADMAP" title={t("s017")} icon={Route} mb="mb-8" />
                     <div className="overflow-x-auto bg-surface-container-lowest rounded-m3-lg shadow-sm border border-outline-variant mb-6">
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="border-b border-outline-variant text-outline text-xs uppercase tracking-widest">
-                                    <th className="p-5">フェーズ</th>
-                                    <th className="p-5">主な内容</th>
-                                    <th className="p-5">状況</th>
+                                    <th className="p-5">{t("s140")}</th>
+                                    <th className="p-5">{t("s141")}</th>
+                                    <th className="p-5">{t("s142")}</th>
                                 </tr>
                             </thead>
                             <tbody className="text-on-surface-variant text-sm">
-                                {roadmap.map((row, i) => (
+                                {roadmap(t).map((row, i) => (
                                     <tr key={i} className="border-b last:border-0 border-outline-variant align-top">
                                         <td className="p-5 font-bold text-on-surface whitespace-nowrap">{row[0]}</td>
                                         <td className="p-5 leading-relaxed">{row[1]}</td>
@@ -522,7 +526,7 @@ function GeekContent() {
                         </table>
                     </div>
                     <p className="text-xs text-outline leading-relaxed">
-                        現時点で前倒し実装済みの主な機能: パスキー（WebAuthn）ログイン、2段階認証（TOTP）、QRコードログイン、複数会話部屋（寄合）機能、広場のカスタムロール（権限・複数付与対応）、共有ノート、共有カレンダー、投票、通知音・着信音のカスタマイズ、3種類のUIスタイル（フラット・劇画・ガラス）、ダークモード。
+                        {t("s143")}
                     </p>
                 </div>
 
@@ -534,11 +538,11 @@ function GeekContent() {
 
                 {/* リポジトリ */}
                 <div id="github" className="scroll-mt-8">
-                    <SectionHeading label="REPOSITORY" title="リポジトリ" icon={GitBranch} mb="mb-8" />
+                    <SectionHeading label="REPOSITORY" title={t("s018")} icon={GitBranch} mb="mb-8" />
                     <div className="flex flex-wrap justify-center gap-4">
                         {[
-                            { href: "https://github.com/rhing-official/DaiDai", label: "GITHUB", title: "開発の様子を見る", caption: "DaiDaiのリポジトリ" },
-                            { href: "https://gitdiagram.com/rhing-official/daidai", label: "DIAGRAM", title: "構成を図解する", caption: "コードの構成を見る" },
+                            { href: "https://github.com/rhing-official/DaiDai", label: "GITHUB", title: t("s144"), caption: t("s145") },
+                            { href: "https://gitdiagram.com/rhing-official/daidai", label: "DIAGRAM", title: t("s146"), caption: t("s147") },
                         ].map((card) => (
                             <CtaCard tone="orange" key={card.href} href={card.href} label={card.label} title={card.title} caption={card.caption} />
                         ))}

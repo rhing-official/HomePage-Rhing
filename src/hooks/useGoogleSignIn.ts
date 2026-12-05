@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { FirebaseError } from "firebase/app";
 import {
     GoogleAuthProvider,
@@ -47,6 +48,7 @@ function awaitRedirectResult(): Promise<UserCredential | null> {
 }
 
 export function useGoogleSignIn(onSignedIn?: () => void) {
+    const t = useTranslations("googleSignIn");
     const [buttonContainer, setButtonContainer] = useState<HTMLDivElement | null>(null);
     // callback ref: 呼び出し元のJSXでこのdivが実際に描画されている間だけ
     // GISボタンの初期化を行う（未ログイン時のみ表示、常時ポーリングしない）。
@@ -70,7 +72,7 @@ export function useGoogleSignIn(onSignedIn?: () => void) {
             setError(null);
             setResolver(null);
             if (!response?.credential) {
-                setError("Googleからのログイン情報を取得出来ませんでした");
+                setError(t("s001"));
                 return;
             }
             try {
@@ -82,12 +84,12 @@ export function useGoogleSignIn(onSignedIn?: () => void) {
                     try {
                         setResolver(getMultiFactorResolver(auth, err as MultiFactorError));
                     } catch {
-                        setError("2段階認証の準備に失敗しました");
+                        setError(t("s002"));
                     }
                     return;
                 }
                 console.error("Googleログインに失敗しました:", err);
-                setError(err instanceof FirebaseError ? err.code : "ログインに失敗しました");
+                setError(err instanceof FirebaseError ? err.code : t("s003"));
             }
         };
 
@@ -132,7 +134,7 @@ export function useGoogleSignIn(onSignedIn?: () => void) {
             await signInWithRedirect(auth, new GoogleAuthProvider());
         } catch (err) {
             console.error("Googleログインへの移動に失敗しました:", err);
-            setError(err instanceof FirebaseError ? err.code : "ログインに失敗しました");
+            setError(err instanceof FirebaseError ? err.code : t("s003"));
             setRedirecting(false);
         }
     };
@@ -151,12 +153,12 @@ export function useGoogleSignIn(onSignedIn?: () => void) {
                     try {
                         setResolver(getMultiFactorResolver(auth, err as MultiFactorError));
                     } catch {
-                        setError("2段階認証の準備に失敗しました");
+                        setError(t("s002"));
                     }
                     return;
                 }
                 console.error("Googleログインに失敗しました:", err);
-                setError(err instanceof FirebaseError ? err.code : "ログインに失敗しました");
+                setError(err instanceof FirebaseError ? err.code : t("s003"));
             });
         return () => {
             cancelled = true;
@@ -169,7 +171,7 @@ export function useGoogleSignIn(onSignedIn?: () => void) {
         if (!resolver) return;
         const hint = resolver.hints.find((h) => h.factorId === TotpMultiFactorGenerator.FACTOR_ID);
         if (!hint) {
-            setError("この認証方式（TOTP以外）には対応していません");
+            setError(t("s004"));
             return;
         }
         setSubmitting(true);
@@ -185,7 +187,7 @@ export function useGoogleSignIn(onSignedIn?: () => void) {
             onSignedIn?.();
         } catch (err) {
             console.error("2段階認証コードの確認に失敗しました:", err);
-            setError(err instanceof FirebaseError ? err.code : "認証コードが正しく有りません");
+            setError(err instanceof FirebaseError ? err.code : t("s005"));
         } finally {
             setSubmitting(false);
         }

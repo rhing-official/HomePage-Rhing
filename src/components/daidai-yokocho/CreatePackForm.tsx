@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { STICKER_PACK_CATEGORIES } from "@/lib/stickerPacks";
 import type { StickerRoleOption } from "@/lib/stickerRoles";
 import { createStickerPack } from "@/lib/firebaseFunctions";
@@ -42,6 +43,8 @@ export default function CreatePackForm({
     onDraftsChanged: () => void;
     onCreated: () => void;
 }) {
+    const t = useTranslations("createPackForm");
+    const tCat = useTranslations("stickerCategories");
     const [name, setName] = useState(draft?.name ?? "");
     const [category, setCategory] = useState(draft?.category ?? "");
     const [visibility, setVisibility] = useState<PackVisibility>("public");
@@ -85,7 +88,7 @@ export default function CreatePackForm({
     const handleSaveDraft = async () => {
         if (!canSaveDraft(name, stickers.length) || busy) return;
         if (!draftId && draftCount >= DRAFT_MAX) {
-            setError(`下書きは${DRAFT_MAX}件までです。不要な下書きを削除してください。`);
+            setError(t("draftLimit", { max: DRAFT_MAX }));
             return;
         }
         setError(null);
@@ -104,10 +107,10 @@ export default function CreatePackForm({
             await Promise.all(removedImageUrls(savedStickers.current, inputs).map(deleteStickerPackAssetByUrl));
             savedStickers.current = inputs;
             setDraftId(id);
-            setNotice("下書きを保存しました");
+            setNotice(t("s001"));
             onDraftsChanged();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "下書きの保存に失敗しました");
+            setError(err instanceof Error ? err.message : t("s002"));
         } finally {
             setSavingDraft(false);
         }
@@ -148,7 +151,7 @@ export default function CreatePackForm({
             savedStickers.current = [];
             onCreated();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "作成に失敗しました");
+            setError(err instanceof Error ? err.message : t("s003"));
         } finally {
             setSubmitting(false);
         }
@@ -160,10 +163,10 @@ export default function CreatePackForm({
             className="bg-surface-container-lowest/40 backdrop-blur-md border border-glass-edge/80 shadow-md shadow-outline-variant/30 rounded-3xl p-8 flex flex-col gap-5"
         >
             {/* 下書きの編集画面では、ページの見出し「ぺったんの編集」があるので、フォームの見出しは出さない */}
-            {!draft && <h2 className="text-xl font-bold text-on-surface">新規ぺったんを作成</h2>}
+            {!draft && <h2 className="text-xl font-bold text-on-surface">{t("newTitle")}</h2>}
 
             <label className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                ぺったん名
+                {t("s004")}
                 <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -172,19 +175,19 @@ export default function CreatePackForm({
             </label>
 
             <p className="text-sm text-on-surface-subtle bg-surface-container border border-outline-variant rounded-lg px-4 py-2.5">
-                価格: 無料（0円）— 有料ぺったんの出品は準備中の為、現在は無料配布のみ対応しています。
+                {t("s005")}
             </p>
 
             <label className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                カテゴリ（任意）
+                {t("s006")}
                 <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     className="rounded-lg border border-outline-variant px-4 py-2 bg-surface-container-lowest/70"
                 >
-                    <option value="">選択しない</option>
+                    <option value="">{t("s007")}</option>
                     {STICKER_PACK_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>{c}</option>
+                        <option key={c} value={c}>{tCat(c)}</option>
                     ))}
                 </select>
             </label>
@@ -192,25 +195,25 @@ export default function CreatePackForm({
             <VisibilityField value={visibility} onChange={setVisibility} />
 
             <div className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                タグ（任意、最大{MAX_TAGS}個）
+                {t("tagsLabel", { max: MAX_TAGS })}
                 <TagInput tags={tags} onChange={setTags} suggestions={tagSuggestions} />
             </div>
 
             <div className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                画像（{MIN_STICKERS_PER_PACK}枚以上、GIF/WebPアニメーション対応）
+                {t("imagesLabel", { min: MIN_STICKERS_PER_PACK })}
                 <p className="text-xs text-outline">
-                    それぞれに役割を設定すると、メッセージ内容に応じたぺったん提案（DaiDaiアプリ側の機能）に使われます（任意）
+                    {t("s008")}
                 </p>
                 <StickerImagePicker
                     entries={stickers}
                     onChange={handleStickersChange}
                     roleOptions={roleOptions}
-                    label="画像を選択"
+                    label={t("s009")}
                     coverIndex={effectiveCover}
                     onCoverChange={setCoverIndex}
                 />
                 {stickers.length > 0 && (
-                    <p className="text-xs text-outline">★をつけた画像が、ぺったんの代表（一覧等に最初に出る画像）になります。</p>
+                    <p className="text-xs text-outline">{t("s010")}</p>
                 )}
             </div>
 
@@ -224,7 +227,7 @@ export default function CreatePackForm({
                     disabled={!canSaveDraft(name, stickers.length) || busy}
                     className="px-8 py-3 rounded-full border border-primary/50 text-primary font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                    {savingDraft ? "保存中..." : "下書き保存"}
+                    {savingDraft ? t("s011") : t("s012")}
                 </button>
                 <button
                     type="submit"
@@ -234,11 +237,11 @@ export default function CreatePackForm({
                         : "bg-outline-variant text-outline cursor-not-allowed shadow-none"
                         }`}
                 >
-                    {submitting ? "公開中..." : "公開する"}
+                    {submitting ? t("s013") : t("s014")}
                 </button>
             </div>
             {!isValid && (
-                <p className="text-xs text-outline">公開するには、ぺったん名と、{MIN_STICKERS_PER_PACK}枚以上の画像が必要です。途中なら、下書き保存ができます。</p>
+                <p className="text-xs text-outline">{t("publishNote", { min: MIN_STICKERS_PER_PACK })}</p>
             )}
         </form>
     );
@@ -255,6 +258,7 @@ function TagInput({
     onChange: (tags: string[]) => void;
     suggestions: string[];
 }) {
+    const t = useTranslations("createPackForm");
     const [input, setInput] = useState("");
     const [showSuggestions, setShowSuggestions] = useState(false);
 
@@ -280,7 +284,7 @@ function TagInput({
                             type="button"
                             onClick={() => onChange(tags.filter((t) => t !== tag))}
                             className="text-outline hover:text-on-surface-variant"
-                            aria-label={`${tag}を削除`}
+                            aria-label={t("removeTag", { tag })}
                         >
                             ×
                         </button>
@@ -303,7 +307,7 @@ function TagInput({
                             }
                         }}
                         onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                        placeholder={tags.length === 0 ? "入力してEnter、または候補から選択" : ""}
+                        placeholder={tags.length === 0 ? t("s015") : ""}
                         className="flex-1 min-w-[8em] outline-none text-sm bg-transparent"
                     />
                 )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Heart } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
@@ -12,6 +13,7 @@ import { freezeChipCount } from "@/lib/chipCount";
 type Status = "loading" | "favorited" | "not-favorited";
 
 export default function FavoriteButton({ packId }: { packId: string }) {
+    const t = useTranslations("favoriteButton");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [authReady, setAuthReady] = useState(false);
@@ -68,7 +70,7 @@ export default function FavoriteButton({ packId }: { packId: string }) {
     // 記号（ハート）だけで状態が分かるようにする。文字は出さず、読み上げ用のラベルだけ付ける
     if (!authReady || status === "loading") {
         return (
-            <button disabled aria-label="読み込み中" className="p-2 rounded-full text-outline cursor-not-allowed">
+            <button disabled aria-label={t("s001")} className="p-2 rounded-full text-outline cursor-not-allowed">
                 <Heart className="w-6 h-6" />
             </button>
         );
@@ -79,7 +81,7 @@ export default function FavoriteButton({ packId }: { packId: string }) {
         <button
             onClick={handleClick}
             disabled={submitting}
-            aria-label={favorited ? "お気に入り解除" : "お気に入りに追加"}
+            aria-label={favorited ? t("s002") : t("s003")}
             aria-pressed={favorited}
             className="p-2 rounded-full transition hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed"
         >

@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCatalogKind } from "@/hooks/useCatalogKind";
 import { useEffect, useMemo, useState } from "react";
 import type { StickerPack } from "@/lib/stickerPacks";
@@ -18,6 +19,7 @@ import { applyPackFilters, countActiveFilters, EMPTY_FILTERS, type PackFilters }
 
 // initialKind: URLに?kind=が有る時だけ渡る。無ければ、前に開いていた側（詳細ページから戻った時など）を使う
 export default function CatalogClient({ packs, initialKind }: { packs: StickerPack[]; initialKind?: CatalogKind }) {
+    const t = useTranslations("catalogClient");
     const [kind, setKind] = useCatalogKind(initialKind);
     // 意匠の側は、初めて開いた時に読み込み、以後は表示を隠すだけにする（切り替えるたびに読み込み直さない）
     const [designVisited, setDesignOpened] = useState(false);
@@ -66,15 +68,15 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                     <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="検索"
-                        aria-label="検索"
+                        placeholder={t("s001")}
+                        aria-label={t("s001")}
                         className="h-12 w-full pl-5 pr-11 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-blue-200 focus:bg-surface-container-lowest/90 transition-all duration-300"
                     />
                     {query && (
                         <button
                             type="button"
                             onClick={() => setQuery("")}
-                            aria-label="検索の文字を消す"
+                            aria-label={t("s002")}
                             className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-outline hover:text-on-surface-variant transition-colors"
                         >
                             <X className="h-4 w-4" />
@@ -102,47 +104,47 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
             {/* 説明と、結果の状態を、1行にまとめる。文は、切り替えても行の高さが変わらないよう、1行に収める */}
             <div className="mb-6 flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <p className="text-sm text-on-surface-subtle">
-                    {kind === "petan" ? "DaiDaiで使えるぺったんを探せます。" : "DaiDaiの色・形・背景を着せ替える意匠を探せます。"}
+                    {kind === "petan" ? t("s003") : t("s004")}
                 </p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2" role="status">
                     {kind === "petan" ? (
                         <>
                             {(query.trim() !== "" || activeFilterCount > 0) && (
                                 <span className="text-sm text-on-surface-subtle">
-                                    {filteredPacks.length}件{activeFilterCount > 0 ? `　絞り込み${activeFilterCount}件を適用中` : ""}
+                                    {t("countFiltered", { count: filteredPacks.length, filter: activeFilterCount > 0 ? t("filterApplied", { n: activeFilterCount }) : "" })}
                                     {activeFilterCount > 0 && (
                                         <button
                                             type="button"
                                             onClick={() => setFilters(EMPTY_FILTERS)}
                                             className="ml-3 text-xs underline underline-offset-4 hover:text-red-600"
                                         >
-                                            全て解除
+                                            {t("s005")}
                                         </button>
                                     )}
                                 </span>
                             )}
                             {filteredPacks.length > 0 && (
-                                <BulkAddToCartButton packs={filteredPacks} label="表示中のぺったんを全てカートに追加" />
+                                <BulkAddToCartButton packs={filteredPacks} label={t("s006")} />
                             )}
                         </>
                     ) : (
                         <>
                         {designCount !== null && (query.trim() !== "" || designActive > 0) && (
                             <span className="text-sm text-on-surface-subtle">
-                                {designCount}件{designActive > 0 ? `　絞り込み${designActive}件を適用中` : ""}
+                                {t("countFiltered", { count: designCount, filter: designActive > 0 ? t("filterApplied", { n: designActive }) : "" })}
                                 {designActive > 0 && (
                                     <button
                                         type="button"
                                         onClick={() => setDesignFilters(EMPTY_DESIGN_FILTERS)}
                                         className="ml-3 text-xs underline underline-offset-4 hover:text-red-600"
                                     >
-                                        全て解除
+                                        {t("s005")}
                                     </button>
                                 )}
                             </span>
                         )}
                         {shownDesigns.length > 0 && (
-                            <BulkAddDesignsButton packs={shownDesigns} label="表示中の意匠を全てカートに追加" />
+                            <BulkAddDesignsButton packs={shownDesigns} label={t("s007")} />
                         )}
                         </>
                     )}
@@ -158,7 +160,7 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                 <>
             {filteredPacks.length === 0 ? (
                 <div className="text-center text-on-surface-subtle">
-                    <p>{packs.length === 0 ? "横丁に並んでいるぺったんは有りません" : "条件に一致するぺったんが見つかりませんでした"}</p>
+                    <p>{packs.length === 0 ? t("s008") : t("s009")}</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">

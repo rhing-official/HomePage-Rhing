@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 
 // 一覧（お気に入り・カート）で、複数を選んで、まとめて外すための部品。
@@ -66,6 +67,7 @@ export function SelectionToolbar({
     /** 外すボタンの右に、同じ高さで並べるもの。例:「まとめて入手」 */
     trailing?: React.ReactNode;
 }) {
+    const t = useTranslations("selection");
     if (ids.length === 0) return null;
     // 一覧から消えた項目は、選択に数えない
     const chosen = ids.filter((id) => selected.has(id));
@@ -74,11 +76,11 @@ export function SelectionToolbar({
     return (
         <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
             <label className="flex items-center gap-2 text-sm text-on-surface-variant">
-                <Box checked={all} onChange={() => (all ? onClear() : onSelectAll(ids))} label="全て選択" />
-                全て選択
+                <Box checked={all} onChange={() => (all ? onClear() : onSelectAll(ids))} label={t("s001")} />
+                {t("s001")}
             </label>
             <span className="text-sm text-on-surface-subtle" role="status">
-                {chosen.length > 0 ? `${chosen.length}件を選択中` : ""}
+                {chosen.length > 0 ? t("chosenN", { n: chosen.length }) : ""}
             </span>
             <span className="flex-1" />
             <button
@@ -87,7 +89,7 @@ export function SelectionToolbar({
                 disabled={busy || chosen.length === 0}
                 className="rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-                {busy ? "処理中…" : `${actionLabel}（${chosen.length}件）`}
+                {busy ? t("s002") : t("actionLabel", { action: actionLabel, n: chosen.length })}
             </button>
             {trailing}
         </div>
@@ -117,10 +119,11 @@ export function SelectableItem({
     as?: "div" | "li";
     children: React.ReactNode;
 }) {
+    const t = useTranslations("selection");
     if (layout === "inline") {
         return (
             <Tag className={`${className} ${selected ? "ring-2 ring-blue-600" : ""}`}>
-                <Box checked={selected} onChange={onToggle} label={`${label}を選択`} className="ml-1" />
+                <Box checked={selected} onChange={onToggle} label={t("selectLabel", { label })} className="ml-1" />
                 {children}
             </Tag>
         );
@@ -128,7 +131,7 @@ export function SelectableItem({
     return (
         <Tag className={`relative rounded-m3-lg ${selected ? "ring-2 ring-blue-600" : ""} ${className}`}>
             {children}
-            <Box checked={selected} onChange={onToggle} label={`${label}を選択`} className="absolute left-3 top-3 z-10 shadow-sm" />
+            <Box checked={selected} onChange={onToggle} label={t("selectLabel", { label })} className="absolute left-3 top-3 z-10 shadow-sm" />
             {badge && <span className="pointer-events-none absolute left-11 top-3 z-10 flex h-6 items-center">{badge}</span>}
         </Tag>
     );

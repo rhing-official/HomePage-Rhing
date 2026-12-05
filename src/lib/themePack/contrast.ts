@@ -1,4 +1,5 @@
-import { COLOR_LABELS, type ParsedThemePack, type ThemePackColorKey, type ThemePackColors } from "./spec";
+import { colorLabels, type ParsedThemePack, type ThemePackColorKey, type ThemePackColors } from "./spec";
+import { msg } from "@/i18n/libMessages";
 
 // WCAG 2.x のコントラスト比。全ての組で、3:1以上にする（大きな文字・画面の部品の基準。AAの本文の基準は4.5:1）。
 // 当初は4.5:1だったが、同梱の公式の意匠（桜 4.21、水玉 3.76）が届かないため、全ての組を3:1に緩めた（2026-11-26、ユーザー判断）。
@@ -77,6 +78,6 @@ export function checkContrast(pack: ParsedThemePack): ContrastReport {
 
 /** 検査の結果を、投稿者向けの1行にする */
 export function describeContrast(c: Pick<ContrastCheck, "scope" | "fg" | "bg" | "ratio">): string {
-    const scope = c.scope === "light" ? "明るい外観" : "暗い外観";
-    return `${scope}の「${COLOR_LABELS[c.fg]}」と「${COLOR_LABELS[c.bg]}」のコントラスト比は ${c.ratio.toFixed(2)} です`;
+    const scope = c.scope === "light" ? msg("themePackContrast", "m001", "明るい外観") : msg("themePackContrast", "m002", "暗い外観");
+    return msg("themePackContrast", "m003", "{scope}の「{v2}」と「{v3}」のコントラスト比は {v4} です", { scope, v2: colorLabels()[c.fg], v3: colorLabels()[c.bg], v4: c.ratio.toFixed(2) });
 }

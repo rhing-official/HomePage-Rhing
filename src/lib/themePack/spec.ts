@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/libMessages";
 // 意匠（pack.json）の読み取りと検査。DaiDai本体の `lib/theme_pack/theme_pack.dart` の
 // `ThemePackParser` の規則を、TypeScriptへ移植したもの（2026-11-26、DaiDai-privateの`文書/検討/素材パック.md`）。
 // アプリ側は、範囲外の数値を丸め、不正な色を未指定にして読み込む。横丁は、それらを「警告」として投稿者へ返す。
@@ -35,14 +36,15 @@ export type ThemePackBrightness = "light" | "dark" | "both";
 
 export type ThemePackColorKey = "accent" | "background" | "panel" | "text" | "onAccent" | "line";
 export const COLOR_KEYS: ThemePackColorKey[] = ["accent", "background", "panel", "text", "onAccent", "line"];
-export const COLOR_LABELS: Record<ThemePackColorKey, string> = {
-    accent: "強調色",
-    background: "背景",
-    panel: "パネル",
-    text: "文字",
-    onAccent: "強調色の上の文字",
-    line: "枠線",
-};
+// 言語ごとの文言にするため、読み込み時ではなく、呼ぶ時に作る
+export const colorLabels = (): Record<ThemePackColorKey, string> => ({
+    accent: msg("themePackSpec", "m001", "強調色"),
+    background: msg("themePackSpec", "m002", "背景"),
+    panel: msg("themePackSpec", "m003", "パネル"),
+    text: msg("themePackSpec", "m004", "文字"),
+    onAccent: msg("themePackSpec", "m005", "強調色の上の文字"),
+    line: msg("themePackSpec", "m006", "枠線"),
+});
 
 /** 色。`#RRGGBB`に正規化した文字列（透明度は捨てる）。未指定はundefined */
 export type ThemePackColors = Partial<Record<ThemePackColorKey, string>>;
@@ -94,12 +96,12 @@ function readNumber(
     warnings: string[],
 ): number {
     if (typeof value !== "number" || !Number.isFinite(value)) {
-        if (value !== undefined) warnings.push(`${label}は数値で書いてください。標準の値になります。`);
+        if (value !== undefined) warnings.push(msg("themePackSpec", "m007", "{label}は数値で書いてください。標準の値になります。", { label }));
         return range.fallback;
     }
     const clamped = clamp(value, range.min, range.max);
     if (clamped !== value) {
-        warnings.push(`${label}が範囲外です。${range.min}〜${range.max}で書いてください。アプリでは${clamped}になります。`);
+        warnings.push(msg("themePackSpec", "m008", "{label}が範囲外です。{v2}〜{v3}で書いてください。アプリでは{clamped}になります。", { label, v2: range.min, v3: range.max, clamped }));
     }
     return clamped;
 }
@@ -110,17 +112,17 @@ function readColors(value: unknown, scope: "light" | "dark", warnings: string[])
     for (const key of COLOR_KEYS) {
         const raw = value[key];
         if (raw === undefined) continue;
-        const where = `${scope === "light" ? "明るい" : "暗い"}外観の${COLOR_LABELS[key]}`;
+        const where = msg("themePackSpec", "m009", "{v1}外観の{v2}", { v1: scope === "light" ? msg("themePackSpec", "scopeLight", "明るい") : msg("themePackSpec", "scopeDark", "暗い"), v2: colorLabels()[key] });
         if (typeof raw !== "string") {
-            warnings.push(`${where}の色は、文字列で書いてください。未指定として扱われます。`);
+            warnings.push(msg("themePackSpec", "m010", "{where}の色は、文字列で書いてください。未指定として扱われます。", { where }));
             continue;
         }
         const parsed = normalizeHexColor(raw);
         if (!parsed) {
-            warnings.push(`${where}の色が正しい形式ではありません。#RRGGBBで書いてください。未指定として扱われます。`);
+            warnings.push(msg("themePackSpec", "m011", "{where}の色が正しい形式ではありません。#RRGGBBで書いてください。未指定として扱われます。", { where }));
             continue;
         }
-        if (parsed.hadAlpha) warnings.push(`${where}の色は、透明度を含んでいます。透明度は使われず、不透明になります。`);
+        if (parsed.hadAlpha) warnings.push(msg("themePackSpec", "m012", "{where}の色は、透明度を含んでいます。透明度は使われず、不透明になります。", { where }));
         out[key] = parsed.hex;
     }
     return out;
@@ -135,39 +137,39 @@ export function parseThemePack(source: string): ParseResult {
     try {
         json = JSON.parse(source);
     } catch {
-        return { ok: false, error: "pack.jsonが壊れています。JSONとして読めません。" };
+        return { ok: false, error: msg("themePackSpec", "m013", "pack.jsonが壊れています。JSONとして読めません。") };
     }
-    if (!isRecord(json)) return { ok: false, error: "pack.jsonの形が正しくありません。最上位は、波括弧で囲んだ項目の集まりにしてください。" };
+    if (!isRecord(json)) return { ok: false, error: msg("themePackSpec", "m014", "pack.jsonの形が正しくありません。最上位は、波括弧で囲んだ項目の集まりにしてください。") };
 
     const formatVersion = json.formatVersion;
     if (typeof formatVersion !== "number" || !Number.isInteger(formatVersion)) {
-        return { ok: false, error: "formatVersionが書かれていません。整数で書いてください。" };
+        return { ok: false, error: msg("themePackSpec", "m015", "formatVersionが書かれていません。整数で書いてください。") };
     }
     if (formatVersion > THEME_PACK_FORMAT_VERSION) {
-        return { ok: false, error: `formatVersionが${formatVersion}です。このアプリが読めるのは、${THEME_PACK_FORMAT_VERSION}以下です。` };
+        return { ok: false, error: msg("themePackSpec", "m016", "formatVersionが{formatVersion}です。このアプリが読めるのは、{THEME_PACK_FORMAT_VERSION}以下です。", { formatVersion, THEME_PACK_FORMAT_VERSION }) };
     }
 
     const id = json.id;
     if (typeof id !== "string" || !ID_PATTERN.test(id)) {
-        return { ok: false, error: "idが正しくありません。半角の小文字・数字・ハイフンで、1〜40文字にしてください。" };
+        return { ok: false, error: msg("themePackSpec", "m017", "idが正しくありません。半角の小文字・数字・ハイフンで、1〜40文字にしてください。") };
     }
 
     const name = json.name;
     if (typeof name !== "string" || name.trim().length === 0 || name.length > 40) {
-        return { ok: false, error: "nameが正しくありません。1〜40文字にしてください。" };
+        return { ok: false, error: msg("themePackSpec", "m018", "nameが正しくありません。1〜40文字にしてください。") };
     }
 
     const warnings: string[] = [];
     const author = typeof json.author === "string" ? json.author : "";
-    if (typeof json.author !== "string") warnings.push("authorが文字列で書かれていません。投稿者名は、DaiDaiの呼び名が表示されます。");
+    if (typeof json.author !== "string") warnings.push(msg("themePackSpec", "m019", "authorが文字列で書かれていません。投稿者名は、DaiDaiの呼び名が表示されます。"));
 
     const b = json.brightness;
     const brightness: ThemePackBrightness = b === "light" || b === "dark" || b === "both" ? b : "both";
-    if (b !== undefined && brightness !== b) warnings.push("brightnessは、light・dark・bothのどれかで書いてください。bothとして扱われます。");
+    if (b !== undefined && brightness !== b) warnings.push(msg("themePackSpec", "m020", "brightnessは、light・dark・bothのどれかで書いてください。bothとして扱われます。"));
 
     const shapeSrc = isRecord(json.shape) ? json.shape : {};
-    const borderWidth = readNumber(shapeSrc.borderWidth, SHAPE_RANGES.borderWidth, "shapeのborderWidth", warnings);
-    const radius = readNumber(shapeSrc.radius, SHAPE_RANGES.radius, "shapeのradius", warnings);
+    const borderWidth = readNumber(shapeSrc.borderWidth, SHAPE_RANGES.borderWidth, msg("themePackSpec", "m021", "shapeのborderWidth"), warnings);
+    const radius = readNumber(shapeSrc.radius, SHAPE_RANGES.radius, msg("themePackSpec", "m022", "shapeのradius"), warnings);
     let shadowOffset: [number, number] = [...SHAPE_RANGES.shadowOffset.fallback];
     const so = shapeSrc.shadowOffset;
     if (so !== undefined) {
@@ -176,11 +178,11 @@ export function parseThemePack(source: string): ParseResult {
             const x = clamp(so[0] as number, range.min, range.max);
             const y = clamp(so[1] as number, range.min, range.max);
             if (x !== so[0] || y !== so[1]) {
-                warnings.push(`shapeのshadowOffsetが範囲外です。各${range.min}〜${range.max}で書いてください。アプリでは[${x}, ${y}]になります。`);
+                warnings.push(msg("themePackSpec", "m023", "shapeのshadowOffsetが範囲外です。各{v1}〜{v2}で書いてください。アプリでは[{x}, {y}]になります。", { v1: range.min, v2: range.max, x, y }));
             }
             shadowOffset = [x, y];
         } else {
-            warnings.push("shapeのshadowOffsetは、数値2つの並びで書いてください。標準の値になります。");
+            warnings.push(msg("themePackSpec", "m024", "shapeのshadowOffsetは、数値2つの並びで書いてください。標準の値になります。"));
         }
     }
 
@@ -197,7 +199,7 @@ export function parseThemePack(source: string): ParseResult {
         if (typeof bg !== "string" || !IMAGE_FILE_PATTERN.test(bg)) {
             return {
                 ok: false,
-                error: "背景画像のファイル名が正しくありません。ディレクトリや「..」、URLは使えません。英数字・アンダースコア・ハイフンと、拡張子だけにしてください。",
+                error: msg("themePackSpec", "m025", "背景画像のファイル名が正しくありません。ディレクトリや「..」、URLは使えません。英数字・アンダースコア・ハイフンと、拡張子だけにしてください。"),
             };
         }
         backgroundImage = bg;
@@ -209,7 +211,7 @@ export function parseThemePack(source: string): ParseResult {
         if (typeof chip !== "string" || !IMAGE_FILE_PATTERN.test(chip)) {
             return {
                 ok: false,
-                error: "メニューチップの画像のファイル名が正しくありません。ディレクトリや「..」、URLは使えません。英数字・アンダースコア・ハイフンと、拡張子だけにしてください。",
+                error: msg("themePackSpec", "m026", "メニューチップの画像のファイル名が正しくありません。ディレクトリや「..」、URLは使えません。英数字・アンダースコア・ハイフンと、拡張子だけにしてください。"),
             };
         }
         menuChipImage = chip;

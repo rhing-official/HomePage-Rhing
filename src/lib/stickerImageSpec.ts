@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/libMessages";
 // ぺったん画像の規格。重い画像を防ぐため、アップロード前に画面で検査する。
 export const STICKER_MAX_SIDE_PX = 512;
 export const STICKER_MAX_BYTES = 2 * 1024 * 1024;
@@ -14,10 +15,10 @@ export interface ImageSpec {
 // 規格に合っていれば null、合わなければ理由を返す
 // SVGはベクターなので、長辺の制限は対象外
 export function checkImageSpec({ type, size, width, height }: ImageSpec): string | null {
-    if (!STICKER_ALLOWED_TYPES.includes(type)) return "PNG・WebP・JPEG・GIF・SVGのみ使えます";
-    if (size > STICKER_MAX_BYTES) return `ファイルサイズは${STICKER_MAX_BYTES / 1024 / 1024}MB以下にしてください`;
+    if (!STICKER_ALLOWED_TYPES.includes(type)) return msg("stickerImageSpecLib", "m001", "PNG・WebP・JPEG・GIF・SVGのみ使えます");
+    if (size > STICKER_MAX_BYTES) return msg("stickerImageSpecLib", "m002", "ファイルサイズは{v1}MB以下にしてください", { v1: STICKER_MAX_BYTES / 1024 / 1024 });
     if (type !== SVG_TYPE && Math.max(width, height) > STICKER_MAX_SIDE_PX) {
-        return `長辺${STICKER_MAX_SIDE_PX}px以下にしてください（${width}×${height}px）`;
+        return msg("stickerImageSpecLib", "m003", "長辺{STICKER_MAX_SIDE_PX}px以下にしてください（{width}×{height}px）", { STICKER_MAX_SIDE_PX, width, height });
     }
     return null;
 }
@@ -32,7 +33,7 @@ function readSize(file: File): Promise<{ width: number; height: number }> {
         };
         img.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error("読み込めない画像です"));
+            reject(new Error(msg("stickerImageSpecLib", "m004", "読み込めない画像です")));
         };
         img.src = url;
     });
@@ -68,7 +69,7 @@ export async function prepareStickerImage(file: File): Promise<{ file: File } | 
     if (early) return { error: early };
     if (type === SVG_TYPE) {
         const clean = sanitizeSvg(await file.text());
-        if (!clean) return { error: "読み込めない画像です" };
+        if (!clean) return { error: msg("stickerImageSpecLib", "m004", "読み込めない画像です") };
         return { file: new File([clean], file.name, { type: SVG_TYPE }) };
     }
     const error = await validateStickerImage(file);
@@ -84,6 +85,6 @@ export async function validateStickerImage(file: File): Promise<string | null> {
         const { width, height } = await readSize(file);
         return checkImageSpec({ type, size: file.size, width, height });
     } catch {
-        return "読み込めない画像です";
+        return msg("stickerImageSpecLib", "m004", "読み込めない画像です");
     }
 }

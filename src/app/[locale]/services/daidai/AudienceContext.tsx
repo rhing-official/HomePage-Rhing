@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 type Audience = "general" | "geek";
 
@@ -28,6 +29,7 @@ export function useAudience() {
 
 export function AudienceToggle() {
     const { audience, setAudience } = useAudience();
+    const t = useTranslations("audience");
 
     return (
         <div className="relative grid grid-cols-2 w-64 border-b border-outline-variant">
@@ -42,7 +44,7 @@ export function AudienceToggle() {
                 className={`relative z-10 pb-2 text-sm font-bold tracking-wide text-center transition-colors ${audience === "general" ? "text-on-surface" : "text-outline hover:text-on-surface-variant"
                     }`}
             >
-                一般向け
+                {t("toggleGeneral")}
             </button>
             <button
                 type="button"
@@ -50,7 +52,7 @@ export function AudienceToggle() {
                 className={`relative z-10 pb-2 text-sm font-bold tracking-wide text-center transition-colors ${audience === "geek" ? "text-on-surface" : "text-outline hover:text-on-surface-variant"
                     }`}
             >
-                ギーク向け
+                {t("toggleGeek")}
             </button>
         </div>
     );

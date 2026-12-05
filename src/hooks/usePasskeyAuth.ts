@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FirebaseError } from "firebase/app";
 import { signInWithCustomToken } from "firebase/auth";
 import { startRegistration, startAuthentication, WebAuthnError } from "@simplewebauthn/browser";
@@ -18,23 +19,23 @@ import {
 
 // DaiDai本体（passkey_recovery_dialog.dartの_errorMessageFor）と同じ
 // エラーコード対応・文言を踏襲する。
-function errorMessageFor(err: unknown, context: "recovery" | "auth"): string {
+function errorMessageFor(err: unknown, context: "recovery" | "auth", t: ReturnType<typeof useTranslations>): string {
     if (err instanceof FirebaseError) {
         switch (err.code) {
             case "functions/not-found":
-                return "そのRhing Seedのアカウントが見つかりません。";
+                return t("s001");
             case "functions/failed-precondition":
-                return "このアカウントには復旧手段が設定されていません。";
+                return t("s002");
             case "functions/resource-exhausted":
-                return "試行回数が多すぎます。しばらくしてから再度お試しください。";
+                return t("s003");
             case "functions/invalid-argument":
-                return "入力内容が正しく有りません。";
+                return t("s004");
         }
     }
     if (err instanceof WebAuthnError || (err instanceof DOMException && err.name === "NotAllowedError")) {
-        return "パスキーの操作がキャンセルされたか、利用出来ませんでした。";
+        return t("s005");
     }
-    return context === "recovery" ? "復旧に失敗しました。" : "パスキーでのログインに失敗しました。";
+    return context === "recovery" ? t("s006") : t("s007");
 }
 
 export interface PasskeyRecoveryQuestions {
@@ -43,6 +44,7 @@ export interface PasskeyRecoveryQuestions {
 }
 
 export function usePasskeyAuth() {
+    const t = useTranslations("passkeyAuth");
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -55,7 +57,7 @@ export function usePasskeyAuth() {
             const { customToken } = await finishPasskeyRegistration({ challengeId, attestationResponse });
             await signInWithCustomToken(auth, customToken);
         } catch (err) {
-            setError(errorMessageFor(err, "auth"));
+            setError(errorMessageFor(err, "auth", t));
             throw err;
         } finally {
             setSubmitting(false);
@@ -71,7 +73,7 @@ export function usePasskeyAuth() {
             const { customToken } = await finishPasskeyAuthentication({ challengeId, assertionResponse });
             await signInWithCustomToken(auth, customToken);
         } catch (err) {
-            setError(errorMessageFor(err, "auth"));
+            setError(errorMessageFor(err, "auth", t));
             throw err;
         } finally {
             setSubmitting(false);
@@ -103,7 +105,7 @@ export function usePasskeyAuth() {
         try {
             return await beginPasskeyRecoveryCall({ rhingSeed });
         } catch (err) {
-            setError(errorMessageFor(err, "recovery"));
+            setError(errorMessageFor(err, "recovery", t));
             return null;
         } finally {
             setSubmitting(false);
@@ -118,7 +120,7 @@ export function usePasskeyAuth() {
             await signInWithCustomToken(auth, customToken);
             return true;
         } catch (err) {
-            setError(errorMessageFor(err, "recovery"));
+            setError(errorMessageFor(err, "recovery", t));
             return false;
         } finally {
             setSubmitting(false);

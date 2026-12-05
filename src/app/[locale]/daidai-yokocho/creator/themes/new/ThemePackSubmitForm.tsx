@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLibMessages } from "@/i18n/libMessages";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { AlertTriangle, CheckCircle2, FileArchive, Palette, XCircle } from "lucide-react";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import { validateThemePackZip, type ValidationResult } from "@/lib/themePack/validate";
-import { COLOR_KEYS, COLOR_LABELS, THEME_PACK_LIMITS } from "@/lib/themePack/spec";
+import { COLOR_KEYS, colorLabels, THEME_PACK_LIMITS } from "@/lib/themePack/spec";
 import { describeContrast, MIN_CONTRAST_RATIO } from "@/lib/themePack/contrast";
 import { formatBytes } from "@/lib/themePack/zip";
 import SubmitPanel from "./SubmitPanel";
@@ -15,6 +17,11 @@ const PAGE_PATH = "/daidai-yokocho/creator/themes/new";
 type Checked = { fileName: string; fileSize: number; result: ValidationResult };
 
 export default function ThemePackSubmitForm() {
+    const t = useTranslations("themeSubmitForm");
+    useLibMessages("themePackValidate");
+    useLibMessages("themePackSpec");
+    useLibMessages("themePackZip");
+    useLibMessages("themePackContrast");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [ready, setReady] = useState(false);
@@ -44,7 +51,7 @@ export default function ThemePackSubmitForm() {
             if (file.size > THEME_PACK_LIMITS.totalMaxBytes) {
                 result = {
                     ok: false,
-                    errors: [`zipの容量が大きすぎます。${formatBytes(THEME_PACK_LIMITS.totalMaxBytes)}以下にしてください。`],
+                    errors: [t("zipTooLarge", { size: formatBytes(THEME_PACK_LIMITS.totalMaxBytes) })],
                     warnings: [],
                     passed: [],
                 };
@@ -56,7 +63,7 @@ export default function ThemePackSubmitForm() {
             setChecked({
                 fileName: file.name,
                 fileSize: file.size,
-                result: { ok: false, errors: ["検査中に、問題が起きました。ファイルを選び直してください。"], warnings: [], passed: [] },
+                result: { ok: false, errors: [t("s001")], warnings: [], passed: [] },
             });
         } finally {
             setChecking(false);
@@ -72,10 +79,10 @@ export default function ThemePackSubmitForm() {
                 <div className="mb-10">
                     <h1 className="flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl font-bold tracking-widest text-on-surface">
                         <Palette className="w-7 h-7 shrink-0" aria-hidden />
-                        意匠を投稿する
+                        {t("s002")}
                     </h1>
                     <p className="mt-3 text-sm text-on-surface-subtle leading-relaxed">
-                        意匠のzipを選ぶと、ブラウザの中で、決まりに合っているかを確認します。選んだファイルは、ここでは送られません。
+                        {t("s003")}
                     </p>
                 </div>
 
@@ -99,10 +106,10 @@ export default function ThemePackSubmitForm() {
                 >
                     <span className="flex items-center gap-3 text-on-surface font-bold">
                         <FileArchive className="w-6 h-6 text-primary" aria-hidden />
-                        zipを選ぶ、またはここへドロップ
+                        {t("s004")}
                     </span>
                     <span className="text-sm text-on-surface-subtle leading-relaxed">
-                        pack.jsonと画像を、zipの直下か、idと同じ名前のディレクトリの中に置いてください。画像は、png・webp・jpegで、1枚{formatBytes(THEME_PACK_LIMITS.imageMaxBytes)}以下、各辺{THEME_PACK_LIMITS.imageMaxSide}px以下です。zip全体は{formatBytes(THEME_PACK_LIMITS.totalMaxBytes)}以下にしてください。
+                        {t("zipHint", { imgBytes: formatBytes(THEME_PACK_LIMITS.imageMaxBytes), side: THEME_PACK_LIMITS.imageMaxSide, total: formatBytes(THEME_PACK_LIMITS.totalMaxBytes) })}
                     </span>
                     <input
                         id="theme-pack-file"
@@ -118,7 +125,7 @@ export default function ThemePackSubmitForm() {
                     />
                 </label>
 
-                {checking && <p className="mt-6 text-sm text-on-surface-subtle">確認しています。</p>}
+                {checking && <p className="mt-6 text-sm text-on-surface-subtle">{t("checking")}</p>}
 
                 {checked && result && (
                     <section className="mt-8 flex flex-col gap-6" aria-live="polite">
@@ -131,7 +138,7 @@ export default function ThemePackSubmitForm() {
                                 ) : (
                                     <XCircle className="w-6 h-6 text-red-600 dark:text-red-400 shrink-0" aria-hidden />
                                 )}
-                                {result.ok ? "確認に通りました" : "直す所があります"}
+                                {result.ok ? t("s005") : t("s006")}
                             </p>
                             <p className="mt-2 text-sm text-on-surface-variant break-all">
                                 {checked.fileName}（{formatBytes(checked.fileSize)}）
@@ -139,12 +146,12 @@ export default function ThemePackSubmitForm() {
                         </div>
 
                         {result.errors.length > 0 && (
-                            <ResultList title="直してください" tone="error" items={result.errors} />
+                            <ResultList title={t("s007")} tone="error" items={result.errors} />
                         )}
                         {result.warnings.length > 0 && (
-                            <ResultList title="確認してください" tone="warning" items={result.warnings} />
+                            <ResultList title={t("s008")} tone="warning" items={result.warnings} />
                         )}
-                        {result.passed.length > 0 && <ResultList title="確認できた項目" tone="ok" items={result.passed} />}
+                        {result.passed.length > 0 && <ResultList title={t("s009")} tone="ok" items={result.passed} />}
 
                         {result.pack && <ColorPreview result={result} />}
                     </section>
@@ -176,13 +183,14 @@ export function ResultList({ title, tone, items }: { title: string; tone: "error
 
 // 指定された色の見本と、文字の読みやすさ（コントラスト比）
 function ColorPreview({ result }: { result: ValidationResult }) {
+    const t = useTranslations("themeSubmitForm");
     const pack = result.pack!;
     const scopes: ("light" | "dark")[] = pack.brightness === "both" ? ["light", "dark"] : [pack.brightness];
     return (
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant shadow-sm p-6">
             <h2 className="font-bold text-on-surface mb-1">{pack.name}</h2>
             <p className="text-xs text-on-surface-subtle mb-4">
-                id: {pack.id}　対応する外観: {pack.brightness === "both" ? "明るい・暗いの両方" : pack.brightness === "light" ? "明るいだけ" : "暗いだけ"}
+                {t("idLine", { id: pack.id, brightness: pack.brightness === "both" ? t("s010") : pack.brightness === "light" ? t("s011") : t("s012") })}
             </p>
             {scopes.map((scope) => {
                 const colors = pack.colors[scope];
@@ -190,15 +198,15 @@ function ColorPreview({ result }: { result: ValidationResult }) {
                 const checks = result.contrast?.checks.filter((c) => c.scope === scope) ?? [];
                 return (
                     <div key={scope} className="mb-5 last:mb-0">
-                        <h3 className="text-sm font-bold text-on-surface mb-2">{scope === "light" ? "明るい外観" : "暗い外観"}</h3>
+                        <h3 className="text-sm font-bold text-on-surface mb-2">{scope === "light" ? t("s013") : t("s014")}</h3>
                         {specified.length === 0 ? (
-                            <p className="text-sm text-on-surface-subtle">色は書かれていません。アプリの標準の色になります。</p>
+                            <p className="text-sm text-on-surface-subtle">{t("s015")}</p>
                         ) : (
                             <ul className="flex flex-wrap gap-3 mb-3">
                                 {specified.map((k) => (
                                     <li key={k} className="flex items-center gap-2 text-xs text-on-surface-variant">
                                         <span className="w-6 h-6 rounded-full border border-outline/50 shrink-0" style={{ backgroundColor: colors[k] }} aria-hidden />
-                                        {COLOR_LABELS[k]} {colors[k]}
+                                        {colorLabels()[k]} {colors[k]}
                                     </li>
                                 ))}
                             </ul>
@@ -211,10 +219,10 @@ function ColorPreview({ result }: { result: ValidationResult }) {
                                             className="rounded-md border border-outline/50 px-3 py-1 text-xs font-bold"
                                             style={{ color: c.fgHex, backgroundColor: c.bgHex }}
                                         >
-                                            Aa あ
+                                            {t("s016")}
                                         </span>
                                         <span className={c.pass ? "text-on-surface-variant" : "text-red-600 dark:text-red-400"}>
-                                            {describeContrast(c)}。{c.pass ? "" : `基準は${MIN_CONTRAST_RATIO}以上です。`}
+                                            {t("contrastLine", { text: describeContrast(c), note: c.pass ? "" : t("contrastBase", { min: MIN_CONTRAST_RATIO }) })}
                                         </span>
                                     </li>
                                 ))}

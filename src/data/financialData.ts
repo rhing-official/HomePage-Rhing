@@ -46,6 +46,9 @@ export type MonthData = {
 // 月名（"4月"〜"3月"）をキーに持つ。年度は4月始まり、3月終わり。
 export type YearData = Record<string, MonthData>;
 
+// 年次のタブの識別子（月の名前と同じ並びのキーとして使う。表示の文言は、辞書（financial）に有る）
+export const ANNUAL_TAB = "年次";
+
 export const months = ["4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月"];
 
 const emptyMonth = (): MonthData => ({

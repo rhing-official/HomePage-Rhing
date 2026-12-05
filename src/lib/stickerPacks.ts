@@ -193,9 +193,10 @@ export function getPackCover(pack: Pick<StickerPack, "stickers" | "coverStickerI
     return pack.stickers.find((s) => s.stickerId === pack.coverStickerId) ?? pack.stickers[0];
 }
 
-export function formatPackPrice(price: number): string {
-    if (price === 0) return "無料";
-    return new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" }).format(price);
+// free: 0円のときの表示（言語ごとの文言。既定は日本語）。locale: 通貨の書式の言語
+export function formatPackPrice(price: number, opts: { free?: string; locale?: string } = {}): string {
+    if (price === 0) return opts.free ?? "無料";
+    return new Intl.NumberFormat(opts.locale ?? "ja-JP", { style: "currency", currency: "JPY" }).format(price);
 }
 
 // 年月日は「2026/08/13」のように、/で区切る

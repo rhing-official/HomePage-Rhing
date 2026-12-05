@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { fetchOwnedGroups, requestAccountDeletion } from "@/lib/account";
 import type { OwnedGroup } from "@/lib/ownedGroups";
@@ -20,6 +22,7 @@ export default function AccountDeleteDialog({
     onClose: () => void;
     onDeleted: (mode: DeletionMode) => void;
 }) {
+    const t = useTranslations("accountDeleteDialog");
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     // 長を務めている広場。null は、確認中。取得に失敗した時は、空にして、サーバーの確認に任せる
@@ -54,7 +57,7 @@ export default function AccountDeleteDialog({
             await requestAccountDeletion(uid);
             onDeleted("requested");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "処理に失敗しました");
+            setError(err instanceof Error ? err.message : t("s001"));
         } finally {
             setSubmitting(false);
         }
@@ -67,7 +70,7 @@ export default function AccountDeleteDialog({
             await deleteAccountImmediately();
             onDeleted("immediate");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "処理に失敗しました");
+            setError(err instanceof Error ? err.message : t("s001"));
             setSubmitting(false);
         }
     };
@@ -88,14 +91,14 @@ export default function AccountDeleteDialog({
                 onClick={(e) => e.stopPropagation()}
                 className="bg-surface-container-lowest/90 backdrop-blur-md rounded-3xl shadow-2xl border border-glass-edge/80 max-w-sm w-full p-8 flex flex-col gap-4"
             >
-                <h2 className="text-lg font-bold text-on-surface">アカウントを削除しますか？</h2>
-                <p className="text-sm text-on-surface-subtle -mt-2">DaiDaiのアカウントも削除されます</p>
-                <a
+                <h2 className="text-lg font-bold text-on-surface">{t("s002")}</h2>
+                <p className="text-sm text-on-surface-subtle -mt-2">{t("s003")}</p>
+                <Link
                     href="/legal/delete-account"
                     className="text-xs text-on-surface-subtle underline hover:text-on-surface -mt-2"
                 >
-                    削除の方法と、削除されるデータについて
-                </a>
+                    {t("s004")}
+                </Link>
 
                 <button
                     type="button"
@@ -103,8 +106,8 @@ export default function AccountDeleteDialog({
                     disabled={submitting || checking || blocked}
                     className="w-full text-left px-5 py-3 rounded-2xl border border-outline-variant hover:bg-surface-container transition disabled:opacity-50"
                 >
-                    <span className="block font-bold text-on-surface">30日後に削除</span>
-                    <span className="block text-xs text-on-surface-subtle mt-1">30日以内に再ログインすれば取り消せます</span>
+                    <span className="block font-bold text-on-surface">{t("s005")}</span>
+                    <span className="block text-xs text-on-surface-subtle mt-1">{t("s006")}</span>
                 </button>
 
                 <button
@@ -113,8 +116,8 @@ export default function AccountDeleteDialog({
                     disabled={submitting || checking || blocked}
                     className="w-full text-left px-5 py-3 rounded-2xl border border-red-200 dark:border-red-800 hover:bg-red-50 transition disabled:opacity-50"
                 >
-                    <span className="block font-bold text-red-600 dark:text-red-400">今すぐ削除</span>
-                    <span className="block text-xs text-red-400 mt-1">この操作は取り消せません</span>
+                    <span className="block font-bold text-red-600 dark:text-red-400">{t("s007")}</span>
+                    <span className="block text-xs text-red-400 mt-1">{t("s008")}</span>
                 </button>
 
                 <button
@@ -123,14 +126,14 @@ export default function AccountDeleteDialog({
                     disabled={submitting}
                     className="w-full px-5 py-3 rounded-2xl border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
                 >
-                    やめる
+                    {t("s009")}
                 </button>
 
-                {checking && <p className="text-xs text-outline text-center">確認中...</p>}
+                {checking && <p className="text-xs text-outline text-center">{t("checking")}</p>}
                 {blocked && (
                     <div className="text-sm text-red-600 dark:text-red-400 flex flex-col gap-2">
-                        <p>長を務めている広場が有ります。</p>
-                        <p>DaiDaiで、長を譲渡してから削除してください。</p>
+                        <p>{t("s010")}</p>
+                        <p>{t("s011")}</p>
                         <ul className="list-disc pl-5">
                             {ownedGroups?.map((g) => (
                                 <li key={g.id}>{g.name}</li>
@@ -139,9 +142,9 @@ export default function AccountDeleteDialog({
                     </div>
                 )}
                 {ownedCheckFailed && (
-                    <p className="text-xs text-outline">長を務める広場を確認できませんでした。削除の実行時に、改めて確認します。</p>
+                    <p className="text-xs text-outline">{t("s012")}</p>
                 )}
-                {submitting && <p className="text-xs text-outline text-center">処理中...</p>}
+                {submitting && <p className="text-xs text-outline text-center">{t("processing")}</p>}
                 {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
             </motion.div>
         </motion.div>

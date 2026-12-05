@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { AnimatePresence } from "framer-motion";
 import { useRouter } from "@/i18n/navigation";
@@ -23,6 +24,7 @@ export default function LoginPage() {
 }
 
 function LoginPageContent() {
+    const t = useTranslations("loginPage");
     const router = useRouter();
     const searchParams = useSearchParams();
     const redirectTo = searchParams.get("redirect");
@@ -63,7 +65,7 @@ function LoginPageContent() {
 
     return (
         <div className="container mx-auto px-6 pb-32 max-w-md text-center">
-            <h1 className="text-2xl font-bold text-on-surface mb-4">ログイン</h1>
+            <h1 className="text-2xl font-bold text-on-surface mb-4">{t("s001")}</h1>
 
             {user ? (
                 <div className="flex flex-col items-center gap-4">
@@ -73,34 +75,34 @@ function LoginPageContent() {
                     ) : (
                         <span className="w-16 h-16 rounded-full bg-outline block" />
                     )}
-                    <p className="font-bold text-on-surface">{user.displayName ?? "DaiDaiアカウント"}</p>
+                    <p className="font-bold text-on-surface">{user.displayName ?? t("s002")}</p>
                     {user.email && <p className="text-sm text-on-surface-subtle">{user.email}</p>}
                     <div className="mt-2 flex flex-col items-stretch gap-2 w-full">
                         <Link
                             href="/daidai-yokocho/owned"
                             className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary hover:text-primary hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
                         >
-                            購入済みを管理
+                            {t("s003")}
                         </Link>
                         <Link
                             href="/daidai-yokocho/creator"
                             className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary hover:text-primary hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
                         >
-                            作成と管理
+                            {t("s004")}
                         </Link>
                     </div>
                     <button
                         onClick={() => signOut()}
                         className="mt-2 px-8 py-3 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
                     >
-                        ログアウト
+                        {t("s005")}
                     </button>
                     <button
                         type="button"
                         onClick={() => setShowDeleteDialog(true)}
                         className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 transition-colors"
                     >
-                        アカウントを削除
+                        {t("s006")}
                     </button>
                     <AnimatePresence>
                         {showDeleteDialog && (
@@ -121,7 +123,7 @@ function LoginPageContent() {
                     }}
                     className="flex flex-col items-center gap-3"
                 >
-                    <p className="text-sm text-on-surface-variant">認証アプリの6桁コードを入力してください</p>
+                    <p className="text-sm text-on-surface-variant">{t("s007")}</p>
                     <input
                         value={code}
                         onChange={(e) => handleCodeChange(e.target.value)}
@@ -140,14 +142,14 @@ function LoginPageContent() {
                             onClick={cancelMfa}
                             className="px-6 py-2 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
                         >
-                            キャンセル
+                            {t("s008")}
                         </button>
                         <button
                             type="submit"
                             disabled={submitting || !code.trim()}
                             className="bg-primary text-on-primary px-6 py-2 rounded-full hover:bg-primary/90 transition shadow disabled:opacity-50"
                         >
-                            {submitting ? "確認中..." : "確認"}
+                            {submitting ? t("s009") : t("s010")}
                         </button>
                     </div>
                 </form>
@@ -155,15 +157,15 @@ function LoginPageContent() {
                 <div className="flex flex-col items-center gap-4">
                     {deleted === "requested" && (
                         <p className="text-sm text-emerald-700 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-3">
-                            アカウント削除を申請しました。30日以内に再度ログインすると取り消せます。
+                            {t("s011")}
                         </p>
                     )}
                     {deleted === "immediate" && (
                         <p className="text-sm text-on-surface-variant bg-surface-container border border-outline-variant rounded-xl px-4 py-3">
-                            アカウントを削除しました。ご利用ありがとうございました。
+                            {t("s012")}
                         </p>
                     )}
-                    <p className="text-on-surface-subtle mb-2">DaiDaiアカウント（Google）でログインします。</p>
+                    <p className="text-on-surface-subtle mb-2">{t("s013")}</p>
                     <GoogleSignInButton mode={mode} redirecting={redirecting} onRedirect={startGoogleRedirect} containerRef={buttonContainerRef} />
                     <div className="w-full border-t border-outline-variant my-2" />
                     <button
@@ -172,7 +174,7 @@ function LoginPageContent() {
                         className="flex items-center justify-center gap-2 w-full max-w-xs px-4 py-2.5 rounded-full border border-outline/50 text-sm text-on-surface-variant hover:bg-surface-container transition-colors"
                     >
                         <KeyRound className="w-4 h-4" />
-                        パスキーでログイン
+                        {t("s014")}
                     </button>
                     <button
                         type="button"
@@ -187,14 +189,14 @@ function LoginPageContent() {
                         }}
                         className="text-sm text-on-surface-subtle hover:text-on-surface transition-colors disabled:opacity-50"
                     >
-                        {registeringPasskey ? "作成中..." : "Rhing Seedでアカウントを作成"}
+                        {registeringPasskey ? t("s015") : t("s016")}
                     </button>
                     <button
                         type="button"
                         onClick={() => setShowPasskeyRecovery(true)}
                         className="text-sm text-on-surface-subtle hover:text-on-surface transition-colors"
                     >
-                        パスキーが使えない場合
+                        {t("s017")}
                     </button>
                     {passkeyRegisterError && <p className="text-sm text-red-600 dark:text-red-400">{passkeyRegisterError}</p>}
                 </div>

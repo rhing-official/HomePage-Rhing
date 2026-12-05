@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import { isFollowing, followCreator, unfollowCreator } from "@/lib/follows";
@@ -8,6 +9,7 @@ import { isFollowing, followCreator, unfollowCreator } from "@/lib/follows";
 type Status = "loading" | "following" | "not-following";
 
 export default function FollowButton({ creatorId }: { creatorId: string }) {
+    const t = useTranslations("followButton");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [authReady, setAuthReady] = useState(false);
@@ -56,7 +58,7 @@ export default function FollowButton({ creatorId }: { creatorId: string }) {
     if (!authReady || status === "loading") {
         return (
             <button disabled className="px-6 py-2 rounded-full bg-outline-variant text-outline cursor-not-allowed text-sm font-bold">
-                読み込み中...
+                {t("s001")}
             </button>
         );
     }
@@ -71,7 +73,7 @@ export default function FollowButton({ creatorId }: { creatorId: string }) {
                     : "bg-primary text-on-primary hover:bg-primary/90 shadow"
             }`}
         >
-            {status === "following" ? "フォロー中" : "フォローする"}
+            {status === "following" ? t("s002") : t("s003")}
         </button>
     );
 }

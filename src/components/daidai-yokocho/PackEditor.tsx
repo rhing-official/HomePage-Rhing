@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Star } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
@@ -40,6 +41,7 @@ interface PackEditorProps {
 // 保存した編集内容（下書き）を読み込んでから、フォームを出す。
 export default function PackEditor(props: PackEditorProps) {
     const { uid, pack } = props;
+    const t = useTranslations("packEditor");
     const [draft, setDraft] = useState<PackEditDraft | null | undefined>(undefined);
 
     useEffect(() => {
@@ -52,7 +54,7 @@ export default function PackEditor(props: PackEditorProps) {
         };
     }, [uid, pack.id]);
 
-    if (draft === undefined) return <p className="text-outline text-sm">読み込み中...</p>;
+    if (draft === undefined) return <p className="text-outline text-sm">{t("loading")}</p>;
     return <PackEditorForm key={pack.id} {...props} initialDraft={draft} />;
 }
 
@@ -64,6 +66,8 @@ function PackEditorForm({
     onDeleted,
     initialDraft,
 }: PackEditorProps & { initialDraft: PackEditDraft | null }) {
+    const t = useTranslations("packEditor");
+    const locale = useLocale();
     const defaultCoverId = getPackCover(pack)?.stickerId ?? "";
     const initialCover = (): CoverChoice => {
         const id = initialDraft?.coverStickerId;
@@ -96,10 +100,10 @@ function PackEditorForm({
                 roles: changedRoles.map((s) => ({ stickerId: s.stickerId, roles: roleEdits[s.stickerId] ? [roleEdits[s.stickerId]] : [] })),
             });
             setRoleEdits({});
-            setRolesMessage({ text: "役割を保存しました", ok: true });
+            setRolesMessage({ text: t("s001"), ok: true });
             onChanged();
         } catch (err) {
-            setRolesMessage({ text: err instanceof Error ? err.message : "役割の保存に失敗しました", ok: false });
+            setRolesMessage({ text: err instanceof Error ? err.message : t("s002"), ok: false });
         } finally {
             setSavingRoles(false);
         }
@@ -165,19 +169,19 @@ function PackEditorForm({
         const trimmedName = name.trim();
         const priceValue = Number(price);
         if (!trimmedName) {
-            setError("ぺったん名を入力してください");
+            setError(t("s003"));
             return null;
         }
         if (!Number.isInteger(priceValue) || priceValue < 0) {
-            setError("価格は0以上の整数で入力してください");
+            setError(t("s004"));
             return null;
         }
         if (priceValue > 0 && priceValue !== pack.price) {
-            setError("有料ぺったんの出品は準備中の為、価格は0円のみ設定出来ます");
+            setError(t("s005"));
             return null;
         }
         if (visibility === "unlisted" && priceValue > 0) {
-            setError("限定公開は、無料のみ設定出来ます");
+            setError(t("s006"));
             return null;
         }
         return { trimmedName, priceValue };
@@ -212,9 +216,9 @@ function PackEditorForm({
             await Promise.all(removedImageUrls(savedAdded.current, inputs).map(deleteStickerPackAssetByUrl));
             savedAdded.current = inputs;
             setHasDraft(true);
-            setNotice("編集内容を下書きとして保存しました（公開中のぺったんは、まだ変わっていません）");
+            setNotice(t("s007"));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "下書きの保存に失敗しました");
+            setError(err instanceof Error ? err.message : t("s008"));
         } finally {
             setBusy(null);
         }
@@ -252,10 +256,10 @@ function PackEditorForm({
             savedAdded.current = [];
             setPendingStickers([]);
             setCover(coverStickerId ? { type: "existing", id: coverStickerId } : { type: "existing", id: defaultCoverId });
-            setNotice("編集内容を公開しました");
+            setNotice(t("s009"));
             onChanged();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "公開に失敗しました");
+            setError(err instanceof Error ? err.message : t("s010"));
         } finally {
             setBusy(null);
         }
@@ -264,7 +268,7 @@ function PackEditorForm({
     // 下書きを破棄: 保存した編集内容を消して、公開中の内容に戻す
     const handleDiscardDraft = async () => {
         if (busy) return;
-        if (!window.confirm("保存した編集内容を破棄して、公開中の内容に戻しますか？追加予定の画像も削除されます。")) return;
+        if (!window.confirm(t("s011"))) return;
         setError(null);
         setNotice(null);
         setBusy("draft");
@@ -276,9 +280,9 @@ function PackEditorForm({
             setName(pack.name);
             setPrice(String(pack.price));
             setCover({ type: "existing", id: defaultCoverId });
-            setNotice("保存した編集内容を破棄しました");
+            setNotice(t("s012"));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "破棄に失敗しました");
+            setError(err instanceof Error ? err.message : t("s013"));
         } finally {
             setBusy(null);
         }
@@ -293,7 +297,7 @@ function PackEditorForm({
             await deletePackEditDraft(uid, pack.id, true).catch(() => {});
             onDeleted();
         } catch (err) {
-            setDeleteError(err instanceof Error ? err.message : "削除に失敗しました");
+            setDeleteError(err instanceof Error ? err.message : t("s014"));
             setDeleting(false);
         }
     };
@@ -305,14 +309,14 @@ function PackEditorForm({
                     href={`/daidai-yokocho/${pack.id}`}
                     className="text-xs text-outline hover:text-blue-600 transition-colors"
                 >
-                    販売ページを見る →
+                    {t("s015")}
                 </Link>
-                <span className="text-xs text-outline">閲覧数: {viewCount === undefined ? "…" : (viewCount ?? "-")} / 売上数: {pack.salesCount} / 利用者数: {pack.ownerCount}</span>
+                <span className="text-xs text-outline">{t("stats", { views: viewCount === undefined ? "…" : (viewCount ?? "-"), sales: pack.salesCount, owners: pack.ownerCount })}</span>
             </div>
 
             {hasDraft && (
                 <p className="text-xs text-primary bg-primary-container/60 rounded-lg px-4 py-2.5">
-                    保存した編集内容を読み込んでいます。「公開する」を押すまで、公開中のぺったんは変わりません。
+                    {t("s016")}
                 </p>
             )}
 
@@ -327,7 +331,7 @@ function PackEditorForm({
                                         <button
                                             type="button"
                                             onClick={() => setViewerIndex(i)}
-                                            aria-label={`${sticker.name || "画像"}を拡大して見る`}
+                                            aria-label={t("zoom", { name: sticker.name || t("s017") })}
                                             className="w-full h-full cursor-zoom-in"
                                         >
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -342,7 +346,7 @@ function PackEditorForm({
                                             setNotice(null);
                                         }}
                                         aria-pressed={isCover}
-                                        aria-label={isCover ? "ぺったんの代表（選択中）" : "ぺったんの代表にする"}
+                                        aria-label={isCover ? t("s018") : t("s019")}
                                         className="absolute bottom-0 left-0 bg-surface-container-lowest/85 w-5 h-5 flex items-center justify-center"
                                     >
                                         <Star className={`w-3.5 h-3.5 ${isCover ? "text-amber-500 dark:text-amber-400 fill-amber-500" : "text-outline"}`} />
@@ -362,10 +366,10 @@ function PackEditorForm({
                                         setRoleEdits((prev) => ({ ...prev, [sticker.stickerId]: e.target.value }));
                                         setRolesMessage(null);
                                     }}
-                                    aria-label={`${sticker.name || "画像"}の役割`}
+                                    aria-label={t("roleOf", { name: sticker.name || t("s017") })}
                                     className="w-full text-[11px] rounded border border-outline-variant bg-surface-container-lowest/70 px-1 py-0.5"
                                 >
-                                    <option value="">役割なし</option>
+                                    <option value="">{t("s020")}</option>
                                     {roleOptions.map((r) => (
                                         <option key={r.roleId} value={r.roleId}>{r.name}</option>
                                     ))}
@@ -378,7 +382,7 @@ function PackEditorForm({
                         );
                     })}
                 </div>
-                <p className="text-xs text-outline">★をつけた画像が、ぺったんの代表（一覧等に最初に出る画像）になります。画像をクリックすると、拡大して見られます。</p>
+                <p className="text-xs text-outline">{t("s021")}</p>
                 <div className="flex flex-wrap items-center gap-3">
                     <button
                         type="button"
@@ -386,13 +390,13 @@ function PackEditorForm({
                         disabled={savingRoles || changedRoles.length === 0}
                         className="rounded-full border border-primary/50 text-primary px-5 py-1.5 text-xs font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                        {savingRoles ? "保存中..." : "役割を保存"}
+                        {savingRoles ? t("s022") : t("s023")}
                     </button>
                     {rolesMessage && (
                         <span className={`text-xs ${rolesMessage.ok ? "text-emerald-700 dark:text-emerald-200" : "text-red-600 dark:text-red-400"}`} role="status">{rolesMessage.text}</span>
                     )}
                 </div>
-                <p className="text-xs text-outline">役割は、「役割を保存」を押すとすぐに反映されます（「公開する」は不要）。ぺったんの提案で、入力した文に合うぺったんを出す為に使われます。</p>
+                <p className="text-xs text-outline">{t("s024")}</p>
                 <AnimatePresence>
                     {viewerIndex !== null && viewerIndex < pack.stickers.length && (
                         <ImageViewer
@@ -410,7 +414,7 @@ function PackEditorForm({
                     entries={pendingStickers}
                     onChange={handlePendingChange}
                     roleOptions={roleOptions}
-                    label="画像を選択"
+                    label={t("s025")}
                     coverIndex={pendingCoverIndex}
                     onCoverChange={(i) => {
                         setCover({ type: "pending", key: draftEntryId(pendingStickers[i]) ?? "" });
@@ -418,14 +422,14 @@ function PackEditorForm({
                     }}
                 />
                 <p className="text-xs text-outline">
-                    追加する画像は、役割を設定してから、「公開する」で公開中のぺったんに入ります（追加済みの画像は、各画像の「差し替え」で変えられます。削除は、利用者がいなければ直接、いれば運営への申請になります）。
+                    {t("s026")}
                 </p>
             </div>
 
             {/* ぺったん名と価格は、行を分けて入力する */}
             <div className="flex flex-col gap-4 pt-3 border-t border-glass-edge/60">
                 <label className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                    ぺったん名
+                    {t("s027")}
                     <input
                         value={name}
                         onChange={(e) => {
@@ -436,7 +440,7 @@ function PackEditorForm({
                     />
                 </label>
                 <label className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
-                    価格（円）
+                    {t("s028")}
                     <input
                         type="number"
                         min={0}
@@ -450,8 +454,8 @@ function PackEditorForm({
                     />
                 </label>
                 <p className="text-xs text-outline -mt-2">
-                    現在の価格: {formatPackPrice(pack.price)}
-                    {pack.price === 0 && "（有料ぺったんの出品は準備中の為、当面は無料のみ設定出来ます）"}
+                    {t("currentPrice", { price: formatPackPrice(pack.price, { free: t("free"), locale }) })}
+                    {pack.price === 0 && t("s029")}
                 </p>
                 <VisibilityField
                     value={visibility}
@@ -470,7 +474,7 @@ function PackEditorForm({
                         disabled={busy !== null}
                         className="rounded-full border border-primary/50 text-primary px-8 py-3 text-sm font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                        {busy === "draft" ? "保存中..." : "下書き保存"}
+                        {busy === "draft" ? t("s022") : t("s030")}
                     </button>
                     <button
                         type="button"
@@ -478,7 +482,7 @@ function PackEditorForm({
                         disabled={busy !== null}
                         className="rounded-full bg-primary text-on-primary px-10 py-3 text-sm font-bold tracking-wider shadow-elevation-1 hover:bg-primary/90 hover:shadow-elevation-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {busy === "apply" ? "公開中..." : "公開する"}
+                        {busy === "apply" ? t("s031") : t("s032")}
                     </button>
                 </div>
                 {hasDraft && (
@@ -488,7 +492,7 @@ function PackEditorForm({
                         disabled={busy !== null}
                         className="self-start text-xs font-bold text-red-600 dark:text-red-400 hover:text-red-800 transition-colors disabled:text-outline"
                     >
-                        保存した編集内容を破棄する
+                        {t("s033")}
                     </button>
                 )}
             </div>
@@ -496,20 +500,20 @@ function PackEditorForm({
             <div className="flex flex-col gap-2 pt-3 border-t border-glass-edge/60">
                 {confirmingDelete ? (
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-sm text-on-surface-variant">本当に削除しますか？この操作は取り消せません。</span>
+                        <span className="text-sm text-on-surface-variant">{t("s034")}</span>
                         <button
                             onClick={() => setConfirmingDelete(false)}
                             disabled={deleting}
                             className="text-sm px-4 py-1.5 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
                         >
-                            やめる
+                            {t("s035")}
                         </button>
                         <button
                             onClick={handleDelete}
                             disabled={deleting}
                             className="text-sm px-4 py-1.5 rounded-full bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50"
                         >
-                            {deleting ? "削除中..." : "削除する"}
+                            {deleting ? t("s036") : t("s037")}
                         </button>
                     </div>
                 ) : (
@@ -517,10 +521,10 @@ function PackEditorForm({
                         type="button"
                         onClick={() => setConfirmingDelete(true)}
                         disabled={!canDelete}
-                        title={canDelete ? undefined : "現在利用しているユーザーがいるため削除出来ません"}
+                        title={canDelete ? undefined : t("s038")}
                         className="self-start text-sm font-bold text-red-600 dark:text-red-400 hover:text-red-800 transition-colors disabled:text-outline disabled:cursor-not-allowed"
                     >
-                        このぺったんを削除する
+                        {t("s039")}
                     </button>
                 )}
                 {deleteError && <p className="text-xs text-red-600 dark:text-red-400">{deleteError}</p>}

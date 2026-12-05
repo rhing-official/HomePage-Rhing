@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
 import ImageViewer, { type ViewerImage } from "@/components/ImageViewer";
 
 // スクリーンショットの拡大表示。daidai横丁の商品画像（PackGallery）と同じ、全画面のImageViewerを使う。
@@ -14,7 +15,10 @@ export function useScreenshotViewer() {
     return useContext(ScreenshotViewerContext);
 }
 
-export default function ScreenshotViewerProvider({ images, children }: { images: ViewerImage[]; children: React.ReactNode }) {
+export default function ScreenshotViewerProvider({ images: rawImages, children }: { images: ViewerImage[]; children: React.ReactNode }) {
+    const t = useTranslations("screenshotAlt");
+    // name は、辞書のキー。表示の言語の文言にする
+    const images = useMemo(() => rawImages.map((img) => ({ ...img, name: t(img.name) })), [rawImages, t]);
     // null: 閉じている。数値: 開いている画像の番号
     const [index, setIndex] = useState<number | null>(null);
     const open = useCallback(

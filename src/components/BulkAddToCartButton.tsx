@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { addManyToCart, selectAddableToCart, type AddManyResult } from "@/lib/cart";
@@ -12,6 +13,7 @@ import { freezeChipCount } from "@/lib/chipCount";
 
 // 表示中のぺったんを、まとめてカートに追加するボタン（入手はカートのページで行う）
 export default function BulkAddToCartButton({ packs, label }: { packs: StickerPack[]; label: string }) {
+    const t = useTranslations("bulkAddToCart");
     const router = useRouter();
     const pathname = usePathname();
     const { user, authReady, ids } = useCart();
@@ -67,20 +69,20 @@ export default function BulkAddToCartButton({ packs, label }: { packs: StickerPa
         <div className="flex flex-col items-start gap-2">
             {count > 0 && (
                 <Button variant="tonal" onClick={handleClick} disabled={running}>
-                    {running ? "追加中…" : `${label}（${count}件）`}
+                    {running ? t("s001") : t("runningLabel", { label, count })}
                 </Button>
             )}
             {result && !running && (
                 <p className="text-sm text-on-surface-variant" role="status">
                     {failed ? (
-                        "カートに追加出来ませんでした。時間をおいてお試しください。"
+                        t("s002")
                     ) : (
                         <>
-                            {result.added}件をカートに追加しました
-                            {result.skippedOverLimit > 0 && `（上限のため${result.skippedOverLimit}件は追加出来ませんでした）`}
+                            {t("addedN", { n: result.added })}
+                            {result.skippedOverLimit > 0 && t("overLimit", { n: result.skippedOverLimit })}
                             {" "}
                             <Link href="/daidai-yokocho/cart" className="text-blue-600 dark:text-blue-400 hover:underline">
-                                カートを見る →
+                                {t("s003")}
                             </Link>
                         </>
                     )}

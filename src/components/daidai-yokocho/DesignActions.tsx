@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Check } from "lucide-react";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
@@ -26,6 +27,7 @@ export default function DesignActions({
     status?: string;
     variant: "card" | "detail";
 }) {
+    const t = useTranslations("designActions");
     const router = useRouter();
     const cart = useCart();
     const [user, setUser] = useState<User | null>(null);
@@ -113,8 +115,8 @@ export default function DesignActions({
 
     if (!authReady || fav === "loading" || own === "loading") return null;
 
-    const favLabel = fav === "favorited" ? "お気に入り解除" : "お気に入りに追加";
-    const cartLabel = own === "owned" ? "取得済み" : inCart ? "カートから外す" : "カートに追加";
+    const favLabel = fav === "favorited" ? t("s001") : t("s002");
+    const cartLabel = own === "owned" ? t("s003") : inCart ? t("s004") : t("s005");
     const cartDisabled = own === "owned" || (!inCart && !canAddToCart && !!user);
 
     if (variant === "card") {

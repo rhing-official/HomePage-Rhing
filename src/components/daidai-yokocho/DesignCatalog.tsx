@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { getCreatorProfiles, type CreatorProfile } from "@/lib/creatorProfiles";
 import { auth, onAuthStateChanged } from "@/lib/firebaseAuth";
 import { listOwnedThemePackIds, listPublicThemePacks, type PublicThemePack } from "@/lib/themePackReview";
@@ -8,6 +9,7 @@ import DesignCard from "./DesignCard";
 import { applyDesignFilters, type DesignFilters } from "@/lib/designFilter";
 
 export default function DesignCatalog({ query, filters, onCount, onShown }: { query: string; filters: DesignFilters; onCount?: (count: number | null) => void; onShown?: (packs: PublicThemePack[]) => void }) {
+    const t = useTranslations("designCatalog");
     const [packs, setPacks] = useState<PublicThemePack[] | null>(null);
     const [creators, setCreators] = useState<Map<string, CreatorProfile>>(new Map());
     const [failed, setFailed] = useState(false);
@@ -64,11 +66,11 @@ export default function DesignCatalog({ query, filters, onCount, onShown }: { qu
     return (
         <div>
             {failed ? (
-                <p className="text-center text-sm text-red-600 dark:text-red-400">意匠を読み込めませんでした。時間をおいて、もう一度お試しください。</p>
+                <p className="text-center text-sm text-red-600 dark:text-red-400">{t("s001")}</p>
             ) : packs === null ? (
-                <p className="text-center text-sm text-outline">読み込み中…</p>
+                <p className="text-center text-sm text-outline">{t("s002")}</p>
             ) : shown.length === 0 ? (
-                <p className="text-center text-on-surface-subtle">{packs.length === 0 ? "公開されている意匠は有りません" : "条件に一致する意匠が見つかりませんでした"}</p>
+                <p className="text-center text-on-surface-subtle">{packs.length === 0 ? t("s003") : t("s004")}</p>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {shown.map((p) => (

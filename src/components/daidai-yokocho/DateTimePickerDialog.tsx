@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
     addDays,
@@ -31,6 +32,8 @@ export default function DateTimePickerDialog({
     onSubmit: (value: string) => void;
     onClose: () => void;
 }) {
+    const t = useTranslations("dateTimePicker");
+    const locale = useLocale();
     // 選べる日付の範囲（日本時間の日付）。開いた時点の時刻で決める
     const [{ minKey, maxKey, todayKey }] = useState(() => {
         const now = Date.now();
@@ -93,13 +96,13 @@ export default function DateTimePickerDialog({
     };
 
     const pickedParts = parseDateKey(picked);
-    const pickedLabel = `${pickedParts.month}/${pickedParts.day}(${weekdayName(pickedParts.year, pickedParts.month, pickedParts.day)}) ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    const pickedLabel = `${pickedParts.month}/${pickedParts.day}(${weekdayName(pickedParts.year, pickedParts.month, pickedParts.day, locale)}) ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 
     const handleDone = () => {
         const text = `${picked}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
         const problem = validateDeleteAt(parseJstInput(text), new Date());
         if (problem) {
-            setError(problem); // 閉じずに、理由を出す
+            setError(t(`err_${problem}`)); // 閉じずに、理由を出す
             return;
         }
         onSubmit(text);
@@ -115,7 +118,7 @@ export default function DateTimePickerDialog({
             className="fixed inset-0 bg-black/20 z-[100] flex items-start justify-center p-4 pt-[10vh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
-            aria-label="削除する日時を選ぶ"
+            aria-label={t("s001")}
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
@@ -124,20 +127,20 @@ export default function DateTimePickerDialog({
                 <p className="text-2xl text-on-surface">{pickedLabel}</p>
 
                 <div className="flex items-center">
-                    <button type="button" className={navButton} aria-label="前の月" disabled={!canGoPrevious} onClick={() => setView(prevMonth)}>
+                    <button type="button" className={navButton} aria-label={t("s002")} disabled={!canGoPrevious} onClick={() => setView(prevMonth)}>
                         <ChevronLeft className="w-5 h-5" />
                     </button>
                     <p className="flex-1 text-center font-bold text-on-surface">
                         {view.year}/{String(view.month).padStart(2, "0")}
                     </p>
-                    <button type="button" className={navButton} aria-label="次の月" disabled={!canGoNext} onClick={() => setView(nextMonth)}>
+                    <button type="button" className={navButton} aria-label={t("s003")} disabled={!canGoNext} onClick={() => setView(nextMonth)}>
                         <ChevronRight className="w-5 h-5" />
                     </button>
                 </div>
 
                 <div>
                     <div className="grid grid-cols-7 mb-1">
-                        {weekdayLabels().map((label) => (
+                        {weekdayLabels("sunday", locale).map((label) => (
                             <span key={label} className="text-xs text-on-surface-subtle text-center">{label}</span>
                         ))}
                     </div>
@@ -160,7 +163,7 @@ export default function DateTimePickerDialog({
                                     data-key={key}
                                     disabled={!enabled}
                                     aria-pressed={isPicked}
-                                    aria-label={`${cell.month}月${cell.day}日`}
+                                    aria-label={t("dayLabel", { month: cell.month, day: cell.day })}
                                     tabIndex={key === tabKey ? 0 : -1}
                                     onClick={() => select(key)}
                                     onKeyDown={(e) => onGridKeyDown(e, key)}
@@ -174,14 +177,14 @@ export default function DateTimePickerDialog({
                 </div>
 
                 <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-                    <span className="mr-1">時刻（日本時間）</span>
-                    <select value={hour} onChange={(e) => { setHour(Number(e.target.value)); setError(null); }} aria-label="時" className={select_}>
+                    <span className="mr-1">{t("s004")}</span>
+                    <select value={hour} onChange={(e) => { setHour(Number(e.target.value)); setError(null); }} aria-label={t("s005")} className={select_}>
                         {Array.from({ length: 24 }, (_, h) => (
                             <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
                         ))}
                     </select>
                     <span>:</span>
-                    <select value={minute} onChange={(e) => { setMinute(Number(e.target.value)); setError(null); }} aria-label="分" className={select_}>
+                    <select value={minute} onChange={(e) => { setMinute(Number(e.target.value)); setError(null); }} aria-label={t("s006")} className={select_}>
                         {Array.from({ length: 60 / MINUTE_STEP }, (_, i) => i * MINUTE_STEP).map((m) => (
                             <option key={m} value={m}>{String(m).padStart(2, "0")}</option>
                         ))}
@@ -192,10 +195,10 @@ export default function DateTimePickerDialog({
 
                 <div className="flex justify-end gap-3">
                     <button type="button" onClick={onClose} className="px-5 py-2 rounded-full text-sm font-bold text-on-surface-variant hover:bg-surface-container-high transition-colors">
-                        キャンセル
+                        {t("s007")}
                     </button>
                     <button type="button" onClick={handleDone} className="px-5 py-2 rounded-full text-sm font-bold bg-primary text-on-primary hover:bg-primary/90 transition-colors">
-                        完了
+                        {t("s008")}
                     </button>
                 </div>
             </div>

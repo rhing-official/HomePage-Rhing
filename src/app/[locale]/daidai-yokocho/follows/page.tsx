@@ -1,6 +1,7 @@
 "use client";
 
 import { Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
@@ -13,6 +14,7 @@ import FindInYokochoLink from "@/components/daidai-yokocho/FindInYokochoLink";
 const FOLLOWS_PATH = "/daidai-yokocho/follows";
 
 export default function FollowedCreatorsPage() {
+    const t = useTranslations("followsPage");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [ready, setReady] = useState(false);
@@ -57,14 +59,14 @@ export default function FollowedCreatorsPage() {
             <div className="container mx-auto px-6 pb-16 max-w-4xl">
                 <h1 className="flex items-center gap-3 text-3xl font-bold tracking-widest text-on-surface mb-12">
                     <Users className="w-7 h-7 shrink-0" aria-hidden />
-                    フォロー中のクリエイター
+                    {t("s001")}
                 </h1>
 
                 {loading ? (
                     <ListRowSkeleton />
                 ) : creators.length === 0 ? (
                     <div className="flex flex-col items-start gap-4">
-                        <p className="text-outline text-sm">まだ誰もフォローしていません。</p>
+                        <p className="text-outline text-sm">{t("s002")}</p>
                         <FindInYokochoLink />
                     </div>
                 ) : (
@@ -102,7 +104,7 @@ export default function FollowedCreatorsPage() {
                                     onClick={() => handleUnfollow(creator.userId)}
                                     className="text-sm text-outline hover:text-red-600 transition-colors shrink-0"
                                 >
-                                    フォロー解除
+                                    {t("s003")}
                                 </button>
                             </div>
                         ))}

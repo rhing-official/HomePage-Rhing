@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { AnimatePresence } from "framer-motion";
 import { Maximize2 } from "lucide-react";
 import { getPackCover, type Sticker } from "@/lib/stickerPacks";
@@ -17,6 +18,7 @@ export default function PackGallery({
     coverStickerId?: string | null;
     packName: string;
 }) {
+    const t = useTranslations("packGallery");
     const [index, setIndex] = useState(0);
     const [viewerOpen, setViewerOpen] = useState(false);
     // ぺったんの代表を最初に表示する（保存されている並びは変えない）
@@ -36,7 +38,7 @@ export default function PackGallery({
             <button
                 type="button"
                 onClick={() => setViewerOpen(true)}
-                aria-label="画像を全画面で表示"
+                aria-label={t("s001")}
                 className="relative aspect-square w-full rounded-m3-lg bg-surface-container-lowest border border-outline-variant shadow-elevation-1 flex items-center justify-center overflow-hidden cursor-zoom-in"
             >
                 {/* keyで、画像が切り替わるたびに、読み込み前のパルスからやり直す */}
@@ -46,13 +48,13 @@ export default function PackGallery({
                 </span>
             </button>
             {items.length > 1 && (
-                <ul className="grid grid-cols-5 sm:grid-cols-6 gap-2" aria-label="収録されているぺったん">
+                <ul className="grid grid-cols-5 sm:grid-cols-6 gap-2" aria-label={t("s002")}>
                     {items.map((sticker, i) => (
                         <li key={sticker.stickerId || i}>
                             <button
                                 type="button"
                                 onClick={() => setIndex(i)}
-                                aria-label={`${sticker.name || `${i + 1}枚目`}を表示`}
+                                aria-label={t("show", { name: sticker.name || t("nth", { n: i + 1 }) })}
                                 aria-current={i === index}
                                 className={`relative aspect-square w-full rounded-m3-md bg-surface-container-lowest overflow-hidden border-2 transition ${
                                     i === index ? "border-primary" : "border-outline-variant hover:border-outline"

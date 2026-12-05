@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { usePasskeyAuth } from "@/hooks/usePasskeyAuth";
 import ModalPortal from "@/components/ModalPortal";
@@ -14,6 +15,7 @@ export default function PasskeySignInDialog({
     onClose: () => void;
     onSignedIn: () => void;
 }) {
+    const t = useTranslations("passkeySignInDialog");
     const [rhingSeed, setRhingSeed] = useState("");
     const { submitting, error, signInWithPasskey, signInWithDiscoverablePasskey } = usePasskeyAuth();
 
@@ -60,8 +62,8 @@ export default function PasskeySignInDialog({
                 onClick={(e) => e.stopPropagation()}
                 className="bg-surface-container-lowest/90 backdrop-blur-md rounded-3xl shadow-2xl border border-glass-edge/80 max-w-sm w-full p-8 flex flex-col gap-5"
             >
-                <h2 className="text-lg font-bold text-on-surface">パスキーでログイン</h2>
-                <p className="text-sm text-on-surface-variant">保存済みのパスキーを選んでください。候補が出ない場合は、登録済みのRhing Seedを入力してください。</p>
+                <h2 className="text-lg font-bold text-on-surface">{t("s001")}</h2>
+                <p className="text-sm text-on-surface-variant">{t("s002")}</p>
 
                 <label className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
                     Rhing Seed
@@ -88,7 +90,7 @@ export default function PasskeySignInDialog({
                         disabled={submitting}
                         className="flex-1 px-5 py-3 rounded-2xl border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
                     >
-                        キャンセル
+                        {t("s003")}
                     </button>
                     <button
                         type="button"
@@ -96,7 +98,7 @@ export default function PasskeySignInDialog({
                         disabled={submitting || !rhingSeed.trim()}
                         className="flex-1 px-5 py-3 rounded-2xl bg-primary text-on-primary hover:bg-primary/90 transition disabled:opacity-50"
                     >
-                        {submitting ? "ログイン中..." : "ログイン"}
+                        {submitting ? t("s004") : t("s005")}
                     </button>
                 </div>
             </motion.div>

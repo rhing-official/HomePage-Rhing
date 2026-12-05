@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import { getStickerPackById, type StickerPack } from "@/lib/stickerPacks";
@@ -13,6 +14,7 @@ const CREATOR_PATH = "/daidai-yokocho/creator";
 
 // 作成済みのぺったんの編集画面（「作成と管理」の一覧の「編集」から来る）
 export default function EditPackPage({ params }: { params: Promise<{ packId: string }> }) {
+    const t = useTranslations("creatorPages");
     const { packId } = use(params);
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
@@ -66,7 +68,7 @@ export default function EditPackPage({ params }: { params: Promise<{ packId: str
                 {loading ? (
                     <EditorSkeleton />
                 ) : !editable ? (
-                    <p className="text-on-surface-subtle text-sm">編集出来るぺったんが見つかりません。</p>
+                    <p className="text-on-surface-subtle text-sm">{t("packNotFound")}</p>
                 ) : (
                     <PackEditor
                         pack={pack}

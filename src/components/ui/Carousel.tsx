@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -29,6 +30,7 @@ export default function Carousel({
     label: string;
     autoplayMs?: number;
 }) {
+    const t = useTranslations("carousel");
     // 常に1枚ずつ送る（"auto" だと、端の近くで、1枚送りと複数枚送りが混ざる）
     // loop: 端から端へ、続けて送れる。項目が少なく、幅に収まる時は、embla が自動でループを切る
     const [viewportRef, api] = useEmblaCarousel({ align: "start", slidesToScroll: 1, loop: true });
@@ -109,10 +111,10 @@ export default function Carousel({
             </div>
             {showArrows && (
                 <>
-                    <button type="button" aria-label="前へ" disabled={!canPrev} onClick={() => api?.scrollPrev()} className={`${arrowClass} left-2`}>
+                    <button type="button" aria-label={t("s001")} disabled={!canPrev} onClick={() => api?.scrollPrev()} className={`${arrowClass} left-2`}>
                         <ChevronLeft className="h-6 w-6" />
                     </button>
-                    <button type="button" aria-label="次へ" disabled={!canNext} onClick={() => api?.scrollNext()} className={`${arrowClass} right-2`}>
+                    <button type="button" aria-label={t("s002")} disabled={!canNext} onClick={() => api?.scrollNext()} className={`${arrowClass} right-2`}>
                         <ChevronRight className="h-6 w-6" />
                     </button>
                 </>

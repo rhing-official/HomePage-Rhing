@@ -1,10 +1,13 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { localizedMetadata } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 
-export const metadata: Metadata = {
-    title: "Rhing Seedとデータの削除 | DaiDai | Rhing",
-    description: "Rhingが運営するメッセージアプリ DaiDai を含む、Rhingのサービスで使うRhing Seedと、データの削除の方法、削除されるデータについてご説明します。",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "deleteAccount" });
+    return { title: t("metaTitle"), description: t("metaDescription"), ...localizedMetadata(locale, "/legal/delete-account") };
+}
 
 const sectionClass =
     "bg-surface-container-lowest/40 backdrop-blur-md p-8 md:p-12 border border-glass-edge/80 border-l-4 border-l-on-surface shadow-elevation-1 rounded-r-m3-lg hover:bg-surface-container-lowest/60 hover:shadow-elevation-3 transition-all duration-500";
@@ -14,72 +17,83 @@ const linkClass = "underline hover:text-on-surface";
 const buttonClass =
     "inline-block px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm text-primary hover:text-primary hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md transition-all duration-300 text-center";
 
-export default function DeleteAccountPage() {
+export default async function DeleteAccountPage() {
+    const t = await getTranslations("deleteAccount");
+    const locale = await getLocale();
+    const link = {
+        login: (chunks: React.ReactNode) => <Link href="/login" className={linkClass}>{chunks}</Link>,
+        web: (chunks: React.ReactNode) => <a href="https://daidai.rhing.jp/" className={linkClass}>{chunks}</a>,
+        privacy: (chunks: React.ReactNode) => <Link href="/legal/privacy" className={linkClass}>{chunks}</Link>,
+        contact: (chunks: React.ReactNode) => <Link href="/contact" className={linkClass}>{chunks}</Link>,
+    };
     return (
         <div className="container mx-auto px-6 pb-32 max-w-4xl">
             <div className="mb-16 relative flex flex-col items-center justify-center text-center md:min-h-40 lg:min-h-48">
                 <h1 className="text-4xl md:text-5xl font-bold tracking-widest text-on-surface mb-4">DELETE ACCOUNT</h1>
-                <p className="text-on-surface-subtle tracking-wider text-sm">Rhing Seedとデータの削除</p>
+                <p className="text-on-surface-subtle tracking-wider text-sm">{t("pageTitle")}</p>
             </div>
 
             <div className="space-y-16">
+                {locale !== "ja" && (
+                    <p className="text-sm text-on-surface-subtle leading-relaxed">{t("translationNote")}</p>
+                )}
                 <section className={sectionClass}>
                     <p className="text-on-surface-variant leading-loose text-lg font-medium">
-                        このページは、Rhingが運営するメッセージアプリ DaiDai から、Rhing Seedと、データを削除する方法を説明します。Rhing Seedは、Rhingのサービス全てで共通して使えます。そのため、Rhing Seedを削除すると、他のRhingのサービスでも使えなくなります。削除は、アプリの外からも、Webでログインして行えます。
+                        {t("intro")}
                     </p>
                 </section>
 
                 <section className={sectionClass}>
-                    <h2 className={h2Class}>削除の方法</h2>
+                    <h2 className={h2Class}>{t("howTitle")}</h2>
                     <ul className={listClass}>
-                        <li>DaiDaiアプリの、設定の「アカウント」から、Rhing Seedを削除します。</li>
-                        <li>アプリを入れていない場合や、アンインストールした場合は、WebでRhing Seedにログインして削除します。次のどちらからでも出来ます。</li>
+                        <li>{t("how1")}</li>
+                        <li>{t("how2")}</li>
                     </ul>
                     <ul className="list-disc pl-12 space-y-3 leading-relaxed text-lg text-on-surface-variant mt-3">
                         <li>
-                            Rhing公式サイトの<Link href="/login" className={linkClass}>ログインページ</Link>で、ログインして「アカウントを削除」を選ぶ。
+                            {t.rich("howWeb1", link)}
                         </li>
                         <li>
-                            <a href="https://daidai.rhing.jp/" className={linkClass}>DaiDaiのWeb版</a>を開いてログインし、アプリと同じく、設定の「アカウント」から削除する。
+                            {t.rich("howWeb2", link)}
                         </li>
                     </ul>
                     <div className="mt-8">
-                        <Link href="/login" className={buttonClass}>ログインして削除する</Link>
+                        <Link href="/login" className={buttonClass}>{t("loginAndDelete")}</Link>
                     </div>
                 </section>
 
                 <section className={sectionClass}>
-                    <h2 className={h2Class}>2通りの削除</h2>
+                    <h2 className={h2Class}>{t("twoWaysTitle")}</h2>
                     <ul className={listClass}>
-                        <li>通常の削除は、申請から30日間、情報を保持します。この間にログインすると、復元出来ます。何もしないまま日本時間の31日目の0時になると、完全に削除します。</li>
-                        <li>即時の削除は、その場で完全に削除します。復元は出来ません。</li>
+                        <li>{t("normalDelete")}</li>
+                        <li>{t("immediateDelete")}</li>
                     </ul>
                 </section>
 
                 <section className={sectionClass}>
-                    <h2 className={h2Class}>削除出来ない場合と、通知</h2>
+                    <h2 className={h2Class}>{t("cannotTitle")}</h2>
                     <ul className={listClass}>
-                        <li>広場の長を務めている間は、削除出来ません。先に、別のメンバーへ長を譲ってください。</li>
-                        <li>一対の相手には、削除の通知が届きます。広場には、削除の通知だけが出ます。</li>
+                        <li>{t("cannot1")}</li>
+                        <li>{t("cannot2")}</li>
                     </ul>
                 </section>
 
                 <section className={sectionClass}>
-                    <h2 className={h2Class}>削除されるデータと、残るデータ</h2>
+                    <h2 className={h2Class}>{t("dataTitle")}</h2>
                     <ul className={listClass}>
                         <li>
-                            Rhing Seedに紐づく情報は、削除されます。Rhing Seed自体、デバイスID、意匠の投稿、居住地などです。項目の一覧は、<Link href="/legal/privacy" className={linkClass}>プライバシーポリシー</Link>の「収集する情報」をご覧ください。
+                            {t.rich("data1", link)}
                         </li>
                         <li>
-                            決済の情報は、決済代行事業者が、法令で定められた期間、保持します。Rhing Seedを削除しても、この情報は残ります。
+                            {t("data2")}
                         </li>
                     </ul>
                 </section>
 
                 <section className={sectionClass}>
-                    <h2 className={h2Class}>ログインできない場合</h2>
+                    <h2 className={h2Class}>{t("noLoginTitle")}</h2>
                     <p className="leading-relaxed text-lg text-on-surface-variant">
-                        ログインできず、削除の操作が出来ない場合は、<Link href="/contact" className={linkClass}>お問い合わせ</Link>のフォームからご連絡ください。
+                        {t.rich("noLogin", link)}
                     </p>
                 </section>
             </div>

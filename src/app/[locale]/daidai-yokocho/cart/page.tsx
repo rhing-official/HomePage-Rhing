@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { ShoppingCart } from "lucide-react";
@@ -32,6 +33,7 @@ interface CheckoutSummary {
 
 // ぺったんと意匠を、1つの一覧にまとめたカート。追加した新しい順に並べる
 export default function CartPage() {
+    const t = useTranslations("cartPage");
     const router = useRouter();
     const { user, authReady, cartReady, designCartReady, ids, designIds, addedAt, designAddedAt, remove, removeDesign } = useCart();
     const [packs, setPacks] = useState<StickerPack[]>([]);
@@ -123,7 +125,7 @@ export default function CartPage() {
 
     // 選んだものを、まとめてカートから外す
     const handleRemoveSelected = async (keys: string[]) => {
-        if (!window.confirm(`${keys.length}件をカートから外します。よろしいですか？`)) return;
+        if (!window.confirm(t("removeConfirm", { n: keys.length }))) return;
         setRemovingSelected(true);
         try {
             await Promise.all(
@@ -141,7 +143,7 @@ export default function CartPage() {
     // 無料のぺったんと、意匠を、順に入手する（Cloud Functionsへの同時リクエストを避ける）
     const handleCheckout = async () => {
         if (acquirable === 0) return;
-        if (!window.confirm(`${acquirable}件を入手します。よろしいですか？`)) return;
+        if (!window.confirm(t("acquireConfirm", { n: acquirable }))) return;
         setResult(null);
         setProgress({ done: 0, total: acquirable });
         const summary: CheckoutSummary = { acquired: 0, alreadyOwned: 0, failed: 0 };
@@ -176,7 +178,7 @@ export default function CartPage() {
             <div className="container mx-auto px-6 pb-16 max-w-4xl">
                 <h1 className="flex items-center gap-3 text-3xl font-bold tracking-widest text-on-surface mb-12">
                     <ShoppingCart className="w-7 h-7 shrink-0" aria-hidden />
-                    カート
+                    {t("s001")}
                 </h1>
 
                 {loading ? (
@@ -185,15 +187,14 @@ export default function CartPage() {
                     <div className="flex flex-col items-start gap-4">
                         {result ? (
                             <p className="text-sm text-on-surface-variant" role="status">
-                                {result.acquired}件入手しました
-                                {result.failed > 0 && `。${result.failed}件は失敗しました。もう一度お試しください`}
-                                。
+                                {t("acquiredN", { n: result.acquired })}
+                                {result.failed > 0 && t("failedN", { n: result.failed })}
                                 <Link href="/daidai-yokocho/owned" className="text-blue-600 dark:text-blue-400 hover:underline ml-1">
-                                    購入済みを見る →
+                                    {t("s002")}
                                 </Link>
                             </p>
                         ) : (
-                            <p className="text-outline text-sm">カートは空です。</p>
+                            <p className="text-outline text-sm">{t("s003")}</p>
                         )}
                         <FindInYokochoLink />
                     </div>
@@ -203,13 +204,13 @@ export default function CartPage() {
                             ids={items.map((i) => itemKey(i.kind, i.id))}
                             selected={sel.selected}
                             busy={running || removingSelected}
-                            actionLabel="カートから外す"
+                            actionLabel={t("s004")}
                             onSelectAll={sel.selectAll}
                             onClear={sel.clear}
                             onAction={handleRemoveSelected}
                             trailing={
                                 <Button onClick={handleCheckout} disabled={running || acquirable === 0}>
-                                    {running ? `入手中… ${progress!.done}/${progress!.total}` : `まとめて入手（${acquirable}件）`}
+                                    {running ? t("acquiring", { done: progress!.done, total: progress!.total }) : t("acquireAll", { n: acquirable })}
                                 </Button>
                             }
                         />
@@ -238,14 +239,14 @@ export default function CartPage() {
                         <div className="mt-8 flex flex-col gap-3 items-start">
                             {paid > 0 && (
                                 <p className="text-sm text-amber-600 dark:text-amber-400">
-                                    有料のぺったん{paid}件は、現在購入出来ません。カートには残ります。
+                                    {t("paidNote", { n: paid })}
                                 </p>
                             )}
                             {result && !running && (
                                 <p className="text-sm text-on-surface-variant" role="status">
-                                    {result.acquired}件入手しました
-                                    {result.alreadyOwned > 0 && `。入手済みが${result.alreadyOwned}件有りました`}
-                                    {result.failed > 0 && `。${result.failed}件は失敗しました。もう一度お試しください`}
+                                    {t("acquiredN", { n: result.acquired })}
+                                    {result.alreadyOwned > 0 && t("alreadyOwnedN", { n: result.alreadyOwned })}
+                                    {result.failed > 0 && t("failedN", { n: result.failed })}
                                 </p>
                             )}
                         </div>

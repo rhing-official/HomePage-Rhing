@@ -5,15 +5,17 @@ import {
     DESIGN_SEARCH_TARGET_OPTIONS,
     type DesignFilters,
 } from "@/lib/designFilter";
+import { useTranslations } from "next-intl";
 import { Chip, inputClass, toggle } from "@/components/PackFilterPanel";
 
 // 意匠の絞り込みパネル。ぺったんのPackFilterPanelと同じ見た目で、項目だけが違う
 export default function DesignFilterPanel({ filters, onChange }: { filters: DesignFilters; onChange: (next: DesignFilters) => void }) {
+    const t = useTranslations("designFilterPanel");
     const set = (patch: Partial<DesignFilters>) => onChange({ ...filters, ...patch });
     return (
         <div className="bg-surface-container-lowest/70 backdrop-blur-md border border-glass-edge/80 shadow-elevation-1 rounded-m3-lg p-5 flex flex-col gap-5">
             <fieldset>
-                <legend className="text-xs font-bold text-on-surface-subtle mb-2">検索する項目</legend>
+                <legend className="text-xs font-bold text-on-surface-subtle mb-2">{t("s001")}</legend>
                 <div className="flex flex-wrap gap-2">
                     {DESIGN_SEARCH_TARGET_OPTIONS.map((o) => (
                         <Chip
@@ -25,18 +27,18 @@ export default function DesignFilterPanel({ filters, onChange }: { filters: Desi
                                 if (next.length > 0) set({ searchIn: next });
                             }}
                         >
-                            {o.label}
+                            {t(`target_${o.value}`)}
                         </Chip>
                     ))}
                 </div>
             </fieldset>
 
             <fieldset>
-                <legend className="text-xs font-bold text-on-surface-subtle mb-2">外観</legend>
+                <legend className="text-xs font-bold text-on-surface-subtle mb-2">{t("s002")}</legend>
                 <div className="flex flex-wrap gap-2">
                     {DESIGN_APPEARANCE_OPTIONS.map((o) => (
                         <Chip key={o.value} active={filters.appearance === o.value} onClick={() => set({ appearance: o.value })}>
-                            {o.label}
+                            {t(`appearance_${o.value}`)}
                         </Chip>
                     ))}
                 </div>
@@ -48,8 +50,8 @@ export default function DesignFilterPanel({ filters, onChange }: { filters: Desi
                     <input value={filters.seed} onChange={(e) => set({ seed: e.target.value })} placeholder="@aaa" className={inputClass} />
                 </label>
                 <label className="flex flex-col gap-2 text-xs font-bold text-on-surface-subtle">
-                    呼び名
-                    <input value={filters.nickname} onChange={(e) => set({ nickname: e.target.value })} placeholder="クリエイターの呼び名" className={inputClass} />
+                    {t("s003")}
+                    <input value={filters.nickname} onChange={(e) => set({ nickname: e.target.value })} placeholder={t("s004")} className={inputClass} />
                 </label>
             </div>
         </div>

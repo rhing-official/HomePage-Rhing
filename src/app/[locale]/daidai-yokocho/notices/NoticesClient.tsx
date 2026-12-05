@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Bell } from "lucide-react";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
@@ -22,6 +23,7 @@ function formatDate(d: Date | null): string {
 }
 
 export default function NoticesClient() {
+    const t = useTranslations("noticesClient");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [ready, setReady] = useState(false);
@@ -66,15 +68,15 @@ export default function NoticesClient() {
             <div className="container mx-auto px-6 pb-16 max-w-3xl">
                 <h1 className="flex items-center gap-3 text-3xl font-bold tracking-widest text-on-surface mb-12">
                     <Bell className="w-7 h-7 shrink-0" aria-hidden />
-                    お知らせ
+                    {t("s001")}
                 </h1>
 
                 {failed ? (
-                    <p className="text-sm text-red-600 dark:text-red-400">お知らせを読み込めませんでした。時間をおいて、もう一度お試しください。</p>
+                    <p className="text-sm text-red-600 dark:text-red-400">{t("s002")}</p>
                 ) : notices === null ? (
-                    <p className="text-sm text-outline">読み込み中…</p>
+                    <p className="text-sm text-outline">{t("s003")}</p>
                 ) : notices.length === 0 ? (
-                    <p className="text-sm text-outline">お知らせは有りません。</p>
+                    <p className="text-sm text-outline">{t("s004")}</p>
                 ) : (
                     <ul className="flex flex-col gap-4">
                         {notices.map((n) => {
@@ -84,7 +86,7 @@ export default function NoticesClient() {
                                     <div className="flex items-center gap-3 mb-2">
                                         {meta && (
                                             <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${toneClass[meta.tone]}`}>
-                                                {meta.title}
+                                                {t(`kind_${n.kind}`)}
                                             </span>
                                         )}
                                         <time className="text-xs text-outline">{formatDate(n.createdAt)}</time>

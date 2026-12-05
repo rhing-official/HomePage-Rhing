@@ -26,7 +26,7 @@ const sections = [
 
 export default function ContractAppPage() {
     return (
-        <div className="w-full text-on-surface pb-32">
+        <div className="w-full text-on-surface pb-32" lang="ja">
             <ContractHero
                 category="Contract / App"
                 title="アプリ制作"

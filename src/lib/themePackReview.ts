@@ -6,6 +6,7 @@ import { db, firebaseApp } from "@/lib/firebase";
 import { checkContrast, type ContrastReport } from "@/lib/themePack/contrast";
 import { parseThemePack, THEME_PACK_LIMITS, type ParsedThemePack } from "@/lib/themePack/spec";
 import type { ThemePackDraft } from "@/lib/themePack/build";
+import { msg } from "@/i18n/libMessages";
 
 // 意匠の審査（管理者）。themePackSubmissionsは、管理者と投稿者本人だけが読める。
 
@@ -33,17 +34,17 @@ export interface ThemePackSubmission {
     createdAt: Date | null;
 }
 
-const STATUS_LABELS: Record<string, string> = {
-    submitted: "審査待ち",
-    inReview: "審査中",
-    approved: "公開中",
-    rejected: "差し戻し",
-    withdrawn: "取り下げ",
-    suspended: "配信停止",
-};
+const statusLabels = (): Record<string, string> => ({
+    submitted: msg("themePackReviewLib", "m001", "審査待ち"),
+    inReview: msg("themePackReviewLib", "m002", "審査中"),
+    approved: msg("themePackReviewLib", "m003", "公開中"),
+    rejected: msg("themePackReviewLib", "m004", "差し戻し"),
+    withdrawn: msg("themePackReviewLib", "m005", "取り下げ"),
+    suspended: msg("themePackReviewLib", "m006", "配信停止"),
+});
 
 export function submissionStatusLabel(status: string): string {
-    return STATUS_LABELS[status] ?? status;
+    return statusLabels()[status] ?? status;
 }
 
 /** 審査できる状態（承認・差し戻しの対象） */
@@ -84,7 +85,7 @@ export interface ThemePackPreviewData {
 export async function loadThemePackPreview(assetPath: string): Promise<ThemePackPreviewData> {
     const bytes = await getBytes(ref(storage, `${assetPath}/pack.json`), 64 * 1024);
     const parsed = parseThemePack(new TextDecoder("utf-8").decode(bytes));
-    if (!parsed.ok) throw new Error(`pack.jsonを読めません。${parsed.error}`);
+    if (!parsed.ok) throw new Error(msg("themePackReviewLib", "m007", "pack.jsonを読めません。{v1}", { v1: parsed.error }));
     const pack = parsed.pack;
 
     let backgroundUrl: string | null = null;
@@ -267,7 +268,7 @@ export async function getMyThemePackSubmission(submissionId: string, uid: string
 export async function loadThemePackDraft(assetPath: string): Promise<ThemePackDraft> {
     const bytes = await getBytes(ref(storage, `${assetPath}/pack.json`), THEME_PACK_LIMITS.packJsonMaxBytes);
     const parsed = parseThemePack(new TextDecoder("utf-8").decode(bytes));
-    if (!parsed.ok) throw new Error(`pack.jsonを読めません。${parsed.error}`);
+    if (!parsed.ok) throw new Error(msg("themePackReviewLib", "m007", "pack.jsonを読めません。{v1}", { v1: parsed.error }));
     const pack = parsed.pack;
     const draft: ThemePackDraft = {
         id: pack.id,

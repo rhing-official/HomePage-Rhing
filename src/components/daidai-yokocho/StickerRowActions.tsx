@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
     deleteStickerFromPack,
     replaceStickerImage,
@@ -30,6 +31,8 @@ export default function StickerRowActions({
     request: PackDeletionRequest | undefined;
     onChanged: () => void;
 }) {
+    const t = useTranslations("stickerRowActions");
+    const locale = useLocale();
     const fileInput = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
@@ -51,10 +54,10 @@ export default function StickerRowActions({
         try {
             const imageUrl = await uploadStickerPackAsset(uid, file);
             await replaceStickerImage({ packId: pack.id, stickerId: sticker.stickerId, imageUrl });
-            setMessage({ text: "画像を差し替えました", ok: true });
+            setMessage({ text: t("s001"), ok: true });
             onChanged();
         } catch (err) {
-            setMessage({ text: err instanceof Error ? err.message : "差し替えに失敗しました", ok: false });
+            setMessage({ text: err instanceof Error ? err.message : t("s002"), ok: false });
         } finally {
             setBusy(false);
         }
@@ -75,13 +78,13 @@ export default function StickerRowActions({
             setRequesting(true);
             return;
         }
-        if (!window.confirm(`「${sticker.name}」を削除しますか？この操作は取り消せません。`)) return;
+        if (!window.confirm(t("deleteConfirm", { name: sticker.name }))) return;
         setBusy(true);
         try {
             await deleteStickerFromPack({ packId: pack.id, stickerId: sticker.stickerId });
             onChanged();
         } catch (err) {
-            setMessage({ text: err instanceof Error ? err.message : "削除に失敗しました", ok: false });
+            setMessage({ text: err instanceof Error ? err.message : t("s003"), ok: false });
         } finally {
             setBusy(false);
         }
@@ -89,13 +92,13 @@ export default function StickerRowActions({
 
     const statusNote =
         request?.status === "pending"
-            ? "削除を申請中"
+            ? t("s004")
             : request?.status === "scheduled" && request.scheduledDeleteAt
-              ? `${formatJstDateTime(request.scheduledDeleteAt)}に削除されます`
+              ? t("scheduledDelete", { when: formatJstDateTime(request.scheduledDeleteAt, locale) })
               : request?.status === "failed"
-                ? "削除に失敗しました（運営が対応します）"
+                ? t("s005")
                 : request?.status === "rejected"
-                  ? `削除の申請は、却下されました${request.decisionNote ? `（${request.decisionNote}）` : ""}`
+                  ? t("rejected", { note: request.decisionNote ? t("rejectedNote", { note: request.decisionNote }) : "" })
                   : null;
 
     const link = "text-[11px] font-bold transition-colors disabled:text-outline disabled:cursor-not-allowed";
@@ -109,7 +112,7 @@ export default function StickerRowActions({
                     disabled={busy || scheduledPack}
                     className={`${link} text-primary hover:text-primary/70`}
                 >
-                    差し替え
+                    {t("s006")}
                 </button>
                 <button
                     type="button"
@@ -117,7 +120,7 @@ export default function StickerRowActions({
                     disabled={busy || inProgress || scheduledPack}
                     className={`${link} text-red-600 dark:text-red-400 hover:text-red-800`}
                 >
-                    {hasUsers ? "削除を申請" : "削除"}
+                    {hasUsers ? t("s007") : t("s008")}
                 </button>
             </div>
             <input
@@ -131,7 +134,7 @@ export default function StickerRowActions({
                     if (file) void handleReplace(file);
                 }}
             />
-            {busy && <span className="text-[10px] text-outline">処理中...</span>}
+            {busy && <span className="text-[10px] text-outline">{t("processing")}</span>}
             {statusNote && <span className="text-[10px] text-on-surface-subtle text-center leading-tight">{statusNote}</span>}
             {message && (
                 <span className={`text-[10px] text-center leading-tight ${message.ok ? "text-emerald-700 dark:text-emerald-200" : "text-red-600 dark:text-red-400"}`} role="status">
@@ -147,7 +150,7 @@ export default function StickerRowActions({
                     onSubmit={async (reason) => {
                         await requestStickerPackDeletion({ packId: pack.id, stickerId: sticker.stickerId, reason });
                         setRequesting(false);
-                        setMessage({ text: "削除を申請しました", ok: true });
+                        setMessage({ text: t("s009"), ok: true });
                         onChanged();
                     }}
                 />

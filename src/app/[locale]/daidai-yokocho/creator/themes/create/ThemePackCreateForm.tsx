@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLibMessages } from "@/i18n/libMessages";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
@@ -11,7 +13,7 @@ import { buildThemePackZip, emptyDraft, newPackId, type ThemePackDraft } from "@
 import { clearDraft, loadDraft, saveDraft } from "@/lib/themePack/draftStore";
 import { checkContrast, MIN_CONTRAST_RATIO } from "@/lib/themePack/contrast";
 import { readImageInfo } from "@/lib/themePack/imageSize";
-import { COLOR_KEYS, COLOR_LABELS, SHAPE_RANGES, THEME_PACK_LIMITS, type ThemePackBrightness, type ThemePackColorKey } from "@/lib/themePack/spec";
+import { COLOR_KEYS, colorLabels, SHAPE_RANGES, THEME_PACK_LIMITS, type ThemePackBrightness, type ThemePackColorKey } from "@/lib/themePack/spec";
 import { getMyThemePackSubmission, loadThemePackDraft, type ThemePackSubmission } from "@/lib/themePackReview";
 import { validateThemePackZip } from "@/lib/themePack/validate";
 import { formatBytes } from "@/lib/themePack/zip";
@@ -25,6 +27,11 @@ const card = "rounded-m3-lg bg-surface-container-lowest border border-outline-va
 const input = "w-full rounded-lg border border-outline/50 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary";
 
 export default function ThemePackCreateForm() {
+    const t = useTranslations("themeCreateForm");
+    useLibMessages("themePackValidate");
+    useLibMessages("themePackSpec");
+    useLibMessages("themePackZip");
+    useLibMessages("themePackContrast");
     const router = useRouter();
     // `?from=投稿のid`: 投稿済みの意匠から、新しい版を作る。下書きの保存とは、別に扱う（保存済みの下書きを、上書きしない）
     const fromId = useSearchParams().get("from");
@@ -57,11 +64,11 @@ export default function ThemePackCreateForm() {
         if (fromId) {
             getMyThemePackSubmission(fromId, user.uid)
                 .then(async (sub) => {
-                    if (!sub) throw new Error("この投稿は、見つかりません。");
+                    if (!sub) throw new Error(t("s001"));
                     setDraft(await loadThemePackDraft(sub.assetPath));
                     setBase(sub);
                 })
-                .catch((err) => setBaseError(err instanceof Error ? err.message : "投稿を読み込めませんでした。"))
+                .catch((err) => setBaseError(err instanceof Error ? err.message : t("s002")))
                 .finally(() => setLoaded(true));
             return;
         }
@@ -103,7 +110,7 @@ export default function ThemePackCreateForm() {
         const info = readImageInfo(bytes);
         const ext = info?.type === "jpeg" ? "jpg" : info?.type;
         if (!ext) {
-            alert("png・webp・jpegの画像を選んでください。");
+            alert(t("s003"));
             return;
         }
         set({ background: { ext, bytes } });
@@ -111,7 +118,7 @@ export default function ThemePackCreateForm() {
     const pickChip = async (file: File) => {
         const bytes = new Uint8Array(await file.arrayBuffer());
         if (readImageInfo(bytes)?.type !== "png") {
-            alert("メニューチップには、pngの画像を選んでください。");
+            alert(t("s004"));
             return;
         }
         set({ menuChip: { bytes } });
@@ -129,54 +136,53 @@ export default function ThemePackCreateForm() {
                 <div>
                     <h1 className="flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl font-bold tracking-widest text-on-surface">
                         <Palette className="w-7 h-7 shrink-0" aria-hidden />
-                        意匠を作る
+                        {t("s005")}
                     </h1>
                     <p className="mt-3 text-sm text-on-surface-subtle leading-relaxed">
-                        色・形・背景を選んで、意匠を作ります。作りかけは、このブラウザの中に自動で保存されます。サーバーには、投稿するまで送られません。
-                        すでにzipを用意している場合は、
+                        {t("s006")}
                         <Link href="/daidai-yokocho/creator/themes/new" className="underline underline-offset-2 hover:text-on-surface">
-                            zipを投稿する画面
+                            {t("s007")}
                         </Link>
-                        へ進んでください。
+                        {t("s008")}
                     </p>
                     {fromId && base && (
                         <p className="mt-3 rounded-lg bg-primary-container/50 px-4 py-3 text-sm text-on-surface leading-relaxed">
-                            「{base.name ?? draft.name}」の新しい版（版{base.version + 1}）を作っています。送ると、運営の審査に進みます。この画面の内容は、下書きとしては保存されません。
+                            {t("newVersion", { name: base.name ?? draft.name, version: base.version + 1 })}
                         </p>
                     )}
                     {baseError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{baseError}</p>}
-                    {saveError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">下書きを保存できませんでした。このブラウザでは、保存が使えない可能性があります。</p>}
+                    {saveError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t("saveError")}</p>}
                 </div>
 
                 {/* 基本 */}
                 <section className={card}>
-                    <h2 className="font-bold text-on-surface">基本</h2>
-                    <Field label="名前" hint="1〜40文字">
+                    <h2 className="font-bold text-on-surface">{t("s009")}</h2>
+                    <Field label={t("s010")} hint={t("s011")}>
                         <input className={input} value={draft.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} />
                     </Field>
-                    <Field label="対応する外観">
+                    <Field label={t("s012")}>
                         <select className={input} value={draft.brightness} onChange={(e) => set({ brightness: e.target.value as ThemePackBrightness })}>
-                            <option value="both">明るい・暗いの両方</option>
-                            <option value="light">明るいだけ</option>
-                            <option value="dark">暗いだけ</option>
+                            <option value="both">{t("s013")}</option>
+                            <option value="light">{t("s014")}</option>
+                            <option value="dark">{t("s015")}</option>
                         </select>
                     </Field>
                 </section>
 
                 {/* 形 */}
                 <section className={card}>
-                    <h2 className="font-bold text-on-surface">形</h2>
+                    <h2 className="font-bold text-on-surface">{t("s016")}</h2>
                     <Range
-                        label="線の太さ"
+                        label={t("s017")}
                         value={draft.shape.borderWidth}
                         min={SHAPE_RANGES.borderWidth.min}
                         max={SHAPE_RANGES.borderWidth.max}
                         step={0.5}
                         onChange={(v) => setShape({ borderWidth: v })}
                     />
-                    <Range label="角の丸み" value={draft.shape.radius} min={SHAPE_RANGES.radius.min} max={SHAPE_RANGES.radius.max} step={1} onChange={(v) => setShape({ radius: v })} />
+                    <Range label={t("s018")} value={draft.shape.radius} min={SHAPE_RANGES.radius.min} max={SHAPE_RANGES.radius.max} step={1} onChange={(v) => setShape({ radius: v })} />
                     <Range
-                        label="影の横のずれ"
+                        label={t("s019")}
                         value={draft.shape.shadowOffset[0]}
                         min={SHAPE_RANGES.shadowOffset.min}
                         max={SHAPE_RANGES.shadowOffset.max}
@@ -184,7 +190,7 @@ export default function ThemePackCreateForm() {
                         onChange={(v) => setShape({ shadowOffset: [v, draft.shape.shadowOffset[1]] })}
                     />
                     <Range
-                        label="影の縦のずれ"
+                        label={t("s020")}
                         value={draft.shape.shadowOffset[1]}
                         min={SHAPE_RANGES.shadowOffset.min}
                         max={SHAPE_RANGES.shadowOffset.max}
@@ -196,24 +202,24 @@ export default function ThemePackCreateForm() {
                 {/* 色 */}
                 {scopes.map((scope) => (
                     <section key={scope} className={card}>
-                        <h2 className="font-bold text-on-surface">{scope === "light" ? "明るい外観の色" : "暗い外観の色"}</h2>
-                        <p className="text-xs text-on-surface-subtle leading-relaxed">空にした色は、アプリが標準の色から決めます。</p>
+                        <h2 className="font-bold text-on-surface">{scope === "light" ? t("s021") : t("s022")}</h2>
+                        <p className="text-xs text-on-surface-subtle leading-relaxed">{t("s023")}</p>
                         {COLOR_KEYS.map((k) => (
-                            <ColorField key={k} label={COLOR_LABELS[k]} value={draft.colors[scope][k] ?? ""} onChange={(v) => setColor(scope, k, v)} />
+                            <ColorField key={k} label={colorLabels()[k]} value={draft.colors[scope][k] ?? ""} onChange={(v) => setColor(scope, k, v)} />
                         ))}
                     </section>
                 ))}
                 {lowContrast.length > 0 && (
                     <div className="rounded-m3-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm text-amber-800 dark:text-amber-200 leading-relaxed" role="status">
-                        文字の読みやすさが、基準の{MIN_CONTRAST_RATIO}を下回る組があります。下の「直してください」に、詳しく出ています。
+                        {t("contrastWarn", { min: MIN_CONTRAST_RATIO })}
                     </div>
                 )}
 
                 {/* 画像 */}
                 <section className={card}>
-                    <h2 className="font-bold text-on-surface">背景画像</h2>
+                    <h2 className="font-bold text-on-surface">{t("s024")}</h2>
                     <p className="text-xs text-on-surface-subtle leading-relaxed">
-                        png・webp・jpegで、1枚{formatBytes(THEME_PACK_LIMITS.imageMaxBytes)}以下、各辺{THEME_PACK_LIMITS.imageMaxSide}px以下です。
+                        {t("bgHint", { bytes: formatBytes(THEME_PACK_LIMITS.imageMaxBytes), side: THEME_PACK_LIMITS.imageMaxSide })}
                     </p>
                     <ImagePicker
                         inputRef={bgInput}
@@ -226,9 +232,9 @@ export default function ThemePackCreateForm() {
                     />
                 </section>
                 <section className={card}>
-                    <h2 className="font-bold text-on-surface">メニューチップの画像</h2>
+                    <h2 className="font-bold text-on-surface">{t("s025")}</h2>
                     <p className="text-xs text-on-surface-subtle leading-relaxed">
-                        pngで、透過できます。1枚{formatBytes(THEME_PACK_LIMITS.menuChipMaxBytes)}以下、各辺{THEME_PACK_LIMITS.menuChipMaxSide}px以下です。アプリでの表示には、アプリ側の対応が要ります。
+                        {t("chipHint", { bytes: formatBytes(THEME_PACK_LIMITS.menuChipMaxBytes), side: THEME_PACK_LIMITS.menuChipMaxSide })}
                     </p>
                     <ImagePicker
                         inputRef={chipInput}
@@ -243,26 +249,26 @@ export default function ThemePackCreateForm() {
 
                 {/* プレビューと確認 */}
                 <section className={card} aria-live="polite">
-                    <h2 className="font-bold text-on-surface">プレビュー</h2>
-                    {live ? <ThemePackPreview data={live} /> : <p className="text-sm text-on-surface-subtle">名前を入れると、プレビューが出ます。</p>}
+                    <h2 className="font-bold text-on-surface">{t("s026")}</h2>
+                    {live ? <ThemePackPreview data={live} /> : <p className="text-sm text-on-surface-subtle">{t("previewEmpty")}</p>}
                 </section>
-                {result.errors.length > 0 && <ResultList title="直してください" tone="error" items={result.errors} />}
-                {result.warnings.length > 0 && <ResultList title="確認してください" tone="warning" items={result.warnings} />}
-                {result.ok && result.passed.length > 0 && <ResultList title="確認できた項目" tone="ok" items={result.passed} />}
+                {result.errors.length > 0 && <ResultList title={t("s027")} tone="error" items={result.errors} />}
+                {result.warnings.length > 0 && <ResultList title={t("s028")} tone="warning" items={result.warnings} />}
+                {result.ok && result.passed.length > 0 && <ResultList title={t("s029")} tone="ok" items={result.passed} />}
 
                 <div className="flex items-center gap-4">
                     {!fromId && (
                     <button
                         type="button"
                         onClick={() => {
-                            if (confirm("作りかけの内容を、全て消します。よろしいですか。")) {
+                            if (confirm(t("s030"))) {
                                 setDraft(emptyDraft());
                                 void clearDraft();
                             }
                         }}
                         className="text-sm text-on-surface-subtle underline underline-offset-2 hover:text-on-surface"
                     >
-                        最初からやり直す
+                        {t("s031")}
                     </button>
                     )}
                 </div>
@@ -301,17 +307,18 @@ function Range({ label, value, min, max, step, onChange }: { label: string; valu
 }
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+    const t = useTranslations("themeCreateForm");
     return (
         <div className="flex items-center gap-3">
             <span className="w-36 shrink-0 text-sm font-bold text-on-surface">{label}</span>
             <input
                 type="color"
-                aria-label={`${label}の色を選ぶ`}
+                aria-label={t("pickColor", { label })}
                 value={HEX.test(value) ? value : "#808080"}
                 onChange={(e) => onChange(e.target.value.toUpperCase())}
                 className="h-9 w-12 shrink-0 cursor-pointer rounded border border-outline/50 bg-surface-container-lowest p-0.5"
             />
-            <input className={input} value={value} placeholder="#RRGGBB（空で標準）" onChange={(e) => onChange(e.target.value)} />
+            <input className={input} value={value} placeholder={t("s032")} onChange={(e) => onChange(e.target.value)} />
         </div>
     );
 }
@@ -333,11 +340,12 @@ function ImagePicker({
     onPick: (f: File) => void;
     onRemove: () => void;
 }) {
+    const t = useTranslations("themeCreateForm");
     return (
         <div className="flex flex-wrap items-center gap-4">
             {url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={url} alt="選んだ画像" className="h-20 w-20 rounded-lg border border-outline-variant bg-surface-container object-contain" />
+                <img src={url} alt={t("s033")} className="h-20 w-20 rounded-lg border border-outline-variant bg-surface-container object-contain" />
             )}
             <div className="flex flex-col gap-2 items-start">
                 {info && size !== undefined && (
@@ -347,11 +355,11 @@ function ImagePicker({
                 )}
                 <div className="flex gap-3">
                     <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full border border-outline/50 px-4 py-1.5 text-sm font-bold text-on-surface hover:border-primary">
-                        {url ? "選び直す" : "画像を選ぶ"}
+                        {url ? t("s034") : t("s035")}
                     </button>
                     {url && (
                         <button type="button" onClick={onRemove} className="text-sm text-on-surface-subtle underline underline-offset-2 hover:text-on-surface">
-                            外す
+                            {t("s036")}
                         </button>
                     )}
                 </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLibMessages } from "@/i18n/libMessages";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { PackagePlus } from "lucide-react";
 import { withdrawThemePack } from "@/lib/firebaseFunctions";
@@ -14,14 +16,16 @@ import {
 } from "@/lib/themePackReview";
 import { DesignSwatch } from "./DesignCard";
 
+type TFn = ReturnType<typeof useTranslations>;
+
 // 絞り込み（ぺったんの「作成済みのぺったん」の、公開中・下書きの絞り込みに揃える）
 type StatusFilter = "all" | "waiting" | "approved" | "rejected" | "ended";
-const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
-    { value: "all", label: "全て" },
-    { value: "waiting", label: "審査待ち" },
-    { value: "approved", label: "公開中" },
-    { value: "rejected", label: "差し戻し" },
-    { value: "ended", label: "取り下げ・停止" },
+const FILTER_OPTIONS = (t: TFn): { value: StatusFilter; label: string }[] => [
+    { value: "all", label: t("s001") },
+    { value: "waiting", label: t("s002") },
+    { value: "approved", label: t("s003") },
+    { value: "rejected", label: t("s004") },
+    { value: "ended", label: t("s005") },
 ];
 
 function filterOf(status: string): StatusFilter {
@@ -41,6 +45,9 @@ const BADGE_CLASS: Record<string, string> = {
 };
 
 function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmission; canWithdraw: boolean; canUpdate: boolean; onChanged: () => void }) {
+    const t = useTranslations("myDesigns");
+    const locale = useLocale();
+    useLibMessages("themePackReviewLib");
     const [data, setData] = useState<ThemePackPreviewData | null>(null);
     const [ownerCount, setOwnerCount] = useState<number | null>(null);
     const [busy, setBusy] = useState(false);
@@ -67,14 +74,14 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
     }, [sub.assetPath, sub.packId, published]);
 
     const withdraw = async () => {
-        if (!window.confirm(`『${title}』を取り下げますか？新しく取得できなくなります。取得済みの方は、使い続けられます。`)) return;
+        if (!window.confirm(t("withdrawConfirm", { title }))) return;
         setBusy(true);
         setError(null);
         try {
             await withdrawThemePack({ packId: sub.packId });
             onChanged();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "取り下げに失敗しました");
+            setError(err instanceof Error ? err.message : t("s006"));
         } finally {
             setBusy(false);
         }
@@ -88,7 +95,7 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 min-w-0">
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${BADGE_CLASS[sub.status] ?? "bg-surface-container-high text-on-surface-variant"}`}>
-                        {published ? "公開中" : submissionStatusLabel(sub.status)}
+                        {published ? t("s003") : submissionStatusLabel(sub.status)}
                     </span>
                     {published ? (
                         <Link
@@ -102,15 +109,15 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
                     )}
                 </div>
                 <p className="text-xs text-on-surface-subtle mt-1">
-                    無料 ・ 版{sub.version}
-                    {sub.createdAt ? ` ・ ${sub.createdAt.toLocaleDateString("ja-JP")}に投稿` : ""}
-                    {ownerCount !== null ? ` ・ 利用者数 ${ownerCount}` : ""}
+                    {t("meta", { version: sub.version })}
+                    {sub.createdAt ? t("postedOn", { date: sub.createdAt.toLocaleDateString(locale) }) : ""}
+                    {ownerCount !== null ? t("owners", { n: ownerCount }) : ""}
                 </p>
                 {sub.status === "rejected" && sub.decisionNote && (
-                    <p className="relative z-10 mt-1 text-xs font-bold text-amber-800 dark:text-amber-200 whitespace-pre-wrap break-words">差し戻しの理由: {sub.decisionNote}</p>
+                    <p className="relative z-10 mt-1 text-xs font-bold text-amber-800 dark:text-amber-200 whitespace-pre-wrap break-words">{t("rejectReason", { note: sub.decisionNote })}</p>
                 )}
                 {sub.status === "suspended" && sub.decisionNote && (
-                    <p className="relative z-10 mt-1 text-xs font-bold text-red-700 dark:text-red-200 whitespace-pre-wrap break-words">配信停止の理由: {sub.decisionNote}</p>
+                    <p className="relative z-10 mt-1 text-xs font-bold text-red-700 dark:text-red-200 whitespace-pre-wrap break-words">{t("suspendReason", { note: sub.decisionNote })}</p>
                 )}
                 {error && <p className="relative z-10 mt-1 text-xs text-red-600 dark:text-red-400" role="alert">{error}</p>}
             </div>
@@ -119,7 +126,7 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
                     href={`/daidai-yokocho/creator/themes/create?from=${encodeURIComponent(sub.id)}`}
                     className="relative z-10 shrink-0 text-sm font-bold text-primary hover:text-primary/80 transition-colors"
                 >
-                    更新する
+                    {t("s007")}
                 </Link>
             )}
             {canWithdraw && (
@@ -129,7 +136,7 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
                     onClick={withdraw}
                     className="relative z-10 shrink-0 text-sm font-bold text-red-600 dark:text-red-400 hover:text-red-800 transition-colors disabled:text-outline disabled:cursor-not-allowed"
                 >
-                    {busy ? "取り下げ中..." : "取り下げる"}
+                    {busy ? t("s008") : t("s009")}
                 </button>
             )}
         </li>
@@ -138,6 +145,7 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
 
 // 自分の意匠の投稿（「作成と管理」の意匠の側）。見た目は、ぺったんの側（作成のカードと、作成済みの一覧）に揃える
 export default function MyDesigns({ uid }: { uid: string }) {
+    const t = useTranslations("myDesigns");
     const [subs, setSubs] = useState<ThemePackSubmission[] | null>(null);
     const [failed, setFailed] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
@@ -170,8 +178,8 @@ export default function MyDesigns({ uid }: { uid: string }) {
             {/* 投稿の入口（ぺったんの、作成のカードに当たる） */}
             <div className="bg-surface-container-lowest/40 backdrop-blur-md border border-glass-edge/80 shadow-sm rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
-                    <h2 className="text-xl font-bold text-on-surface">意匠を投稿する</h2>
-                    <p className="mt-1 text-sm text-on-surface-subtle">DaiDaiの色・形・背景を着せ替える、意匠を投稿します。公開の前に、運営が審査し、結果はお知らせに届きます。</p>
+                    <h2 className="text-xl font-bold text-on-surface">{t("s010")}</h2>
+                    <p className="mt-1 text-sm text-on-surface-subtle">{t("s011")}</p>
                 </div>
                 <div className="shrink-0 flex flex-wrap items-center gap-3">
                     <Link
@@ -179,23 +187,23 @@ export default function MyDesigns({ uid }: { uid: string }) {
                         className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary tracking-wide hover:bg-primary/90 transition"
                     >
                         <PackagePlus className="w-4 h-4" aria-hidden />
-                        新しく作る
+                        {t("s012")}
                     </Link>
                     <Link
                         href="/daidai-yokocho/creator/themes/new"
                         className="inline-flex items-center gap-2 rounded-full border border-outline/50 bg-surface-container-lowest px-6 py-3 text-sm font-bold text-on-surface tracking-wide hover:border-primary transition"
                     >
-                        zipを投稿する
+                        {t("s013")}
                     </Link>
                 </div>
             </div>
 
             {/* 投稿した意匠（状態で絞り込める） */}
             <div className="mt-16">
-                <h2 className="text-xl font-bold text-on-surface mb-4">投稿した意匠</h2>
+                <h2 className="text-xl font-bold text-on-surface mb-4">{t("s014")}</h2>
 
-                <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="状態で絞り込む">
-                    {FILTER_OPTIONS.map((o) => {
+                <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label={t("s015")}>
+                    {FILTER_OPTIONS(t).map((o) => {
                         const count = o.value === "all" ? items.length : items.filter((s) => filterOf(s.status) === o.value).length;
                         const active = filter === o.value;
                         return (
@@ -215,11 +223,11 @@ export default function MyDesigns({ uid }: { uid: string }) {
                 </div>
 
                 {failed ? (
-                    <p className="text-sm text-red-600 dark:text-red-400">投稿を読み込めませんでした。</p>
+                    <p className="text-sm text-red-600 dark:text-red-400">{t("s016")}</p>
                 ) : subs === null ? (
-                    <p className="text-sm text-outline">読み込み中…</p>
+                    <p className="text-sm text-outline">{t("s017")}</p>
                 ) : visible.length === 0 ? (
-                    <p className="text-outline text-sm">{items.length === 0 ? "まだ意匠を投稿していません。" : "条件に一致する意匠が有りません。"}</p>
+                    <p className="text-outline text-sm">{items.length === 0 ? t("s018") : t("s019")}</p>
                 ) : (
                     <ul className="flex flex-col gap-4">
                         {visible.map((s) => (

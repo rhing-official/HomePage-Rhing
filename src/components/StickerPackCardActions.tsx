@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Check } from "lucide-react";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
@@ -19,6 +20,7 @@ type GetStatus = "loading" | "owned" | "purchasable";
 // ボタン2つ。カード全体が<Link>のため、クリックはstopPropagation/preventDefault
 // でカード遷移に巻き込まれないようにする。
 export default function StickerPackCardActions({ packId }: { packId: string }) {
+    const t = useTranslations("stickerPackCardActions");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [authReady, setAuthReady] = useState(false);
@@ -122,7 +124,7 @@ export default function StickerPackCardActions({ packId }: { packId: string }) {
             <button
                 type="button"
                 onClick={handleFavoriteClick}
-                aria-label={favoriteStatus === "favorited" ? "お気に入り解除" : "お気に入りに追加"}
+                aria-label={favoriteStatus === "favorited" ? t("s001") : t("s002")}
                 className="p-2 rounded-full bg-surface-container-lowest/80 backdrop-blur-sm shadow-sm border border-glass-edge/70 hover:bg-surface-container-lowest/95 transition-colors"
             >
                 <WipeIcon kind="heart" on={favoriteStatus === "favorited"} className="w-4 h-4" />
@@ -131,7 +133,7 @@ export default function StickerPackCardActions({ packId }: { packId: string }) {
                 type="button"
                 onClick={handleCartClick}
                 disabled={getStatus === "owned"}
-                aria-label={getStatus === "owned" ? "入手済み" : inCart ? "カートから外す" : "カートに追加"}
+                aria-label={getStatus === "owned" ? t("s003") : inCart ? t("s004") : t("s005")}
                 className="p-2 rounded-full bg-surface-container-lowest/80 backdrop-blur-sm shadow-sm border border-glass-edge/70 hover:bg-surface-container-lowest/95 transition-colors disabled:cursor-not-allowed disabled:opacity-70"
             >
                 {getStatus === "owned" ? (

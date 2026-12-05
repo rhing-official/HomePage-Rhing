@@ -1,6 +1,8 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useLibMessages } from "@/i18n/libMessages";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import ImageViewer from "@/components/ImageViewer";
@@ -63,6 +65,8 @@ export default function StickerImagePicker({
     coverIndex?: number;
     onCoverChange?: (index: number) => void;
 }) {
+    const t = useTranslations("stickerImagePicker");
+    useLibMessages("stickerImageSpecLib");
     const inputRef = useRef<HTMLInputElement>(null);
     // 規格に合わず追加できなかった画像と、その理由
     const [rejected, setRejected] = useState<string[]>([]);
@@ -110,7 +114,7 @@ export default function StickerImagePicker({
                 {label}
             </button>
             <p className="text-xs text-on-surface-subtle">
-                PNG・WebP・JPEG・GIF／長辺{STICKER_MAX_SIDE_PX}px以下（SVGは対象外）／1枚{STICKER_MAX_BYTES / 1024 / 1024}MBまで。画像をクリックすると、拡大して見られます
+                {t("hint", { side: STICKER_MAX_SIDE_PX, mb: STICKER_MAX_BYTES / 1024 / 1024 })}
             </p>
             {rejected.length > 0 && (
                 <ul className="text-xs text-red-600 dark:text-red-400 space-y-0.5" role="alert">
@@ -128,7 +132,7 @@ export default function StickerImagePicker({
                                     <button
                                         type="button"
                                         onClick={() => setViewerIndex(i)}
-                                        aria-label={`${draftEntryName(entry)}を拡大して表示`}
+                                        aria-label={t("zoom", { name: draftEntryName(entry) })}
                                         className="absolute inset-0 w-full h-full cursor-zoom-in"
                                     >
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -140,7 +144,7 @@ export default function StickerImagePicker({
                                         type="button"
                                         onClick={() => onCoverChange(i)}
                                         aria-pressed={coverIndex === i}
-                                        aria-label={coverIndex === i ? "ぺったんの代表（選択中）" : "ぺったんの代表にする"}
+                                        aria-label={coverIndex === i ? t("s001") : t("s002")}
                                         className="absolute bottom-0 left-0 bg-surface-container-lowest/85 w-5 h-5 flex items-center justify-center"
                                     >
                                         <Star className={`w-3.5 h-3.5 ${coverIndex === i ? "text-amber-500 dark:text-amber-400 fill-amber-500" : "text-outline"}`} />
@@ -150,7 +154,7 @@ export default function StickerImagePicker({
                                     type="button"
                                     onClick={() => onChange(entries.filter((_, idx) => idx !== i))}
                                     className="absolute top-0 right-0 bg-black/60 text-white text-xs w-5 h-5 flex items-center justify-center leading-none"
-                                    aria-label={`${draftEntryName(entry)}を削除`}
+                                    aria-label={t("remove", { name: draftEntryName(entry) })}
                                 >
                                     ×
                                 </button>
@@ -164,7 +168,7 @@ export default function StickerImagePicker({
                                 }}
                                 className="w-full text-[11px] rounded border border-outline-variant bg-surface-container-lowest/70 px-1 py-0.5"
                             >
-                                <option value="">役割なし</option>
+                                <option value="">{t("s003")}</option>
                                 {roleOptions.map((r) => (
                                     <option key={r.roleId} value={r.roleId}>{r.name}</option>
                                 ))}

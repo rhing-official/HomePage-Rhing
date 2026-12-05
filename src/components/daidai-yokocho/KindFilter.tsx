@@ -1,13 +1,16 @@
 "use client";
 
 import type { ItemKind } from "@/lib/mixedList";
+import { useTranslations } from "next-intl";
+
+type TFn = ReturnType<typeof useTranslations>;
 
 export type KindFilterValue = "all" | ItemKind;
 
-const TABS: { value: KindFilterValue; label: string }[] = [
-    { value: "all", label: "すべて" },
-    { value: "petan", label: "ぺったん" },
-    { value: "design", label: "意匠" },
+const TABS = (t: TFn): { value: KindFilterValue; label: string }[] => [
+    { value: "all", label: t("s001") },
+    { value: "petan", label: t("s002") },
+    { value: "design", label: t("s003") },
 ];
 
 // 1つの一覧を、種別で絞る切り替え。件数を添えて、増えても見通せるようにする。「すべて」で、全部を混ぜて見られる
@@ -20,9 +23,10 @@ export default function KindFilter({
     counts: Record<KindFilterValue, number>;
     onChange: (next: KindFilterValue) => void;
 }) {
+    const t = useTranslations("kindFilter");
     return (
-        <div role="tablist" aria-label="種別で絞る" className="mb-6 inline-flex rounded-full border border-glass-edge/80 bg-surface-container-lowest/70 p-1 shadow-inner">
-            {TABS.map((t) => {
+        <div role="tablist" aria-label={t("s004")} className="mb-6 inline-flex rounded-full border border-glass-edge/80 bg-surface-container-lowest/70 p-1 shadow-inner">
+            {TABS(t).map((t) => {
                 const active = value === t.value;
                 return (
                     <button

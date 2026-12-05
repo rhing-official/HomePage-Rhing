@@ -1,11 +1,12 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 // 数値が入って公開できる段階になるまで、検索には出さない
-export const metadata: Metadata = {
-    title: "収支報告 | Rhing",
-    description: "Rhingの月次および年次の収支報告を公開",
-    robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "financial" });
+    return { title: t("metaTitle"), description: t("metaDescription"), robots: { index: false, follow: false } };
+}
 
 export default function FinancialLayout({
     children,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { ShoppingCart } from "lucide-react";
@@ -16,6 +17,7 @@ type Status = "loading" | "owned" | "purchasable";
 
 // extra: カートに追加の隣に置く部品（お気に入りのハートなど）
 export default function PurchaseButton({ packId, extra }: { packId: string; extra?: ReactNode }) {
+    const t = useTranslations("purchaseButton");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [authReady, setAuthReady] = useState(false);
@@ -73,7 +75,7 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
         const r = await cart.add(packId);
         if (!r.ok) {
             release();
-            setError(r.reason === "limit" ? "カートがいっぱいです（50件まで）" : "カートに追加出来ませんでした");
+            setError(r.reason === "limit" ? t("s001") : t("s002"));
         } else flyToChip(button, "cart", release);
     };
 
@@ -95,7 +97,7 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
                 router.refresh();
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : "処理に失敗しました");
+            setError(err instanceof Error ? err.message : t("s003"));
         } finally {
             setSubmitting(false);
         }
@@ -104,7 +106,7 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
     if (!authReady || status === "loading") {
         return (
             <button disabled className="w-full bg-outline-variant text-outline px-8 py-3.5 rounded-full cursor-not-allowed">
-                読み込み中...
+                {t("s004")}
             </button>
         );
     }
@@ -113,7 +115,7 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
         return (
             <div className="flex items-center gap-2">
                 <span className="flex-1 text-center bg-primary-container text-on-primary-container border border-primary/30 px-8 py-3.5 rounded-full font-bold">
-                    入手済み
+                    {t("s005")}
                 </span>
                 {extra}
             </div>
@@ -126,14 +128,14 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
             disabled={submitting}
             className="w-full bg-primary text-on-primary px-8 py-3.5 rounded-full font-bold tracking-wider hover:bg-primary/90 hover:shadow-elevation-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
-            {submitting ? "処理中..." : "入手する"}
+            {submitting ? t("s006") : t("s007")}
         </button>
     );
 
     const cartButton = (
         <button
             onClick={handleCartClick}
-            aria-label={inCart ? "カートから外す" : "カートに追加"}
+            aria-label={inCart ? t("s008") : t("s009")}
             className={`inline-flex items-center justify-center gap-2 flex-1 px-6 py-3 rounded-full border font-bold transition ${
                 inCart
                     ? "border-primary bg-primary-container text-on-primary-container"
@@ -141,7 +143,7 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
             }`}
         >
             <ShoppingCart className="w-5 h-5" />
-            {inCart ? "カートから外す" : "カートに追加"}
+            {inCart ? t("s008") : t("s009")}
         </button>
     );
 

@@ -24,13 +24,22 @@ export function weekdayOf(year: number, month: number, day: number): number {
     return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-export function weekdayName(year: number, month: number, day: number): string {
-    return WEEKDAYS[weekdayOf(year, month, day)];
+// 曜日の短い名前の一覧（日曜始まり）。locale が日本語以外なら、その言語の短い名前
+function weekdayNames(locale?: string): string[] {
+    if (!locale || locale === "ja") return WEEKDAYS;
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+    // 2023-01-01 は日曜日
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))));
+}
+
+export function weekdayName(year: number, month: number, day: number, locale?: string): string {
+    return weekdayNames(locale)[weekdayOf(year, month, day)];
 }
 
 // 曜日の見出し（週の始まりに合わせて並べる）
-export function weekdayLabels(weekStart: WeekStart = "sunday"): string[] {
-    return weekStart === "sunday" ? [...WEEKDAYS] : [...WEEKDAYS.slice(1), WEEKDAYS[0]];
+export function weekdayLabels(weekStart: WeekStart = "sunday", locale?: string): string[] {
+    const names = weekdayNames(locale);
+    return weekStart === "sunday" ? [...names] : [...names.slice(1), names[0]];
 }
 
 export function dateKey(year: number, month: number, day: number): string {

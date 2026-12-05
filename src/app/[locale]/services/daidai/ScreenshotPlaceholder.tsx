@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Maximize2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useScreenshotViewer } from "./ScreenshotViewer";
 
 type ScreenshotPlaceholderProps = {
@@ -29,16 +30,17 @@ const sizes = {
 } as const;
 
 export default function ScreenshotPlaceholder({ label, aspect = "video", src, alt, className = "" }: ScreenshotPlaceholderProps) {
+    const t = useTranslations("screenshotAlt");
     const aspectClass = aspectClasses[aspect];
     const viewer = useScreenshotViewer();
 
     if (src) {
-        const image = <Image src={src} alt={alt ?? label} fill sizes={sizes[aspect]} className="object-cover" />;
+        const image = <Image src={src} alt={alt ? t(alt) : label} fill sizes={sizes[aspect]} className="object-cover" />;
         const frame = `relative ${aspectClass} w-full overflow-hidden rounded-m3-lg border border-outline-variant bg-black ${className}`;
         // 拡大表示が使える場所では、押すと全画面で開く（daidai横丁の商品画像と同じ作り）
         if (viewer) {
             return (
-                <button type="button" onClick={() => viewer.open(src)} aria-label="画像を全画面で表示" className={`${frame} block cursor-zoom-in`}>
+                <button type="button" onClick={() => viewer.open(src)} aria-label={t("fullscreen")} className={`${frame} block cursor-zoom-in`}>
                     {image}
                     <span className="absolute bottom-2 right-2 p-1.5 rounded-full bg-surface-container-lowest/80 shadow-elevation-1 text-on-surface-subtle" aria-hidden>
                         <Maximize2 className="w-4 h-4" />

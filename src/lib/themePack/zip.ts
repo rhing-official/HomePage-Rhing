@@ -1,5 +1,6 @@
 import { unzipSync } from "fflate";
 import { THEME_PACK_LIMITS } from "./spec";
+import { msg } from "@/i18n/libMessages";
 
 // 投稿されたzipを、安全に展開する。展開の前に、ファイル数と展開後の大きさを、zipの目録から確かめる（展開爆弾の防止）。
 
@@ -25,7 +26,7 @@ export function readThemePackZip(data: Uint8Array): UnzipResult {
     const L = THEME_PACK_LIMITS;
 
     if (data.length > L.totalMaxBytes) {
-        result.errors.push(`zipの容量が大きすぎます。${formatBytes(L.totalMaxBytes)}以下にしてください。`);
+        result.errors.push(msg("themePackZip", "m001", "zipの容量が大きすぎます。{v1}以下にしてください。", { v1: formatBytes(L.totalMaxBytes) }));
         return result;
     }
 
@@ -50,14 +51,14 @@ export function readThemePackZip(data: Uint8Array): UnzipResult {
             },
         });
     } catch {
-        result.errors.push("zipとして読めません。壊れているか、zip以外のファイルです。");
+        result.errors.push(msg("themePackZip", "m002", "zipとして読めません。壊れているか、zip以外のファイルです。"));
         return result;
     }
 
-    if (tooMany) result.errors.push(`zipの中のファイルが多すぎます。${L.maxFiles}個以下にしてください。`);
-    if (tooBig) result.errors.push(`zipを展開した後の容量が大きすぎます。${formatBytes(L.totalMaxBytes)}以下にしてください。`);
+    if (tooMany) result.errors.push(msg("themePackZip", "m003", "zipの中のファイルが多すぎます。{v1}個以下にしてください。", { v1: L.maxFiles }));
+    if (tooBig) result.errors.push(msg("themePackZip", "m004", "zipを展開した後の容量が大きすぎます。{v1}以下にしてください。", { v1: formatBytes(L.totalMaxBytes) }));
     for (const name of names) {
-        if (isUnsafePath(name)) result.errors.push(`「${name}」は、使えない名前です。「..」や絶対パスは使えません。`);
+        if (isUnsafePath(name)) result.errors.push(msg("themePackZip", "m005", "「{name}」は、使えない名前です。「..」や絶対パスは使えません。", { name }));
     }
     if (result.errors.length > 0) return result;
 
@@ -69,14 +70,14 @@ export function readThemePackZip(data: Uint8Array): UnzipResult {
         return true;
     });
     if (paths.length === 0) {
-        result.errors.push("zipの中に、ファイルがありません。");
+        result.errors.push(msg("themePackZip", "m006", "zipの中に、ファイルがありません。"));
         return result;
     }
 
     // 全てが直下か、全てが同じ1つのフォルダの中か。混在や、深い階層は認めない
     const tops = new Set(paths.map((p) => (p.includes("/") ? p.slice(0, p.indexOf("/")) : "")));
     if (tops.size > 1) {
-        result.errors.push("zipの構成が正しくありません。pack.jsonと画像は、zipの直下か、idと同じ名前の1つのディレクトリの中に置いてください。");
+        result.errors.push(msg("themePackZip", "m007", "zipの構成が正しくありません。pack.jsonと画像は、zipの直下か、idと同じ名前の1つのディレクトリの中に置いてください。"));
         return result;
     }
     const root = [...tops][0];
@@ -85,7 +86,7 @@ export function readThemePackZip(data: Uint8Array): UnzipResult {
     for (const p of paths) {
         const rel = root === "" ? p : p.slice(root.length + 1);
         if (rel.includes("/")) {
-            result.errors.push(`「${p}」は、子ディレクトリの中にあります。子ディレクトリは使えません。`);
+            result.errors.push(msg("themePackZip", "m008", "「{p}」は、子ディレクトリの中にあります。子ディレクトリは使えません。", { p }));
             continue;
         }
         result.files.set(rel, raw[p]);
@@ -96,5 +97,5 @@ export function readThemePackZip(data: Uint8Array): UnzipResult {
 export function formatBytes(n: number): string {
     if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(n % (1024 * 1024) === 0 ? 0 : 1)}MB`;
     if (n >= 1024) return `${Math.round(n / 1024)}KB`;
-    return `${n}バイト`;
+    return msg("themePackZip", "m009", "{n}バイト", { n });
 }

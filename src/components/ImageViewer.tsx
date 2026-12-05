@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -184,6 +185,7 @@ export default function ImageViewer({
     onIndexChange: (index: number) => void;
     onClose: () => void;
 }) {
+    const t = useTranslations("imageViewer");
     // 送りの向き（スライドの向きに使う）。向きは、送る操作が、画像を切り替える直前に決める
     const [direction, setDirection] = useState<1 | -1>(1);
     const go = (dir: -1 | 1) => {
@@ -226,7 +228,7 @@ export default function ImageViewer({
         <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="画像の拡大表示"
+            aria-label={t("s001")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -259,10 +261,10 @@ export default function ImageViewer({
 
             {images.length > 1 && (
                 <>
-                    <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="前の画像" className={`${navButton} left-3 hidden md:block`}>
+                    <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label={t("s002")} className={`${navButton} left-3 hidden md:block`}>
                         <ChevronLeft className="w-6 h-6" />
                     </button>
-                    <button type="button" onClick={() => go(1)} disabled={index === images.length - 1} aria-label="次の画像" className={`${navButton} right-3 hidden md:block`}>
+                    <button type="button" onClick={() => go(1)} disabled={index === images.length - 1} aria-label={t("s003")} className={`${navButton} right-3 hidden md:block`}>
                         <ChevronRight className="w-6 h-6" />
                     </button>
                     <p className="absolute bottom-6 inset-x-0 text-center text-sm text-white/80 pointer-events-none">

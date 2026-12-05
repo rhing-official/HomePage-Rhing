@@ -5,14 +5,12 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
+// 名前・キャッチコピー・説明・特徴は、辞書（servicesPage.items）に有る。ここは、言語に依らない値だけ
 interface Service {
     id: string;
-    name: string;
-    tagline: string;
     category: string;
-    description: string;
-    features: string[];
     link: string;
     bgColor: string;
     // 画像（public/ 以下のパス）。無いときは、仮のプレースホルダーを出す
@@ -23,33 +21,21 @@ interface Service {
 const appServices: Service[] = [
     {
         id: "daidai",
-        name: "DaiDai",
-        tagline: "整う、守る、私に馴染む。",
         category: "Messages",
-        description: "プライバシーを守る、メッセージアプリ。広告なし、電話番号・メールアドレス不要で、あなたのデータを売却しません。家族や友人との語らいから、コミュニティでの交流まで、安心して繋がれる場所を提供します。",
-        features: ["厳重なプライバシー保護", "広告なし", "電話番号・メアド不要", "Web・Android・iOS β版対応", "Windows,macOS,Linux対応予定"],
         link: "/services/daidai",
         bgColor: "bg-outline/60",
         image: "/logos/daidai.png",
     },
     {
         id: "daidai-yokocho",
-        name: "daidai横丁",
-        tagline: "ぺったんと意匠が集まる、小さな市場。",
         category: "Store",
-        description: "DaiDaiで使えるぺったんと、DaiDaiの見た目を着せ替える意匠を、探して、入手出来るストア。当面は、無料のものを配布しています。クリエイターは、作ったぺったんを出品し、意匠を投稿出来ます。",
-        features: ["DaiDaiで使えるぺったん", "見た目を着せ替える意匠", "当面は無料", "クリエイターが出品可能", "DaiDaiのアカウントで利用"],
         link: "/services/daidai-yokocho",
         bgColor: "bg-outline-variant/60",
         image: "/logos/daidai-yokocho.png",
     },
     {
         id: "dolce",
-        name: "dolce",
-        tagline: "本と、二人きり",
         category: "Book Reader",
-        description: "カスタマイズが豊富で、複数プラットフォームを跨いで同じ使用感で使えます。現在はAndroid・Windows・Linuxで利用可能です。",
-        features: ["CBZ,PDF,EPUBの読み込み", "設定のカスタマイズ", "ローカル完結", "Android,Linux,Windows対応", "iOS,macOS対応予定"],
         link: "/services/dolce",
         bgColor: "bg-outline-variant/60",
         image: "/logos/dolce.png",
@@ -59,22 +45,14 @@ const appServices: Service[] = [
 const contractServices: Service[] = [
     {
         id: "contract-web",
-        name: "HP制作",
-        tagline: "維持費はドメイン代だけ。",
         category: "Contract / Web",
-        description: "WordPressを使わず、HTML・CSS・TypeScriptで一から作るホームページ制作を承ります。無料のホスティングを使う為、サーバー代は0円。維持費はドメイン代だけです。",
-        features: ["フルスクラッチ実装", "サーバー代0円", "27,500円から", "機能を選ぶと見積もりが出ます"],
         link: "/services/contract/web",
         bgColor: "bg-outline-variant/60",
         image: "/illustrations/website-setup.svg",
     },
     {
         id: "contract-app",
-        name: "アプリ制作",
-        tagline: "範囲を決めた、定額で。",
         category: "Contract / App",
-        description: "用途がはっきりした小さなアプリを、Flutterで制作します。WebとAndroidに対応でき、機能と画面を先に決めて、その範囲で定額にします。",
-        features: ["Flutterで制作", "Web・Android対応", "100,000円〜", "機能を選ぶと見積もりが出ます"],
         link: "/services/contract/app",
         bgColor: "bg-outline/60",
         image: "/illustrations/mobile-app.svg",
@@ -82,12 +60,11 @@ const contractServices: Service[] = [
 ];
 
 type Tab = "app" | "contract";
-const tabs: { id: Tab; label: string }[] = [
-    { id: "app", label: "アプリケーション" },
-    { id: "contract", label: "受託" },
-];
+const tabIds: Tab[] = ["app", "contract"];
 
 export default function ServicesTabs() {
+    const t = useTranslations("servicesPage");
+    const locale = useLocale();
     const router = useRouter();
     const searchParams = useSearchParams();
     const tab: Tab = searchParams.get("tab") === "contract" ? "contract" : "app";
@@ -106,16 +83,16 @@ export default function ServicesTabs() {
                         animate={{ x: tab === "app" ? 0 : "100%" }}
                         transition={{ type: "spring", stiffness: 500, damping: 35 }}
                     />
-                    {tabs.map((t) => (
+                    {tabIds.map((id) => (
                         <button
-                            key={t.id}
+                            key={id}
                             type="button"
                             role="tab"
-                            aria-selected={tab === t.id}
-                            onClick={() => select(t.id)}
-                            className={`relative z-10 pb-2 text-sm font-bold tracking-wide text-center transition-colors ${tab === t.id ? "text-on-surface" : "text-outline hover:text-on-surface-variant"}`}
+                            aria-selected={tab === id}
+                            onClick={() => select(id)}
+                            className={`relative z-10 pb-2 text-sm font-bold tracking-wide text-center transition-colors ${tab === id ? "text-on-surface" : "text-outline hover:text-on-surface-variant"}`}
                         >
-                            {t.label}
+                            {t(`tabs.${id}`)}
                         </button>
                     ))}
                 </div>
@@ -129,8 +106,13 @@ export default function ServicesTabs() {
                     exit={{ opacity: 0, filter: "blur(12px)" }}
                     transition={{ duration: 0.4, ease: "easeInOut" }}
                 >
+            {/* 受託は、日本のお客様向けで、日本語のみ。他の言語のサイトでは、その旨を示し、一覧の文は日本語として扱う */}
+            {tab === "contract" && locale !== "ja" && (
+                <p className="mx-auto mb-12 max-w-2xl px-6 text-center text-sm text-on-surface-subtle leading-relaxed">{t("contractNote")}</p>
+            )}
+
             {/* サービス一覧セクション */}
-            <div className="flex flex-col gap-20">
+            <div className="flex flex-col gap-20" lang={tab === "contract" ? "ja" : undefined}>
                 {list.map((service) => {
                     return (
                         <section
@@ -154,7 +136,7 @@ export default function ServicesTabs() {
                                         <div className="absolute inset-0 w-full h-full bg-white transition-transform duration-700 group-hover:scale-105">
                                             <Image
                                                 src={service.image}
-                                                alt={`${service.name}の画像`}
+                                                alt={t("imageAlt", { name: t(`items.${service.id}.name`) })}
                                                 fill
                                                 sizes="(min-width: 1024px) 40vw, 90vw"
                                                 className="object-contain p-8 md:p-10"
@@ -164,7 +146,7 @@ export default function ServicesTabs() {
                                         // ▼ 画像が用意できたら、サービスの image に public/ 以下のパスを入れる
                                         <div className={`absolute inset-0 w-full h-full ${service.bgColor} flex items-center justify-center transition-transform duration-700 group-hover:scale-105`}>
                                             <span className="text-outline font-bold tracking-widest text-xl border border-outline p-4 transition-colors group-hover:text-on-surface-variant group-hover:border-on-surface">
-                                                {service.name} Image
+                                                {t(`items.${service.id}.name`)} Image
                                             </span>
                                         </div>
                                     )}
@@ -178,20 +160,20 @@ export default function ServicesTabs() {
 
                                     {/* キャッチコピー */}
                                     <p className="text-lg font-medium text-outline mb-2 tracking-widest">
-                                        {service.tagline}
+                                        {t(`items.${service.id}.tagline`)}
                                     </p>
 
                                     <h2 className="text-4xl md:text-5xl font-bold text-on-surface mb-8 tracking-wider">
-                                        {service.name}
+                                        {t(`items.${service.id}.name`)}
                                     </h2>
 
                                     <p className="text-on-surface-variant leading-relaxed text-base mb-8">
-                                        {service.description}
+                                        {t(`items.${service.id}.description`)}
                                     </p>
 
                                     {/* 特徴リスト */}
                                     <ul className="space-y-3 mb-0">
-                                        {service.features.map((feature, i) => (
+                                        {(t.raw(`items.${service.id}.features`) as string[]).map((feature, i) => (
                                             <li key={i} className="flex items-center text-on-surface-variant font-medium">
                                                 <span className="w-1.5 h-1.5 bg-on-surface rounded-full mr-3 block"></span>
                                                 {feature}

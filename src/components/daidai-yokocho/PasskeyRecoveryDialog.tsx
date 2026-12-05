@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { usePasskeyAuth, type PasskeyRecoveryQuestions } from "@/hooks/usePasskeyAuth";
 import ModalPortal from "@/components/ModalPortal";
@@ -16,6 +17,7 @@ export default function PasskeyRecoveryDialog({
     onClose: () => void;
     onRecovered: () => void;
 }) {
+    const t = useTranslations("passkeyRecoveryDialog");
     const [rhingSeed, setRhingSeed] = useState("");
     const [questions, setQuestions] = useState<PasskeyRecoveryQuestions | null>(null);
     const [answers, setAnswers] = useState<string[]>([]);
@@ -34,7 +36,7 @@ export default function PasskeyRecoveryDialog({
     const handleSubmit = async () => {
         if (!questions) return;
         if (answers.some((a) => !a.trim())) {
-            setError("全ての質問に回答してください。");
+            setError(t("s001"));
             return;
         }
         const ok = await submitRecoveryAnswers(questions.recoveryId, answers);
@@ -57,11 +59,11 @@ export default function PasskeyRecoveryDialog({
                 onClick={(e) => e.stopPropagation()}
                 className="bg-surface-container-lowest/90 backdrop-blur-md rounded-3xl shadow-2xl border border-glass-edge/80 max-w-sm w-full p-8 flex flex-col gap-5"
             >
-                <h2 className="text-lg font-bold text-on-surface">アカウントの復旧</h2>
+                <h2 className="text-lg font-bold text-on-surface">{t("s002")}</h2>
 
                 {!questions ? (
                     <>
-                        <p className="text-sm text-on-surface-variant">登録済みのRhing Seedを入力してください。</p>
+                        <p className="text-sm text-on-surface-variant">{t("s003")}</p>
                         <label className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
                             Rhing Seed
                             <div className="relative">
@@ -80,7 +82,7 @@ export default function PasskeyRecoveryDialog({
                     </>
                 ) : (
                     <>
-                        <p className="text-sm text-on-surface-variant">以下の質問に回答してください。</p>
+                        <p className="text-sm text-on-surface-variant">{t("s004")}</p>
                         {questions.questions.map((q, i) => (
                             <label key={i} className="flex flex-col gap-1.5 text-sm text-on-surface-variant">
                                 {q}
@@ -110,7 +112,7 @@ export default function PasskeyRecoveryDialog({
                         disabled={submitting}
                         className="flex-1 px-5 py-3 rounded-2xl border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
                     >
-                        キャンセル
+                        {t("s005")}
                     </button>
                     <button
                         type="button"
@@ -118,7 +120,7 @@ export default function PasskeyRecoveryDialog({
                         disabled={submitting || (questions ? answers.some((a) => !a.trim()) : !rhingSeed.trim())}
                         className="flex-1 px-5 py-3 rounded-2xl bg-primary text-on-primary hover:bg-primary/90 transition disabled:opacity-50"
                     >
-                        {submitting ? "処理中..." : questions ? "復旧する" : "次へ"}
+                        {submitting ? t("s006") : questions ? t("s007") : t("s008")}
                     </button>
                 </div>
             </motion.div>

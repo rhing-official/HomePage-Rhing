@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
@@ -29,6 +30,7 @@ type FavoriteEntry = StickerPack | PublicThemePack;
 
 // ぺったんと意匠を、1つの一覧にまとめたお気に入り。追加した新しい順に並べる
 export default function FavoritesPage() {
+    const t = useTranslations("favoritesPage");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [ready, setReady] = useState(false);
@@ -83,7 +85,7 @@ export default function FavoritesPage() {
 
     // 選んだものを、まとめてお気に入りから外す。成功した分だけ一覧から消す
     const handleRemoveSelected = async (selectedKeys: string[]) => {
-        if (!window.confirm(`${selectedKeys.length}件をお気に入りから外します。よろしいですか？`)) return;
+        if (!window.confirm(t("removeConfirm", { n: selectedKeys.length }))) return;
         setRemoving(true);
         try {
             const results = await Promise.allSettled(
@@ -135,14 +137,14 @@ export default function FavoritesPage() {
             <div className="container mx-auto px-6 pb-16 max-w-4xl">
                 <h1 className="flex items-center gap-3 text-3xl font-bold tracking-widest text-on-surface mb-12">
                     <Heart className="w-7 h-7 shrink-0" aria-hidden />
-                    お気に入り
+                    {t("s001")}
                 </h1>
 
                 {loading ? (
                     <PackGridSkeleton count={3} />
                 ) : items.length === 0 ? (
                     <div className="flex flex-col items-start gap-4">
-                        <p className="text-outline text-sm">まだお気に入りが有りません。</p>
+                        <p className="text-outline text-sm">{t("s002")}</p>
                         <FindInYokochoLink />
                     </div>
                 ) : (
@@ -151,27 +153,27 @@ export default function FavoritesPage() {
                             ids={keys}
                             selected={sel.selected}
                             busy={removing}
-                            actionLabel="お気に入りから外す"
+                            actionLabel={t("s003")}
                             onSelectAll={sel.selectAll}
                             onClear={sel.clear}
                             onAction={handleRemoveSelected}
                             trailing={
                                 <Button variant="tonal" onClick={(e) => handleAddToCart(keys.filter((k) => sel.selected.has(k)), e.currentTarget)} disabled={removing || adding || selectedCount === 0}>
-                                    {adding ? "追加中…" : `カートに追加（${selectedCount}件）`}
+                                    {adding ? t("s004") : t("addToCart", { n: selectedCount })}
                                 </Button>
                             }
                         />
                         {cartResult && !adding && (
                             <p className="-mt-3 mb-6 text-sm text-on-surface-variant" role="status">
                                 {cartResult.failed ? (
-                                    "カートに追加出来ませんでした。時間をおいてお試しください。"
+                                    t("s005")
                                 ) : (
                                     <>
-                                        {cartResult.added}件をカートに追加しました
-                                        {cartResult.skipped > 0 && `。入手済み・カート済み・上限の為、${cartResult.skipped}件は追加していません`}
+                                        {t("addedN", { n: cartResult.added })}
+                                        {cartResult.skipped > 0 && t("skippedN", { n: cartResult.skipped })}
                                         {" "}
                                         <Link href="/daidai-yokocho/cart" className="text-blue-600 dark:text-blue-400 hover:underline">
-                                            カートを見る →
+                                            {t("s006")}
                                         </Link>
                                     </>
                                 )}

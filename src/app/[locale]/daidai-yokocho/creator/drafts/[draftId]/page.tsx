@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import { getAllTags } from "@/lib/stickerPacks";
@@ -15,6 +16,7 @@ const CREATOR_PATH = "/daidai-yokocho/creator";
 // 下書きの、ぺったんの編集画面（「作成と管理」の一覧の、下書きの「編集」から来る）。
 // 「下書き保存」で保存し直し、「公開する」でぺったんとして公開できる。
 export default function EditDraftPage({ params }: { params: Promise<{ draftId: string }> }) {
+    const t = useTranslations("creatorPages");
     const { draftId } = use(params);
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
@@ -63,7 +65,7 @@ export default function EditDraftPage({ params }: { params: Promise<{ draftId: s
                 {loading ? (
                     <EditorSkeleton />
                 ) : !draft ? (
-                    <p className="text-on-surface-subtle text-sm">編集出来る下書きが見つかりません。</p>
+                    <p className="text-on-surface-subtle text-sm">{t("draftNotFound")}</p>
                 ) : (
                     <CreatePackForm
                         uid={user.uid}

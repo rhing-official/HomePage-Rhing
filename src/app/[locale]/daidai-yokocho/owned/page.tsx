@@ -1,6 +1,7 @@
 "use client";
 
 import { PackageCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
@@ -18,18 +19,21 @@ import ConfirmDialog from "@/components/daidai-yokocho/ConfirmDialog";
 import { SelectableItem, SelectionToolbar, useSelection } from "@/components/daidai-yokocho/Selection";
 import { PackGridSkeleton } from "@/components/Skeleton";
 
+type TFn = ReturnType<typeof useTranslations>;
+
 const OWNED_PATH = "/daidai-yokocho/owned";
 
 type OwnedEntry = StickerPack | PublicThemePack;
 
 // 取り下げ・配信停止になった意匠は、取得済みでも、そのことを示す
-const STATUS_NOTE: Record<string, { label: string; className: string }> = {
-    withdrawn: { label: "取り下げ", className: "bg-surface-container-high text-on-surface-variant" },
-    suspended: { label: "配信停止", className: "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-200" },
-};
+const STATUS_NOTE = (t: TFn): Record<string, { label: string; className: string }> => ({
+    withdrawn: { label: t("s001"), className: "bg-surface-container-high text-on-surface-variant" },
+    suspended: { label: t("s002"), className: "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-200" },
+});
 
 // ぺったんと意匠を、1つの一覧にまとめた購入済み。取得した新しい順に並べる。増えても見つけやすいよう、種別で絞れる
 export default function OwnedPage() {
+    const t = useTranslations("ownedPage");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [ready, setReady] = useState(false);
@@ -113,16 +117,16 @@ export default function OwnedPage() {
             sel.clear();
         } else {
             setConfirming(confirming.filter((k) => !removed.has(k)));
-            setError(`${failedCount}件はアンインストールに失敗しました。もう一度お試しください。`);
+            setError(t("uninstallFailed", { n: failedCount }));
         }
     };
 
     const hasPetan = !!confirming?.some((k) => parseItemKey(k).kind === "petan");
     const hasDesign = !!confirming?.some((k) => parseItemKey(k).kind === "design");
     const message = [
-        "本当にアンインストールしますか？",
-        hasPetan ? "ぺったんは、送信できなくなります。" : "",
-        hasDesign ? "意匠は、着せ替えが標準に戻ります。" : "",
+        t("s003"),
+        hasPetan ? t("s004") : "",
+        hasDesign ? t("s005") : "",
     ].join("");
 
     return (
@@ -130,16 +134,16 @@ export default function OwnedPage() {
             <div className="container mx-auto px-6 pb-16 max-w-4xl">
                 <h1 className="flex items-center gap-3 text-3xl font-bold tracking-widest text-on-surface mb-12">
                     <PackageCheck className="w-7 h-7 shrink-0" aria-hidden />
-                    購入済み
+                    {t("s006")}
                 </h1>
 
                 {loading ? (
                     <PackGridSkeleton count={3} />
                 ) : failed ? (
-                    <p className="text-sm text-red-600 dark:text-red-400">購入済みを読み込めませんでした。時間をおいて、もう一度お試しください。</p>
+                    <p className="text-sm text-red-600 dark:text-red-400">{t("s007")}</p>
                 ) : items.length === 0 ? (
                     <div className="flex flex-col items-start gap-4">
-                        <p className="text-outline text-sm">まだ購入済みが有りません。</p>
+                        <p className="text-outline text-sm">{t("s008")}</p>
                         <FindInYokochoLink />
                     </div>
                 ) : (
@@ -149,7 +153,7 @@ export default function OwnedPage() {
                             ids={keys}
                             selected={sel.selected}
                             busy={busy}
-                            actionLabel="アンインストール"
+                            actionLabel={t("s009")}
                             onSelectAll={sel.selectAll}
                             onClear={sel.clear}
                             onAction={(selectedKeys) => {
@@ -158,13 +162,13 @@ export default function OwnedPage() {
                             }}
                         />
                         {shown.length === 0 ? (
-                            <p className="text-outline text-sm">この種別の購入済みは、まだ有りません。</p>
+                            <p className="text-outline text-sm">{t("s010")}</p>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                                 {shown.map((item) => {
                                     const key = itemKey(item.kind, item.id);
                                     const pack = item.data as StickerPack & PublicThemePack;
-                                    const note = item.kind === "design" && pack.status ? STATUS_NOTE[pack.status] : undefined;
+                                    const note = item.kind === "design" && pack.status ? STATUS_NOTE(t)[pack.status] : undefined;
                                     return (
                                         <SelectableItem
                                             key={key}
@@ -197,10 +201,10 @@ export default function OwnedPage() {
 
             {confirming && (
                 <ConfirmDialog
-                    title={`${confirming.length}件をアンインストール`}
+                    title={t("uninstallTitle", { n: confirming.length })}
                     message={message}
-                    confirmLabel="アンインストール"
-                    busyLabel="アンインストール中..."
+                    confirmLabel={t("s009")}
+                    busyLabel={t("s011")}
                     busy={busy}
                     error={error}
                     onConfirm={handleUninstall}

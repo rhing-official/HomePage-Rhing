@@ -1,50 +1,54 @@
 "use client";
 
 import CtaCard from "@/components/ui/CtaCard";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Illustration from "@/components/Illustration";
 
-const exhibits = [
+type TFn = ReturnType<typeof useTranslations>;
+
+const exhibits = (t: TFn) => [
     {
         src: "/museum/night-alley.jpg",
-        title: "《夜の回廊》",
-        caption: "灯りの続く夜の路地",
+        title: t("s001"),
+        caption: t("s002"),
     },
     {
         src: "/museum/vintage-chairs.jpg",
-        title: "《色彩の椅子》",
-        caption: "庭先に並ぶ五つの椅子",
+        title: t("s003"),
+        caption: t("s004"),
     },
     {
         src: "/museum/rose-and-monument.jpg",
-        title: "《薔薇と記念碑》",
-        caption: "曇天の広場にて",
+        title: t("s005"),
+        caption: t("s006"),
     },
     {
         src: "/museum/snow-town.jpg",
-        title: "《雪の町、山影》",
-        caption: "夕陽に染まる町並み",
+        title: t("s007"),
+        caption: t("s008"),
     },
     {
         src: "/museum/berries-in-shade.jpg",
-        title: "《木陰の実り》",
-        caption: "葉隠れの青い実",
+        title: t("s009"),
+        caption: t("s010"),
     },
     {
         src: "/museum/leaves-in-dark.jpg",
-        title: "《葉陰の彩り》",
-        caption: "闇に浮かぶ葉の群れ",
+        title: t("s011"),
+        caption: t("s012"),
     },
 ];
 
 export default function NotFound() {
-    const [exhibit, setExhibit] = useState<(typeof exhibits)[number] | null>(null);
+    const t = useTranslations("notFoundPage");
+    const [exhibit, setExhibit] = useState<{ src: string; title: string; caption: string } | null>(null);
 
     useEffect(() => {
         // Math.random()はサーバー/クライアントで結果が異なるため、マウント後にのみ選出してハイドレーション不一致を避ける
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setExhibit(exhibits[Math.floor(Math.random() * exhibits.length)]);
+        setExhibit(exhibits(t)[Math.floor(Math.random() * exhibits(t).length)]);
     }, []);
 
     return (
@@ -57,7 +61,7 @@ export default function NotFound() {
                     className="mb-16 text-center"
                 >
                     <h1 className="text-4xl md:text-5xl font-bold tracking-widest text-on-surface mb-4">404 MUSEUM</h1>
-                    <p className="text-on-surface-subtle tracking-wider text-sm">お探しのページは見つかりませんでした</p>
+                    <p className="text-on-surface-subtle tracking-wider text-sm">{t("s013")}</p>
                 </motion.div>
 
                 <motion.div
@@ -67,11 +71,11 @@ export default function NotFound() {
                     className="mb-16 mx-auto w-fit max-w-full text-center bg-surface-container-lowest/40 backdrop-blur-md border border-glass-edge/80 shadow-md shadow-outline-variant/20 rounded-3xl p-8 md:p-10"
                 >
                     <p className="text-on-surface-variant leading-relaxed">
-                        本日は存在しないページ特別展を開催しております。
+                        {t("s014")}
                         <br />
-                        お探しのページは見当たりませんでした。
+                        {t("s015")}
                         <br />
-                        URLをご確認の上、常設展からお探しください。
+                        {t("s016")}
                     </p>
                 </motion.div>
             </div>
@@ -118,8 +122,8 @@ export default function NotFound() {
                     transition={{ duration: 1, ease: "easeOut", delay: 0.9 }}
                     className="pt-16 flex flex-col sm:flex-row justify-center gap-4"
                 >
-                    <CtaCard href="/" label="TOP" title="トップページへ戻る" caption="Rhingのトップへ" />
-                    <CtaCard href="/contact" label="CONTACT" title="お問い合わせ" caption="お困りの点は、こちらから" />
+                    <CtaCard href="/" label="TOP" title={t("s017")} caption={t("s018")} />
+                    <CtaCard href="/contact" label="CONTACT" title={t("s019")} caption={t("s020")} />
                 </motion.div>
             </div>
         </div>

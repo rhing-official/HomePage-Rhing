@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLibMessages } from "@/i18n/libMessages";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import KindSwitch, { type CatalogKind } from "@/components/daidai-yokocho/KindSwitch";
 import ThemePackReviewPanel from "@/components/daidai-yokocho/ThemePackReviewPanel";
@@ -51,6 +53,9 @@ function RequestRow({
     creator: string;
     onChanged: () => Promise<void>;
 }) {
+    const t = useTranslations("adminClient");
+    useLibMessages("packDeletionLib");
+    const locale = useLocale();
     const [deleteAt, setDeleteAt] = useState(defaultDeleteAtInput);
     const [pickingDate, setPickingDate] = useState(false);
     // 緊急: 周知の期間（24時間）を設けず、すぐに削除する（権利侵害など、待てない場合）
@@ -65,7 +70,7 @@ function RequestRow({
             await task();
             await onChanged();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "処理に失敗しました");
+            setError(err instanceof Error ? err.message : t("s001"));
         } finally {
             setBusy(false);
         }
@@ -73,13 +78,13 @@ function RequestRow({
 
     const isSticker = request.kind === "sticker";
     const stickerArg = isSticker ? { stickerId: request.stickerId } : {};
-    const targetLabel = isSticker ? `「${request.packName}」の「${request.stickerName}」` : `「${request.packName}」`;
+    const targetLabel = isSticker ? t("targetSticker", { pack: request.packName, sticker: request.stickerName }) : t("targetPack", { pack: request.packName });
     const approve = () => {
         if (urgent) {
             const preview = requestNoticePreview(request, Date.now(), true);
             if (
                 !window.confirm(
-                    `【緊急】承認して、${targetLabel}を、すぐに完全に削除します（お知らせを送ったあと、5分以内に削除されます）。\n入手した人（${request.ownerCount}人）に、次のお知らせが届きます。\n\n${preview}\n\n削除すると元に戻せません。よろしいですか？`,
+                    t("approveUrgentConfirm", { target: targetLabel, owners: request.ownerCount, preview }),
                 )
             ) {
                 return;
@@ -98,7 +103,7 @@ function RequestRow({
         const preview = requestNoticePreview(request, at.getTime());
         if (
             !window.confirm(
-                `承認して、${targetLabel}を、${formatJstDateTime(at.getTime())}に完全に削除します。\n入手した人（${request.ownerCount}人）に、次のお知らせが届きます。\n\n${preview}\n\n削除すると元に戻せません。よろしいですか？`,
+                t("approveConfirm", { target: targetLabel, when: formatJstDateTime(at.getTime(), locale), owners: request.ownerCount, preview }),
             )
         ) {
             return;
@@ -109,7 +114,7 @@ function RequestRow({
     };
 
     const reject = () => {
-        const note = window.prompt("却下の理由（出品者に表示されます。空でも却下出来ます）", "");
+        const note = window.prompt(t("s002"), "");
         if (note === null) return;
         void run(async () => {
             await rejectStickerPackDeletion({ packId: request.packId, ...stickerArg, note });
@@ -117,7 +122,7 @@ function RequestRow({
     };
 
     const cancel = () => {
-        if (!window.confirm(`${targetLabel}の削除の予定を取り消しますか？${isSticker ? "ぺったん本体は残ります。" : "ぺったんは残り、入手も再開します。"}`)) return;
+        if (!window.confirm(t("cancelConfirm", { target: targetLabel, note: isSticker ? t("s003") : t("s004") }))) return;
         void run(async () => {
             await cancelScheduledPackDeletion({ packId: request.packId, ...stickerArg });
         });
@@ -126,19 +131,19 @@ function RequestRow({
     const deleteAtParts = parseDateKey(deleteAt.slice(0, 10));
     const dateInput = (
         <div className="flex flex-col gap-1 text-xs text-on-surface-subtle">
-            削除する日時（日本時間）
+            {t("s005")}
             <button
                 type="button"
                 onClick={() => setPickingDate(true)}
                 disabled={urgent}
                 className="self-start disabled:opacity-40 disabled:cursor-not-allowed rounded-lg border border-outline-variant bg-surface-container-lowest/70 px-3 py-2 text-sm text-on-surface text-left hover:bg-surface-container-lowest transition-colors"
             >
-                {deleteAtParts.month}月{deleteAtParts.day}日（{weekdayName(deleteAtParts.year, deleteAtParts.month, deleteAtParts.day)}）{deleteAt.slice(11, 16)}
+                {t("deleteAtLine", { month: deleteAtParts.month, day: deleteAtParts.day, weekday: weekdayName(deleteAtParts.year, deleteAtParts.month, deleteAtParts.day, locale), time: deleteAt.slice(11, 16) })}
             </button>
             <label className="flex items-start gap-2 mt-1 text-xs text-on-surface-variant cursor-pointer max-w-xs">
                 <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="mt-0.5" />
                 <span>
-                    <span className="font-bold text-red-600 dark:text-red-400">緊急</span>（すぐに削除する）。権利侵害等、待てない場合だけ。お知らせは送られ、5分以内に削除されます
+                    {t.rich("urgentLabel", { b: (chunks) => <span className="font-bold text-red-600 dark:text-red-400">{chunks}</span> })}
                 </span>
             </label>
             {pickingDate && (
@@ -165,43 +170,43 @@ function RequestRow({
                     className="text-xl font-bold text-on-surface hover:text-primary underline underline-offset-4 decoration-outline/50 hover:decoration-primary transition-colors py-1"
                 >
                     {request.packName || request.packId}
-                    {isSticker && <span className="font-normal text-on-surface-variant">の「{request.stickerName || request.stickerId}」</span>}
+                    {isSticker && <span className="font-normal text-on-surface-variant">{t("ofSticker", { name: request.stickerName || request.stickerId })}</span>}
                 </Link>
                 <span className="text-xs rounded-full bg-surface-container-high px-2 py-0.5 font-bold text-on-surface-variant">
-                    {isSticker ? "画像1枚" : "ぺったん"}
+                    {isSticker ? t("s006") : t("s007")}
                 </span>
                 <span className="text-xs rounded-full bg-primary-container px-2 py-0.5 font-bold text-on-primary-container">
                     {deletionStatusLabel(request.status)}
                 </span>
                 <span className="text-xs text-on-surface-subtle">
-                    出品者 {creator} ・ 利用者 {request.ownerCount}人
-                    {request.requestedAt ? ` ・ 申請 ${formatJstSlash(request.requestedAt)}` : ""}
+                    {t("sellerOwners", { creator, n: request.ownerCount })}
+                    {request.requestedAt ? t("requestedAt", { when: formatJstSlash(request.requestedAt) }) : ""}
                 </span>
             </div>
-            <p className="text-sm text-on-surface-variant whitespace-pre-wrap break-words">理由: {request.reason || "（なし）"}</p>
+            <p className="text-sm text-on-surface-variant whitespace-pre-wrap break-words">{t("reason", { reason: request.reason || t("s008") })}</p>
 
             {request.status === "scheduled" && request.scheduledDeleteAt && (
                 <p className="text-sm font-bold text-red-600 dark:text-red-400">
-                    {formatJstDateTime(request.scheduledDeleteAt)}に削除されます
-                    {request.noticeCount !== null ? `（お知らせ ${request.noticeCount}人）` : ""}
+                    {t("scheduledAt", { when: formatJstDateTime(request.scheduledDeleteAt, locale) })}
+                    {request.noticeCount !== null ? t("noticeCount", { n: request.noticeCount }) : ""}
                 </p>
             )}
-            {request.noticeError && <p className="text-xs text-red-600 dark:text-red-400">お知らせの送信に失敗しました: {request.noticeError}</p>}
-            {request.status === "failed" && <p className="text-xs text-red-600 dark:text-red-400">削除に失敗しました: {request.error}</p>}
-            {request.status === "rejected" && request.decisionNote && <p className="text-xs text-on-surface-subtle">却下の理由: {request.decisionNote}</p>}
+            {request.noticeError && <p className="text-xs text-red-600 dark:text-red-400">{t("noticeFailed", { error: request.noticeError })}</p>}
+            {request.status === "failed" && <p className="text-xs text-red-600 dark:text-red-400">{t("deleteFailed", { error: request.error })}</p>}
+            {request.status === "rejected" && request.decisionNote && <p className="text-xs text-on-surface-subtle">{t("rejectNote", { note: request.decisionNote })}</p>}
             {request.status === "completed" && request.completedAt && (
-                <p className="text-xs text-on-surface-subtle">{formatJstDateTime(request.completedAt)}に削除しました</p>
+                <p className="text-xs text-on-surface-subtle">{t("completedAt", { when: formatJstDateTime(request.completedAt, locale) })}</p>
             )}
 
             {(request.status === "pending" || request.status === "failed") && (
                 <div className="flex flex-wrap items-end gap-3">
                     {dateInput}
                     <button type="button" disabled={busy} onClick={approve} className={`${button} bg-primary text-on-primary hover:bg-primary/90`}>
-                        {request.status === "failed" ? "日時を決め直して承認" : "承認して、日時を指定"}
+                        {request.status === "failed" ? t("s009") : t("s010")}
                     </button>
                     {request.status === "pending" && (
                         <button type="button" disabled={busy} onClick={reject} className={`${button} border border-outline/50 text-on-surface-variant hover:bg-surface-container-high`}>
-                            却下
+                            {t("s011")}
                         </button>
                     )}
                 </div>
@@ -209,7 +214,7 @@ function RequestRow({
             {request.status === "scheduled" && (
                 <div className="flex flex-wrap gap-3">
                     <button type="button" disabled={busy} onClick={cancel} className={`${button} border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50`}>
-                        予定を取り消す
+                        {t("s012")}
                     </button>
                 </div>
             )}
@@ -229,6 +234,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 export default function AdminClient() {
+    const t = useTranslations("adminClient");
     // ぺったん（ぺったんの削除の申請）と意匠（意匠の審査）の切り替え。URLは同じ
     const [kind, setKind] = useState<CatalogKind>("petan");
     // 意匠の側は、初めて開いた時に読み込み、以後は表示を隠すだけにする（切り替えるたびに読み込み直さない）
@@ -286,7 +292,7 @@ export default function AdminClient() {
                 setLoadedKey(refreshKey);
             })
             .catch((err) => {
-                if (!cancelled) setLoadError(err instanceof Error ? err.message : "申請を読み込めませんでした");
+                if (!cancelled) setLoadError(err instanceof Error ? err.message : t("s013"));
             })
             .finally(() => window.clearTimeout(slowTimer));
         return () => {
@@ -325,20 +331,20 @@ export default function AdminClient() {
     return (
         <div className="container mx-auto px-6 max-w-3xl pb-24 flex flex-col gap-10">
             <div>
-                <h1 className="text-2xl font-bold text-on-surface tracking-wider">管理画面</h1>
+                <h1 className="text-2xl font-bold text-on-surface tracking-wider">{t("s014")}</h1>
                 {/* 2つの説明を、同じ場所に重ねる。高さが長い方に揃うので、切り替えてもスイッチの位置が動かない */}
                 <div className="mt-1 grid text-sm text-on-surface-subtle">
                     <p className={`col-start-1 row-start-1 ${kind === "petan" ? "" : "invisible"}`} aria-hidden={kind !== "petan"}>
-                        daidai横丁のぺったんの削除の申請を、確認して承認・却下します。
+                        {t("s015")}
                     </p>
                     <p className={`col-start-1 row-start-1 ${kind === "design" ? "" : "invisible"}`} aria-hidden={kind !== "design"}>
-                        投稿された意匠の素材を確認して、承認・差し戻し・配信停止を行います。結果は、出品者のお知らせに届きます。
+                        {t("s016")}
                     </p>
                 </div>
             </div>
             <KindSwitch value={kind} onChange={switchKind} className="-mt-4" />
             <p className="text-xs text-outline -mt-6">
-                ログイン中: {user.email ?? "（メールアドレスなし）"}（{user.uid.slice(0, 8)}）
+                {t("loggedIn", { email: user.email ?? t("s017"), uid: user.uid.slice(0, 8) })}
             </p>
             {designOpened && (
                 <div hidden={kind !== "design"}>
@@ -350,14 +356,14 @@ export default function AdminClient() {
                 {loadError && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{loadError}</p>}
                 {slow && !loaded && !loadError && (
                     <p className="text-sm text-amber-700 dark:text-amber-200" role="status">
-                        Firestoreに接続出来ていません。VPN・ブラウザの拡張機能（広告ブロッカー）・ネットワークを確認してください。
+                        {t("s018")}
                     </p>
                 )}
-                <Section title={`申請中${count(pending.length)}`} hint="承認すると、指定した日時に完全に削除され、入手した人には、その前にお知らせが届きます。日時は、今から24時間以上先にしてください。">
-                    {renderRows(pending, "申請中のぺったんは有りません")}
+                <Section title={t("secPending", { count: count(pending.length) })} hint={t("s019")}>
+                    {renderRows(pending, t("s020"))}
                 </Section>
-                <Section title={`削除予定${count(scheduled.length)}`}>{renderRows(scheduled, "削除が予定されているぺったんは有りません")}</Section>
-                <Section title="処理済み（直近50件）">{renderRows(history, "処理済みの申請は有りません")}</Section>
+                <Section title={t("secScheduled", { count: count(scheduled.length) })}>{renderRows(scheduled, t("s021"))}</Section>
+                <Section title={t("s022")}>{renderRows(history, t("s023"))}</Section>
                 </>
             </div>
         </div>

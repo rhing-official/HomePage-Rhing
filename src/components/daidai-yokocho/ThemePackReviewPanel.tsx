@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLibMessages } from "@/i18n/libMessages";
+import { useTranslations } from "next-intl";
 import { ListRowSkeleton } from "@/components/Skeleton";
 import { getCreatorProfiles, type CreatorProfile } from "@/lib/creatorProfiles";
 import { approveThemePack, rejectThemePack, suspendThemePack } from "@/lib/firebaseFunctions";
@@ -26,13 +28,14 @@ function formatDate(d: Date | null): string {
     return d ? d.toLocaleString("ja-JP", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 }
 
-function errorMessage(err: unknown): string {
-    return err instanceof Error && err.message ? err.message : "処理に失敗しました";
+function errorMessage(err: unknown, t: ReturnType<typeof useTranslations>): string {
+    return err instanceof Error && err.message ? err.message : t("s001");
 }
 
 type Action = "reject" | "suspend" | null;
 
 function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; creator: string; onChanged: () => void }) {
+    const t = useTranslations("themePackReviewPanel");
     const [preview, setPreview] = useState<ThemePackPreviewData | null>(null);
     const [previewState, setPreviewState] = useState<"idle" | "loading" | "error">("idle");
     const [previewError, setPreviewError] = useState<string | null>(null);
@@ -54,7 +57,7 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
                 setPreviewState("idle");
             } catch (err) {
                 setPreviewState("error");
-                setPreviewError(errorMessage(err));
+                setPreviewError(errorMessage(err, t));
             }
         }
     };
@@ -68,7 +71,7 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
             setReason("");
             onChanged();
         } catch (err) {
-            setError(errorMessage(err));
+            setError(errorMessage(err, t));
         } finally {
             setBusy(false);
         }
@@ -78,26 +81,26 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
     const reasonOk = reason.trim().length > 0 && reason.trim().length <= MAX_REASON;
 
     const approve = () => {
-        if (!window.confirm(`『${title}』（版${sub.version}）を承認して、公開します。出品者へお知らせが届きます。よろしいですか？`)) return;
+        if (!window.confirm(t("approveConfirm", { title, version: sub.version }))) return;
         void run(async () => {
             await approveThemePack({ submissionId: sub.id });
-            return "承認しました。";
+            return t("s002");
         });
     };
     const submitAction = () => {
         if (!reasonOk || !action) return;
         const text =
             action === "reject"
-                ? `『${title}』を差し戻します。理由は、出品者のお知らせに表示されます。よろしいですか？`
-                : `『${title}』の配信を停止します。取得した人の表示は標準に戻り、お知らせが届きます。理由は出品者にだけ表示されます。よろしいですか？`;
+                ? t("rejectConfirm", { title })
+                : t("suspendConfirm", { title });
         if (!window.confirm(text)) return;
         void run(async () => {
             if (action === "reject") {
                 await rejectThemePack({ submissionId: sub.id, reason: reason.trim() });
-                return "差し戻しました。";
+                return t("s003");
             }
             const r = await suspendThemePack({ packId: sub.packId, reason: reason.trim() });
-            return `配信を停止しました。取得した人へのお知らせ: ${r.notifiedOwners}件`;
+            return t("suspended", { n: r.notifiedOwners });
         });
     };
 
@@ -106,20 +109,20 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <p className="font-bold text-on-surface">{title}</p>
                 <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">{submissionStatusLabel(sub.status)}</span>
-                <span className="text-xs text-on-surface-subtle">版{sub.version}</span>
+                <span className="text-xs text-on-surface-subtle">{t("version", { n: sub.version })}</span>
                 <span className="text-xs text-on-surface-subtle">{creator}</span>
                 <time className="text-xs text-outline">{formatDate(sub.createdAt)}</time>
             </div>
-            {sub.decisionNote && <p className="text-xs text-on-surface-subtle whitespace-pre-wrap break-words">理由: {sub.decisionNote}</p>}
+            {sub.decisionNote && <p className="text-xs text-on-surface-subtle whitespace-pre-wrap break-words">{t("reason", { note: sub.decisionNote })}</p>}
 
             <div className="flex flex-wrap gap-3">
                 <button type="button" onClick={toggle} className={`${buttonClass} border border-outline/50 text-on-surface-variant hover:bg-surface-container-high`}>
-                    {open ? "素材を閉じる" : "素材を確認"}
+                    {open ? t("s004") : t("s005")}
                 </button>
                 {isReviewable(sub.status) && (
                     <>
                         <button type="button" disabled={busy} onClick={approve} className={`${buttonClass} bg-primary text-on-primary hover:bg-primary/90`}>
-                            承認
+                            {t("s006")}
                         </button>
                         <button
                             type="button"
@@ -127,7 +130,7 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
                             onClick={() => setAction(action === "reject" ? null : "reject")}
                             className={`${buttonClass} border border-amber-400 text-amber-700 dark:text-amber-200 hover:bg-amber-50`}
                         >
-                            差し戻し
+                            {t("s007")}
                         </button>
                     </>
                 )}
@@ -138,14 +141,14 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
                         onClick={() => setAction(action === "suspend" ? null : "suspend")}
                         className={`${buttonClass} border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50`}
                     >
-                        配信停止
+                        {t("s008")}
                     </button>
                 )}
             </div>
 
             {open && (
                 <div className="pt-2 border-t border-outline-variant/70">
-                    {previewState === "loading" && <p className="text-sm text-outline">読み込み中…</p>}
+                    {previewState === "loading" && <p className="text-sm text-outline">{t("loading")}</p>}
                     {previewState === "error" && <p className="text-sm text-red-600 dark:text-red-400">{previewError}</p>}
                     {preview && <ThemePackPreview data={preview} />}
                 </div>
@@ -154,7 +157,7 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
             {action && (
                 <div className="flex flex-col gap-2 pt-2 border-t border-outline-variant/70">
                     <label className="text-sm font-bold text-on-surface" htmlFor={`reason-${sub.id}`}>
-                        {action === "reject" ? "差し戻しの理由（出品者のお知らせに表示されます）" : "配信停止の理由（出品者にだけ表示されます）"}
+                        {action === "reject" ? t("s009") : t("s010")}
                     </label>
                     <textarea
                         id={`reason-${sub.id}`}
@@ -166,7 +169,7 @@ function SubmissionRow({ sub, creator, onChanged }: { sub: ThemePackSubmission; 
                     />
                     <div className="flex items-center gap-3">
                         <button type="button" disabled={busy || !reasonOk} onClick={submitAction} className={`${buttonClass} bg-red-600 text-white hover:bg-red-700`}>
-                            {action === "reject" ? "差し戻す" : "配信を停止する"}
+                            {action === "reject" ? t("s011") : t("s012")}
                         </button>
                         <span className="text-xs text-outline">
                             {reason.trim().length}/{MAX_REASON}
@@ -193,6 +196,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 // 意匠の審査（管理画面の中の、意匠の側）。管理者かどうかの判定は、呼び出し側の管理画面が行う。
 // 実際の権限は、Cloud Functionsとfirestore.rulesが判定する
 export default function ThemePackReviewPanel() {
+    const t = useTranslations("themePackReviewPanel");
     const [subs, setSubs] = useState<ThemePackSubmission[]>([]);
     const [creators, setCreators] = useState<Map<string, CreatorProfile>>(new Map());
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -212,7 +216,7 @@ export default function ThemePackReviewPanel() {
                 setLoadedKey(refreshKey);
             })
             .catch((err) => {
-                if (!cancelled) setLoadError(errorMessage(err));
+                if (!cancelled) setLoadError(errorMessage(err, t));
             });
         return () => {
             cancelled = true;
@@ -240,9 +244,9 @@ export default function ThemePackReviewPanel() {
     return (
         <div className="flex flex-col gap-10">
             {loadError && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{loadError}</p>}
-            <Section title={`審査待ち${count(waiting.length)}`}>{render(waiting, "審査待ちの投稿は有りません")}</Section>
-            <Section title={`公開中・配信停止${count(published.length)}`}>{render(published, "有りません")}</Section>
-            <Section title={`差し戻し・取り下げなど${count(others.length)}`}>{render(others, "有りません")}</Section>
+            <Section title={t("secWaiting", { count: count(waiting.length) })}>{render(waiting, t("s013"))}</Section>
+            <Section title={t("secPublished", { count: count(published.length) })}>{render(published, t("s014"))}</Section>
+            <Section title={t("secOthers", { count: count(others.length) })}>{render(others, t("s014"))}</Section>
         </div>
     );
 }

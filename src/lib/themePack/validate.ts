@@ -2,6 +2,7 @@ import { checkContrast, describeContrast, MIN_CONTRAST_RATIO, type ContrastRepor
 import { imageTypeForExtension, readImageInfo } from "./imageSize";
 import { parseThemePack, THEME_PACK_LIMITS, type ParsedThemePack } from "./spec";
 import { formatBytes, readThemePackZip } from "./zip";
+import { msg } from "@/i18n/libMessages";
 
 // 意匠のzipを、投稿の前に検査する（ブラウザの中で完結する。ファイルは外へ送らない）。
 // errorsが1つでもあれば、投稿できない。warningsは、投稿はできるが、直した方がよい点。
@@ -42,25 +43,25 @@ export function validateThemePackZip(data: Uint8Array): ValidationResult {
     const unzip = readThemePackZip(data);
     result.errors.push(...unzip.errors);
     if (unzip.errors.length > 0 && unzip.files.size === 0) return finish(result);
-    if (unzip.ignored.length > 0) result.warnings.push("macOSが付けた不要なファイル（__MACOSXや.DS_Store）は、無視しました。");
+    if (unzip.ignored.length > 0) result.warnings.push(msg("themePackValidate", "m001", "macOSが付けた不要なファイル（__MACOSXや.DS_Store）は、無視しました。"));
 
     result.files = unzip.files;
 
     // pack.json
     const packBytes = unzip.files.get(PACK_FILE);
     if (!packBytes) {
-        result.errors.push("pack.jsonがありません。zipの直下、またはidと同じ名前のディレクトリの直下に置いてください。");
+        result.errors.push(msg("themePackValidate", "m002", "pack.jsonがありません。zipの直下、またはidと同じ名前のディレクトリの直下に置いてください。"));
         return finish(result);
     }
     if (packBytes.length > L.packJsonMaxBytes) {
-        result.errors.push(`pack.jsonが大きすぎます。${formatBytes(L.packJsonMaxBytes)}以下にしてください。`);
+        result.errors.push(msg("themePackValidate", "m003", "pack.jsonが大きすぎます。{v1}以下にしてください。", { v1: formatBytes(L.packJsonMaxBytes) }));
         return finish(result);
     }
     let source: string;
     try {
         source = new TextDecoder("utf-8", { fatal: true }).decode(packBytes);
     } catch {
-        result.errors.push("pack.jsonが、UTF-8の文字列として読めません。");
+        result.errors.push(msg("themePackValidate", "m004", "pack.jsonが、UTF-8の文字列として読めません。"));
         return finish(result);
     }
     const parsed = parseThemePack(source);
@@ -71,15 +72,15 @@ export function validateThemePackZip(data: Uint8Array): ValidationResult {
     const { pack } = parsed;
     result.pack = pack;
     result.warnings.push(...parsed.warnings);
-    result.passed.push("pack.jsonを読めました");
-    if (parsed.warnings.length === 0) result.passed.push("数値と色の形式に問題はありません");
+    result.passed.push(msg("themePackValidate", "m005", "pack.jsonを読めました"));
+    if (parsed.warnings.length === 0) result.passed.push(msg("themePackValidate", "m006", "数値と色の形式に問題はありません"));
 
     // ディレクトリ名とidの一致
     if (unzip.rootFolder !== null) {
         if (unzip.rootFolder !== pack.id) {
-            result.errors.push(`ディレクトリの名前「${unzip.rootFolder}」と、pack.jsonのid「${pack.id}」が一致しません。`);
+            result.errors.push(msg("themePackValidate", "m007", "ディレクトリの名前「{v1}」と、pack.jsonのid「{v2}」が一致しません。", { v1: unzip.rootFolder, v2: pack.id }));
         } else {
-            result.passed.push("ディレクトリの名前とidが一致しています");
+            result.passed.push(msg("themePackValidate", "m008", "ディレクトリの名前とidが一致しています"));
         }
     }
 
@@ -88,45 +89,45 @@ export function validateThemePackZip(data: Uint8Array): ValidationResult {
     for (const [name, bytes] of unzip.files) {
         if (name === PACK_FILE) continue;
         if (name.startsWith(".")) {
-            result.errors.push(`「${name}」は隠しファイルです。使えません。`);
+            result.errors.push(msg("themePackValidate", "m009", "「{name}」は隠しファイルです。使えません。", { name }));
             continue;
         }
         const ext = extensionOf(name);
         if (EXECUTABLE_EXTENSIONS.has(ext)) {
-            result.errors.push(`「${name}」は、実行できる形式かスクリプトです。意匠には、コードを含められません。`);
+            result.errors.push(msg("themePackValidate", "m010", "「{name}」は、実行できる形式かスクリプトです。意匠には、コードを含められません。", { name }));
             continue;
         }
         const expected = imageTypeForExtension(ext);
         if (!expected) {
-            result.errors.push(`「${name}」は、使えないファイルです。pack.jsonと、png・webp・jpegの画像だけにしてください。`);
+            result.errors.push(msg("themePackValidate", "m011", "「{name}」は、使えないファイルです。pack.jsonと、png・webp・jpegの画像だけにしてください。", { name }));
             continue;
         }
         imageNames.push(name);
         if (bytes.length > L.imageMaxBytes) {
-            result.errors.push(`「${name}」の容量が大きすぎます。1枚あたり${formatBytes(L.imageMaxBytes)}以下にしてください。`);
+            result.errors.push(msg("themePackValidate", "m012", "「{name}」の容量が大きすぎます。1枚あたり{v2}以下にしてください。", { name, v2: formatBytes(L.imageMaxBytes) }));
         }
         const info = readImageInfo(bytes);
         if (!info) {
-            result.errors.push(`「${name}」は、画像として読めません。壊れているか、拡張子と中身の形式が違います。`);
+            result.errors.push(msg("themePackValidate", "m013", "「{name}」は、画像として読めません。壊れているか、拡張子と中身の形式が違います。", { name }));
             continue;
         }
         if (info.type !== expected) {
-            result.errors.push(`「${name}」の拡張子と、画像の中身の形式が一致しません。`);
+            result.errors.push(msg("themePackValidate", "m014", "「{name}」の拡張子と、画像の中身の形式が一致しません。", { name }));
         }
         if (info.width > L.imageMaxSide || info.height > L.imageMaxSide) {
-            result.errors.push(`「${name}」の大きさが${info.width}×${info.height}です。各辺${L.imageMaxSide}px以下にしてください。`);
+            result.errors.push(msg("themePackValidate", "m015", "「{name}」の大きさが{v2}×{v3}です。各辺{v4}px以下にしてください。", { name, v2: info.width, v3: info.height, v4: L.imageMaxSide }));
         }
         if (pack.backgroundImage === name) {
             result.background = { file: name, width: info.width, height: info.height, bytes: bytes.length };
         }
         if (pack.menuChipImage === name) {
             result.menuChip = { file: name, width: info.width, height: info.height, bytes: bytes.length };
-            if (info.type !== "png") result.errors.push(`メニューチップの画像「${name}」は、pngにしてください。`);
+            if (info.type !== "png") result.errors.push(msg("themePackValidate", "m016", "メニューチップの画像「{name}」は、pngにしてください。", { name }));
             if (info.width > L.menuChipMaxSide || info.height > L.menuChipMaxSide) {
-                result.errors.push(`メニューチップの画像の大きさが${info.width}×${info.height}です。各辺${L.menuChipMaxSide}px以下にしてください。`);
+                result.errors.push(msg("themePackValidate", "m017", "メニューチップの画像の大きさが{v1}×{v2}です。各辺{v3}px以下にしてください。", { v1: info.width, v2: info.height, v3: L.menuChipMaxSide }));
             }
             if (bytes.length > L.menuChipMaxBytes) {
-                result.errors.push(`メニューチップの画像の容量が大きすぎます。${formatBytes(L.menuChipMaxBytes)}以下にしてください。`);
+                result.errors.push(msg("themePackValidate", "m018", "メニューチップの画像の容量が大きすぎます。{v1}以下にしてください。", { v1: formatBytes(L.menuChipMaxBytes) }));
             }
         }
     }
@@ -134,28 +135,28 @@ export function validateThemePackZip(data: Uint8Array): ValidationResult {
     // 背景画像の指定
     if (pack.backgroundImage) {
         if (!unzip.files.has(pack.backgroundImage)) {
-            result.errors.push(`背景画像「${pack.backgroundImage}」が、zipの中にありません。`);
+            result.errors.push(msg("themePackValidate", "m019", "背景画像「{v1}」が、zipの中にありません。", { v1: pack.backgroundImage }));
         } else if (!imageNames.includes(pack.backgroundImage)) {
-            result.errors.push(`背景画像「${pack.backgroundImage}」は、png・webp・jpegの画像ではありません。`);
+            result.errors.push(msg("themePackValidate", "m020", "背景画像「{v1}」は、png・webp・jpegの画像ではありません。", { v1: pack.backgroundImage }));
         } else if (result.background) {
-            result.passed.push(`背景画像の形式・大きさ・容量に問題はありません（${result.background.width}×${result.background.height}、${formatBytes(result.background.bytes)}）`);
+            result.passed.push(msg("themePackValidate", "m021", "背景画像の形式・大きさ・容量に問題はありません（{v1}×{v2}、{v3}）", { v1: result.background.width, v2: result.background.height, v3: formatBytes(result.background.bytes) }));
         }
     }
     // メニューチップの指定
     if (pack.menuChipImage) {
         if (pack.menuChipImage === pack.backgroundImage) {
-            result.errors.push("背景画像とメニューチップの画像に、同じファイルは指定できません。");
+            result.errors.push(msg("themePackValidate", "m022", "背景画像とメニューチップの画像に、同じファイルは指定できません。"));
         } else if (!unzip.files.has(pack.menuChipImage)) {
-            result.errors.push(`メニューチップの画像「${pack.menuChipImage}」が、zipの中にありません。`);
+            result.errors.push(msg("themePackValidate", "m023", "メニューチップの画像「{v1}」が、zipの中にありません。", { v1: pack.menuChipImage }));
         } else if (!imageNames.includes(pack.menuChipImage)) {
-            result.errors.push(`メニューチップの画像「${pack.menuChipImage}」は、画像ではありません。`);
+            result.errors.push(msg("themePackValidate", "m024", "メニューチップの画像「{v1}」は、画像ではありません。", { v1: pack.menuChipImage }));
         } else if (result.menuChip && result.errors.length === 0) {
-            result.passed.push(`メニューチップの画像の形式・大きさ・容量に問題はありません（${result.menuChip.width}×${result.menuChip.height}、${formatBytes(result.menuChip.bytes)}）`);
+            result.passed.push(msg("themePackValidate", "m025", "メニューチップの画像の形式・大きさ・容量に問題はありません（{v1}×{v2}、{v3}）", { v1: result.menuChip.width, v2: result.menuChip.height, v3: formatBytes(result.menuChip.bytes) }));
         }
     }
     const unused = imageNames.filter((n) => n !== pack.backgroundImage && n !== pack.menuChipImage);
     if (unused.length > 0) {
-        result.warnings.push(`pack.jsonで使われていない画像があります。${unused.map((n) => `「${n}」`).join("")}は、今のアプリでは表示されません。`);
+        result.warnings.push(msg("themePackValidate", "m026", "pack.jsonで使われていない画像があります。{v1}は、今のアプリでは表示されません。", { v1: unused.map((n) => `「${n}」`).join("") }));
     }
 
     // コントラスト
@@ -163,14 +164,14 @@ export function validateThemePackZip(data: Uint8Array): ValidationResult {
     result.contrast = contrast;
     for (const c of contrast.checks) {
         if (c.pass) continue;
-        result.errors.push(`${describeContrast(c)}。読みやすさの基準は${MIN_CONTRAST_RATIO}以上です。文字の色と背景の色を、離してください。`);
+        result.errors.push(msg("themePackValidate", "m027", "{v1}。読みやすさの基準は{MIN_CONTRAST_RATIO}以上です。文字の色と背景の色を、離してください。", { v1: describeContrast(c), MIN_CONTRAST_RATIO }));
     }
     const passedChecks = contrast.checks.filter((c) => c.pass);
     if (passedChecks.length > 0 && passedChecks.length === contrast.checks.length) {
-        result.passed.push(`文字の読みやすさ（コントラスト比${MIN_CONTRAST_RATIO}以上）を、${passedChecks.length}組で確認しました`);
+        result.passed.push(msg("themePackValidate", "m028", "文字の読みやすさ（コントラスト比{MIN_CONTRAST_RATIO}以上）を、{v2}組で確認しました", { MIN_CONTRAST_RATIO, v2: passedChecks.length }));
     }
     if (contrast.skipped.length > 0) {
-        result.warnings.push("片方の色が書かれていない組は、コントラストを確認できていません。書かれていない色は、アプリが標準の色から決めます。");
+        result.warnings.push(msg("themePackValidate", "m029", "片方の色が書かれていない組は、コントラストを確認できていません。書かれていない色は、アプリが標準の色から決めます。"));
     }
 
     return finish(result);

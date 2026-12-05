@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, PenTool } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
@@ -23,19 +24,23 @@ import { deletePackDraft, deletePackEditDraft, listPackDrafts, listPackEditDraft
 import { getPackViewCount } from "@/lib/packStats";
 import { ThumbRowSkeleton } from "@/components/Skeleton";
 
+type TFn = ReturnType<typeof useTranslations>;
+
 const CREATOR_PATH = "/daidai-yokocho/creator";
 
 type StatusFilter = "all" | "pack" | "draft";
-const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
-    { value: "all", label: "全て" },
-    { value: "pack", label: "公開中" },
-    { value: "draft", label: "下書き" },
+const STATUS_FILTER_OPTIONS = (t: TFn): { value: StatusFilter; label: string }[] => [
+    { value: "all", label: t("s001") },
+    { value: "pack", label: t("s002") },
+    { value: "draft", label: t("s003") },
 ];
 type ListItem =
     | { kind: "pack"; pack: StickerPack; at: number }
     | { kind: "draft"; draft: PackDraft; at: number };
 
 export default function CreatorDashboardPage() {
+    const t = useTranslations("creatorHome");
+    const locale = useLocale();
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [ready, setReady] = useState(false);
@@ -121,7 +126,7 @@ export default function CreatorDashboardPage() {
             setRequestTarget(pack);
             return;
         }
-        if (!window.confirm(`「${pack.name}」を削除しますか？画像も削除され、元に戻せません。`)) return;
+        if (!window.confirm(t("deleteConfirm", { name: pack.name }))) return;
         setDeletingId(pack.id);
         try {
             await deleteStickerPack({ packId: pack.id });
@@ -129,7 +134,7 @@ export default function CreatorDashboardPage() {
             await deletePackEditDraft(user.uid, pack.id, true).catch(() => {});
             await reloadPacks(user.uid);
         } catch (err) {
-            window.alert(err instanceof Error ? err.message : "削除に失敗しました");
+            window.alert(err instanceof Error ? err.message : t("s004"));
         } finally {
             setDeletingId(null);
         }
@@ -140,17 +145,17 @@ export default function CreatorDashboardPage() {
         const request = deletionRequests.get(pack.id);
         if (pack.deleteScheduledAt || request?.status === "scheduled") {
             const at = pack.deleteScheduledAt ?? request?.scheduledDeleteAt ?? null;
-            return { label: "削除予定", disabled: true, note: at ? `${formatJstDateTime(at)}に削除されます` : "削除が予定されています" };
+            return { label: t("s005"), disabled: true, note: at ? t("scheduledDelete", { when: formatJstDateTime(at, locale) }) : t("s006") };
         }
-        if (request?.status === "pending") return { label: "申請中", disabled: true, note: "削除を申請中です（運営が確認します）" };
-        if (request?.status === "failed") return { label: "対応中", disabled: true, note: "削除の処理に失敗しました。運営が対応します" };
+        if (request?.status === "pending") return { label: t("s007"), disabled: true, note: t("s008") };
+        if (request?.status === "failed") return { label: t("s009"), disabled: true, note: t("s010") };
         if (pack.ownerCount > 0) {
             if (request?.status === "rejected") {
-                return { label: "もう一度申請", disabled: false, note: `削除の申請は却下されました${request.decisionNote ? `：${request.decisionNote}` : ""}` };
+                return { label: t("s011"), disabled: false, note: t("rejectedNote", { note: request.decisionNote ? t("rejectedSuffix", { note: request.decisionNote }) : "" }) };
             }
-            return { label: "削除を申請", disabled: false };
+            return { label: t("s012"), disabled: false };
         }
-        return { label: "削除", disabled: false };
+        return { label: t("s013"), disabled: false };
     };
 
     // 公開中のぺったんと下書きを、更新が新しい順に、1つの一覧にする
@@ -165,7 +170,7 @@ export default function CreatorDashboardPage() {
             <div className="container mx-auto px-6 pb-16 max-w-4xl">
                 <h1 className="flex items-center gap-3 text-3xl font-bold tracking-widest text-on-surface mb-12">
                     <PenTool className="w-7 h-7 shrink-0" aria-hidden />
-                    作成と管理
+                    {t("s014")}
                 </h1>
 
                 <KindSwitch
@@ -204,10 +209,10 @@ export default function CreatorDashboardPage() {
 
                 {/* 作成済みのぺったん（公開中と下書きを、絞り込める） */}
                 <div className="mt-16">
-                    <h2 className="text-xl font-bold text-on-surface mb-4">作成済みのぺったん</h2>
+                    <h2 className="text-xl font-bold text-on-surface mb-4">{t("s015")}</h2>
 
-                    <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="公開中・下書きで絞り込む">
-                        {STATUS_FILTER_OPTIONS.map((o) => {
+                    <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label={t("s016")}>
+                        {STATUS_FILTER_OPTIONS(t).map((o) => {
                             const count = o.value === "all" ? items.length : items.filter((it) => it.kind === o.value).length;
                             const active = statusFilter === o.value;
                             return (
@@ -232,7 +237,7 @@ export default function CreatorDashboardPage() {
                         <ThumbRowSkeleton />
                     ) : visibleItems.length === 0 ? (
                         <p className="text-outline text-sm">
-                            {items.length === 0 ? "まだぺったんを作成していません。" : "条件に一致するぺったんが有りません。"}
+                            {items.length === 0 ? t("s017") : t("s018")}
                         </p>
                     ) : (
                         <div className="flex flex-col gap-4">
@@ -252,7 +257,7 @@ export default function CreatorDashboardPage() {
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2 min-w-0">
                                                 <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-on-primary">
-                                                    {item.pack.visibility === "unlisted" ? "限定公開" : "公開中"}
+                                                    {item.pack.visibility === "unlisted" ? t("s019") : t("s002")}
                                                 </span>
                                                 <Link
                                                     href={`/daidai-yokocho/${item.pack.id}`}
@@ -263,14 +268,14 @@ export default function CreatorDashboardPage() {
                                             </div>
                                             {editDraftIds.has(item.pack.id) && (
                                                 <span className="relative z-10 mt-1 inline-block rounded-full bg-primary-container px-2 py-0.5 text-[10px] font-bold text-on-primary-container">
-                                                    編集中の下書きあり
+                                                    {t("s020")}
                                                 </span>
                                             )}
                                             {deleteButtonState(item.pack).note && (
                                                 <p className="relative z-10 mt-1 text-xs font-bold text-red-600 dark:text-red-400">{deleteButtonState(item.pack).note}</p>
                                             )}
                                             <p className="text-xs text-on-surface-subtle mt-1">
-                                                {formatPackPrice(item.pack.price)} ・ 閲覧回数 {viewCounts.get(item.pack.id) ?? "-"} ・ 利用者数 {item.pack.ownerCount}
+                                                {t("packStats", { price: formatPackPrice(item.pack.price, { free: t("free"), locale }), views: viewCounts.get(item.pack.id) ?? "-", owners: item.pack.ownerCount })}
                                             </p>
                                         </div>
                                         <Link
@@ -278,7 +283,7 @@ export default function CreatorDashboardPage() {
                                             className="relative z-10 shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-4 py-2 text-sm font-bold text-primary hover:bg-primary-container/60 transition-colors"
                                         >
                                             <Pencil className="w-4 h-4" aria-hidden />
-                                            編集
+                                            {t("s021")}
                                         </Link>
                                         {/* 利用者のいるぺったんは、直接は削除できない（運営へ申請する）。状態によって、グレーアウトする */}
                                         {(() => {
@@ -291,7 +296,7 @@ export default function CreatorDashboardPage() {
                                                     onClick={() => handleDeletePack(item.pack)}
                                                     className="relative z-10 shrink-0 text-sm font-bold text-red-600 dark:text-red-400 hover:text-red-800 transition-colors disabled:text-outline disabled:cursor-not-allowed disabled:hover:text-outline"
                                                 >
-                                                    {deletingId === item.pack.id ? "削除中..." : state.label}
+                                                    {deletingId === item.pack.id ? t("s022") : state.label}
                                                 </button>
                                             );
                                         })()}
@@ -315,30 +320,30 @@ export default function CreatorDashboardPage() {
                                         <div className="min-w-0 flex-1">
                                             <p className="font-bold text-on-surface truncate">
                                                 <span className="mr-2 inline-block rounded-full border border-dashed border-primary/60 bg-primary-container px-2 py-0.5 text-[10px] font-bold text-on-primary-container align-middle">
-                                                    下書き
+                                                    {t("s003")}
                                                 </span>
-                                                {item.draft.name || "無題の下書き"}
+                                                {item.draft.name || t("s023")}
                                             </p>
                                             {/* 未公開のぺったんは、価格だけを出す（作成時は、無料のみ） */}
-                                            <p className="text-xs text-on-surface-subtle mt-1">{formatPackPrice(0)}</p>
+                                            <p className="text-xs text-on-surface-subtle mt-1">{formatPackPrice(0, { free: t("free"), locale })}</p>
                                         </div>
                                         <Link
                                             href={`/daidai-yokocho/creator/drafts/${item.draft.id}`}
                                             className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-4 py-2 text-sm font-bold text-primary hover:bg-primary-container/60 transition-colors"
                                         >
                                             <Pencil className="w-4 h-4" aria-hidden />
-                                            編集
+                                            {t("s021")}
                                         </Link>
                                         <button
                                             type="button"
                                             onClick={async () => {
-                                                if (!window.confirm("この下書きを削除しますか？画像も削除され、元に戻せません。")) return;
+                                                if (!window.confirm(t("s024"))) return;
                                                 await deletePackDraft(user.uid, item.draft, true);
                                                 reloadDrafts(user.uid);
                                             }}
                                             className="shrink-0 text-sm font-bold text-red-600 dark:text-red-400 hover:text-red-800 transition-colors"
                                         >
-                                            削除
+                                            {t("s013")}
                                         </button>
                                     </div>
                                 ),

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type MutableRefObject, type RefObject } from "react";
 import {
     Chart as ChartJS,
@@ -14,7 +15,7 @@ import {
 import { Line } from "react-chartjs-2";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { subscribeTheme } from "@/lib/theme";
-import { months, type Amount, type YearData } from "@/data/financialData";
+import { ANNUAL_TAB, months, type Amount, type YearData } from "@/data/financialData";
 import {
     calculateRatio,
     formatCurrency,
@@ -26,9 +27,11 @@ import {
     sumAmounts,
 } from "@/lib/financial";
 
+type TFn = ReturnType<typeof useTranslations>;
+
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Title, Tooltip, Legend);
 
-const tabs = [...months, "年次"];
+const tabs = [...months, ANNUAL_TAB];
 
 // 月のタブを、ホイールで1つ切り替えるのに要る量（ピクセル）。マウスの1目盛りは、約100
 const TAB_WHEEL_STEP = 200;
@@ -54,20 +57,20 @@ function useChartColors() {
     return typeof document === "undefined" ? null : readChartColors();
 }
 
-const incomeRows: { key: "subscription" | "creatorMarket" | "donation" | "other"; label: string }[] = [
-    { key: "subscription", label: "サブスクリプション" },
-    { key: "creatorMarket", label: "daidai横丁 手数料" },
-    { key: "donation", label: "寄付" },
-    { key: "other", label: "その他" },
+const incomeRows = (t: TFn): { key: "subscription" | "creatorMarket" | "donation" | "other"; label: string }[] => [
+    { key: "subscription", label: t("s001") },
+    { key: "creatorMarket", label: t("s002") },
+    { key: "donation", label: t("s003") },
+    { key: "other", label: t("s004") },
 ];
 
-const expenseRows: { key: "server" | "payment" | "labor" | "marketing" | "legal" | "other"; label: string }[] = [
-    { key: "server", label: "サーバー費用" },
-    { key: "payment", label: "決済手数料" },
-    { key: "labor", label: "備品購入" },
-    { key: "marketing", label: "マーケティング" },
-    { key: "legal", label: "法務・税務" },
-    { key: "other", label: "その他" },
+const expenseRows = (t: TFn): { key: "server" | "payment" | "labor" | "marketing" | "legal" | "other"; label: string }[] => [
+    { key: "server", label: t("s005") },
+    { key: "payment", label: t("s006") },
+    { key: "labor", label: t("s007") },
+    { key: "marketing", label: t("s008") },
+    { key: "legal", label: t("s009") },
+    { key: "other", label: t("s004") },
 ];
 
 const numberOrZero = (v: Amount) => (v === "-" ? 0 : v);
@@ -319,6 +322,11 @@ function YearTab({
 }
 
 export default function FinancialClient({ years: yearsProp }: { years: Record<string, YearData> }) {
+    const t = useTranslations("financial");
+    // 月・年次のタブと、年度のキーは、日本語の値のまま（データのキー）。表示だけ、言語の文言にする
+    const monthNames = t.raw("monthNames") as string[];
+    const tabLabel = (tab: string) => (tab === ANNUAL_TAB ? t("annual") : monthNames[months.indexOf(tab)] ?? tab);
+    const yearLabel = (year: string) => t("fiscalYear", { year: Number.parseInt(year, 10) });
     const years = yearsProp;
     // 年度は、古い順（新しい年度が下）に並べる。最初に開く年度は、一番新しいもの
     const availableYears = Object.keys(years).sort((x, y) => parseInt(x, 10) - parseInt(y, 10));
@@ -326,7 +334,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
     // 仮の数字と本物で、年度の一覧が変わっても、有る年度を指す
     const activeYear = years[selectedYear] ? selectedYear : availableYears[availableYears.length - 1];
     // 切り替える前の月と、動いた向き（次の月へ進むなら 1、前へ戻るなら -1）も持つ。内容の滑る向きと、金額の数え上がりの始まりに使う
-    const [tabState, setTabState] = useState({ tab: "4月", prev: "4月", dir: 1 });
+    const [tabState, setTabState] = useState({ tab: months[0], prev: months[0], dir: 1 });
     const activeTab = tabState.tab;
     const setActiveTab = (next: string) =>
         setTabState((s) => (s.tab === next ? s : { tab: next, prev: s.tab, dir: Math.sign(tabs.indexOf(next) - tabs.indexOf(s.tab)) || 1 }));
@@ -417,7 +425,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
 
     const yearData = years[activeYear];
     const prevYearData: YearData | undefined = years[prevYearKey(activeYear)];
-    const isAnnualTab = activeTab === "年次";
+    const isAnnualTab = activeTab === ANNUAL_TAB;
 
     // 月ごとの合計（収入・支出）と、前年度の同じ月の合計
     const monthly = months.map((m) => ({
@@ -442,7 +450,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
         labels: months,
         datasets: [
             {
-                label: `${activeYear} 収入`,
+                label: t("chartIncome", { year: yearLabel(activeYear) }),
                 data: monthly.map((m) => numberOrZero(m.income)),
                 borderColor: colors?.current ?? "#111111",
                 backgroundColor: colors?.current ?? "#111111",
@@ -452,7 +460,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                 pointHoverRadius: months.map((_, i) => (i === lastIndex ? 9 : 5)),
             },
             {
-                label: "前年度 収入",
+                label: t("s010"),
                 data: monthly.map((m) => numberOrZero(m.prevIncome)),
                 borderColor: colors?.previous ?? "#cccccc",
                 backgroundColor: colors?.previous ?? "#cccccc",
@@ -481,7 +489,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
 
     // 切り替える前の月（または年次）の金額。数え上がりの始まりの値
     const amountsFor = (tab: string): { income: Amount; expense: Amount; profit: Amount } => {
-        if (tab === "年次") return { income: annualIncome, expense: annualExpense, profit: annualProfit };
+        if (tab === ANNUAL_TAB) return { income: annualIncome, expense: annualExpense, profit: annualProfit };
         const m = monthly.find((x) => x.month === tab);
         return m ? { income: m.income, expense: m.expense, profit: netProfit(m.income, m.expense) } : { income: "-", expense: "-", profit: "-" };
     };
@@ -500,14 +508,14 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                     ref={yearRowRef}
                     role="tablist"
                     data-no-drawer-swipe
-                    aria-label="年度"
+                    aria-label={t("s011")}
                     style={{ maskImage: edgeFadeMask, WebkitMaskImage: edgeFadeMask }}
                     className={`relative mb-10 touch-none select-none border-b border-outline-variant overflow-x-auto overflow-y-hidden ${hideScrollbar}`}
                 >
                     <div className="flex w-max min-w-full items-center justify-between">
                         {availableYears.map((year) => (
                             <YearTab key={year} value={year} selected={year === activeYear} onSelect={() => setActiveYear(year)}>
-                                {year}
+                                {yearLabel(year)}
                             </YearTab>
                         ))}
                     </div>
@@ -518,7 +526,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                     ref={tabRowRef}
                     role="tablist"
                     data-no-drawer-swipe
-                    aria-label="月"
+                    aria-label={t("s012")}
                     className={`relative flex touch-none select-none justify-between items-center border-b border-outline-variant overflow-x-auto overflow-y-hidden ${hideScrollbar}`}
                 >
                     {tabs.map((tab) => (
@@ -532,7 +540,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                                 activeTab === tab ? "text-on-surface" : "text-outline hover:text-on-surface-variant"
                             }`}
                         >
-                            {tab}
+                            {tabLabel(tab)}
                         </button>
                     ))}
                     <span ref={indicatorRef} aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-on-surface" />
@@ -558,19 +566,19 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                 {isAnnualTab ? (
                     <div className="w-full">
                         <h2 className="text-2xl font-bold mb-8 tracking-widest text-on-surface text-center">
-                            {activeYear} 年間収支推移（前年度比）
+                            {t("annualTrend", { year: yearLabel(activeYear) })}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
                             <div className="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant text-center">
-                                <span className="text-xs font-bold tracking-widest text-on-surface-subtle block mb-2">年間収入</span>
+                                <span className="text-xs font-bold tracking-widest text-on-surface-subtle block mb-2">{t("s013")}</span>
                                 <p className="text-2xl font-bold text-on-surface"><AnimatedAmount from={prevAmounts.income} to={annualIncome} /></p>
                             </div>
                             <div className="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant text-center">
-                                <span className="text-xs font-bold tracking-widest text-on-surface-subtle block mb-2">年間支出</span>
+                                <span className="text-xs font-bold tracking-widest text-on-surface-subtle block mb-2">{t("s014")}</span>
                                 <p className="text-2xl font-bold text-on-surface"><AnimatedAmount from={prevAmounts.expense} to={annualExpense} /></p>
                             </div>
                             <div className="bg-on-surface text-surface p-6 rounded-xl text-center">
-                                <span className="text-xs font-bold tracking-widest text-outline block mb-2">年間純利益</span>
+                                <span className="text-xs font-bold tracking-widest text-outline block mb-2">{t("s015")}</span>
                                 <p className="text-2xl font-bold"><AnimatedAmount from={prevAmounts.profit} to={annualProfit} /></p>
                             </div>
                         </div>
@@ -581,18 +589,18 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                 ) : current && currentMonth ? (
                     <div className="w-full">
                         <h2 className="text-2xl font-bold mb-10 tracking-widest text-on-surface border-b border-outline-variant pb-4">
-                            {activeYear} {activeTab} 収支報告
+                            {t("monthlyReport", { year: yearLabel(activeYear), tab: tabLabel(activeTab) })}
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             {/* ---- 収入カード ---- */}
                             <div className="bg-surface-container-lowest p-8 rounded-xl shadow-sm border border-outline-variant">
-                                <span className="text-sm font-bold tracking-widest text-on-surface-subtle block mb-2">INCOME / 収入</span>
+                                <span className="text-sm font-bold tracking-widest text-on-surface-subtle block mb-2">{t("s016")}</span>
                                 <p className="text-4xl font-bold text-on-surface mb-4"><AnimatedAmount from={prevAmounts.income} to={current.income} /></p>
 
                                 <div className="bg-surface-container rounded-lg p-4 mb-4 space-y-2">
-                                    <p className="text-xs font-bold text-outline tracking-widest mb-3">BREAKDOWN / 内訳</p>
-                                    {incomeRows.map((row) => (
+                                    <p className="text-xs font-bold text-outline tracking-widest mb-3">{t("s017")}</p>
+                                    {incomeRows(t).map((row) => (
                                         <div key={row.key} className="flex justify-between text-sm text-on-surface-variant">
                                             <span>{row.label}</span>
                                             <span className="font-medium">{formatCurrency(currentMonth.incomeDetail[row.key])}</span>
@@ -601,7 +609,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                                 </div>
 
                                 <div className="flex justify-between items-center text-sm border-t border-outline-variant pt-4">
-                                    <span className="text-on-surface-subtle">前年同月: {formatCurrency(current.prevIncome)}</span>
+                                    <span className="text-on-surface-subtle">{t("prevMonth", { amount: formatCurrency(current.prevIncome) })}</span>
                                     <RatioLabel
                                         ratio={calculateRatio(current.income, current.prevIncome)}
                                         positive={isPositive(current.income, current.prevIncome)}
@@ -611,12 +619,12 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
 
                             {/* ---- 支出カード ---- */}
                             <div className="bg-surface-container-lowest p-8 rounded-xl shadow-sm border border-outline-variant">
-                                <span className="text-sm font-bold tracking-widest text-on-surface-subtle block mb-2">EXPENSE / 支出</span>
+                                <span className="text-sm font-bold tracking-widest text-on-surface-subtle block mb-2">{t("s018")}</span>
                                 <p className="text-4xl font-bold text-on-surface mb-4"><AnimatedAmount from={prevAmounts.expense} to={current.expense} /></p>
 
                                 <div className="bg-surface-container rounded-lg p-4 mb-4 space-y-2">
-                                    <p className="text-xs font-bold text-outline tracking-widest mb-3">BREAKDOWN / 内訳</p>
-                                    {expenseRows.map((row) => (
+                                    <p className="text-xs font-bold text-outline tracking-widest mb-3">{t("s017")}</p>
+                                    {expenseRows(t).map((row) => (
                                         <div key={row.key} className="flex justify-between text-sm text-on-surface-variant">
                                             <span>{row.label}</span>
                                             <span className="font-medium">{formatCurrency(currentMonth.expenseDetail[row.key])}</span>
@@ -625,7 +633,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                                 </div>
 
                                 <div className="flex justify-between items-center text-sm border-t border-outline-variant pt-4">
-                                    <span className="text-on-surface-subtle">前年同月: {formatCurrency(current.prevExpense)}</span>
+                                    <span className="text-on-surface-subtle">{t("prevMonth", { amount: formatCurrency(current.prevExpense) })}</span>
                                     <RatioLabel
                                         ratio={calculateRatio(current.expense, current.prevExpense)}
                                         positive={isPositive(current.expense, current.prevExpense, true)}
@@ -636,7 +644,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
 
                         {/* 純利益バー */}
                         <div className="mt-8 bg-on-surface text-surface p-8 rounded-xl flex flex-col md:flex-row justify-between items-center">
-                            <span className="text-lg font-bold tracking-widest mb-2 md:mb-0">当月純利益</span>
+                            <span className="text-lg font-bold tracking-widest mb-2 md:mb-0">{t("s019")}</span>
                             <span className="text-3xl font-bold"><AnimatedAmount from={prevAmounts.profit} to={netProfit(current.income, current.expense)} /></span>
                         </div>
                     </div>
@@ -646,7 +654,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                 </AnimatePresence>
 
                 <p className="mt-10 text-xs text-outline leading-relaxed">
-                    「¥ -」は、未確定、または該当なしです。年間の合計には、確定した月の金額だけを含めます。
+                    {t("s020")}
                 </p>
             </div>
         </>

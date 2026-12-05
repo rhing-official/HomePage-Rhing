@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PRICE_FILTER_OPTIONS, SEARCH_TARGET_OPTIONS, EMPTY_FILTERS, type PackFilters } from "@/lib/packFilter";
 
 export const inputClass =
@@ -47,16 +48,19 @@ export default function PackFilterPanel({
     // 選んだ条件のタグ・「全て解除」・件数の行。ポップアップで使う時は、呼び出し側で別に出すので隠す
     showSummary?: boolean;
 }) {
+    const t = useTranslations("packFilterPanel");
+    const tCat = useTranslations("stickerCategories");
+    const categoryLabel = (c: string) => (tCat.has(c) ? tCat(c) : c);
     const set = (patch: Partial<PackFilters>) => onChange({ ...filters, ...patch });
 
     // 選んだ条件を、消せるタグにして並べる
     const applied: { key: string; label: string; clear: () => void }[] = [
         ...(filters.price !== "all"
-            ? [{ key: "price", label: PRICE_FILTER_OPTIONS.find((o) => o.value === filters.price)!.label, clear: () => set({ price: "all" }) }]
+            ? [{ key: "price", label: t(`price_${filters.price}`), clear: () => set({ price: "all" }) }]
             : []),
         ...(filters.seed.trim() ? [{ key: "seed", label: `Rhing Seed: @${filters.seed.trim().replace(/^@+/, "")}`, clear: () => set({ seed: "" }) }] : []),
-        ...(filters.nickname.trim() ? [{ key: "nickname", label: `呼び名: ${filters.nickname.trim()}`, clear: () => set({ nickname: "" }) }] : []),
-        ...filters.categories.map((c) => ({ key: `c:${c}`, label: c, clear: () => set({ categories: filters.categories.filter((v) => v !== c) }) })),
+        ...(filters.nickname.trim() ? [{ key: "nickname", label: t("nicknameChip", { name: filters.nickname.trim() }), clear: () => set({ nickname: "" }) }] : []),
+        ...filters.categories.map((c) => ({ key: `c:${c}`, label: categoryLabel(c), clear: () => set({ categories: filters.categories.filter((v) => v !== c) }) })),
         ...filters.tags.map((t) => ({ key: `t:${t}`, label: `#${t}`, clear: () => set({ tags: filters.tags.filter((v) => v !== t) }) })),
     ];
 
@@ -64,7 +68,7 @@ export default function PackFilterPanel({
         <div className="flex flex-col gap-3">
             <div className="bg-surface-container-lowest/70 backdrop-blur-md border border-glass-edge/80 shadow-elevation-1 rounded-m3-lg p-5 flex flex-col gap-5">
                 <fieldset>
-                    <legend className="text-xs font-bold text-on-surface-subtle mb-2">検索する項目</legend>
+                    <legend className="text-xs font-bold text-on-surface-subtle mb-2">{t("s001")}</legend>
                     <div className="flex flex-wrap gap-2">
                         {SEARCH_TARGET_OPTIONS.filter((o) => showCreatorFields || o.value !== "creator").map((o) => (
                             <Chip
@@ -76,18 +80,18 @@ export default function PackFilterPanel({
                                     if (next.some((v) => showCreatorFields || v !== "creator")) set({ searchIn: next });
                                 }}
                             >
-                                {o.label}
+                                {t(`target_${o.value}`)}
                             </Chip>
                         ))}
                     </div>
                 </fieldset>
 
                 <fieldset>
-                    <legend className="text-xs font-bold text-on-surface-subtle mb-2">価格</legend>
+                    <legend className="text-xs font-bold text-on-surface-subtle mb-2">{t("s002")}</legend>
                     <div className="flex flex-wrap gap-2">
                         {PRICE_FILTER_OPTIONS.map((o) => (
                             <Chip key={o.value} active={filters.price === o.value} onClick={() => set({ price: o.value })}>
-                                {o.label}
+                                {t(`price_${o.value}`)}
                             </Chip>
                         ))}
                     </div>
@@ -105,11 +109,11 @@ export default function PackFilterPanel({
                             />
                         </label>
                         <label className="flex flex-col gap-2 text-xs font-bold text-on-surface-subtle">
-                            呼び名
+                            {t("s003")}
                             <input
                                 value={filters.nickname}
                                 onChange={(e) => set({ nickname: e.target.value })}
-                                placeholder="クリエイターの呼び名"
+                                placeholder={t("s004")}
                                 className={inputClass}
                             />
                         </label>
@@ -118,11 +122,11 @@ export default function PackFilterPanel({
 
                 {categories.length > 0 && (
                     <fieldset>
-                        <legend className="text-xs font-bold text-on-surface-subtle mb-2">カテゴリ（いずれか）</legend>
+                        <legend className="text-xs font-bold text-on-surface-subtle mb-2">{t("s005")}</legend>
                         <div className="flex flex-wrap gap-2">
                             {categories.map((c) => (
                                 <Chip key={c} active={filters.categories.includes(c)} onClick={() => set({ categories: toggle(filters.categories, c) })}>
-                                    {c}
+                                    {categoryLabel(c)}
                                 </Chip>
                             ))}
                         </div>
@@ -131,7 +135,7 @@ export default function PackFilterPanel({
 
                 {tags.length > 0 && (
                     <fieldset>
-                        <legend className="text-xs font-bold text-on-surface-subtle mb-2">タグ（全てを含む）</legend>
+                        <legend className="text-xs font-bold text-on-surface-subtle mb-2">{t("s006")}</legend>
                         <div className="flex flex-wrap gap-2">
                             {tags.map((t) => (
                                 <Chip key={t} active={filters.tags.includes(t)} onClick={() => set({ tags: toggle(filters.tags, t) })}>
@@ -150,7 +154,7 @@ export default function PackFilterPanel({
                         key={a.key}
                         type="button"
                         onClick={a.clear}
-                        aria-label={`${a.label}の絞り込みを外す`}
+                        aria-label={t("removeFilter", { label: a.label })}
                         className="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-bold hover:brightness-95 transition"
                     >
                         {a.label}
@@ -163,11 +167,11 @@ export default function PackFilterPanel({
                         onClick={() => onChange(EMPTY_FILTERS)}
                         className="text-xs text-on-surface-subtle hover:text-red-600 underline underline-offset-4 ml-1"
                     >
-                        全て解除
+                        {t("s007")}
                     </button>
                 )}
                 <p className="text-sm text-on-surface-subtle ml-auto" role="status">
-                    {resultCount}件
+                    {t("resultCount", { n: resultCount })}
                 </p>
             </div>
             )}

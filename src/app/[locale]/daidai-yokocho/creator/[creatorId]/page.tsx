@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getStickerPacksByCreator } from "@/lib/stickerPacks";
 import { getCreatorProfile } from "@/lib/creatorProfiles";
@@ -13,15 +14,16 @@ export async function generateMetadata({
 }: {
     params: Promise<{ creatorId: string }>;
 }): Promise<Metadata> {
+    const t = await getTranslations("creatorPage");
     const { creatorId } = await params;
     const creator = await getCreatorProfile(creatorId);
     if (!creator) {
-        return { title: "クリエイターが見つかりません | daidai横丁 | Rhing" };
+        return { title: t("s001") };
     }
     const name = creator.nickname ?? creator.rhingSeed;
     return {
-        title: `${name} | daidai横丁 | Rhing`,
-        description: `daidai横丁で出品中のクリエイター「${name}」のプロフィール。`,
+        title: t("metaTitle", { name }),
+        description: t("metaDescription", { name }),
     };
 }
 
