@@ -10,6 +10,7 @@ import { EMBED_INIT_SCRIPT } from "@/lib/embed";
 import EmbedAuth from "@/components/EmbedAuth";
 import EmbedChrome from "@/components/EmbedChrome";
 import ParticlesLoader from "@/components/ParticlesLoader";
+import AccountMenuLoader from "@/components/AccountMenuLoader";
 
 const kiwiMaru = Kiwi_Maru({
     weight: ["300", "400", "500"],
@@ -76,6 +77,10 @@ export default function RootLayout({
                 {/* ヘッダーの読み込み */}
                 <div className="embed-hide">
                     <Header />
+                </div>
+                {/* アカウントのメニュー。全てのページに出す。ヘッダーのバーの中へ入る（DaidaiYokochoMenu.tsx） */}
+                <div className="embed-hide">
+                    <AccountMenuLoader />
                 </div>
                 <EmbedAuth />
                 <EmbedChrome />

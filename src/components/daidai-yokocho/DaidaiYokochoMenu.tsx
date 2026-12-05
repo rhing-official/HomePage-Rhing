@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, Heart, KeyRound, LogOut, PackageCheck, PenTool, ShoppingCart, Trash2, Users } from "lucide-react";
+import { Bell, Heart, KeyRound, LogOut, PackageCheck, PenTool, ShoppingCart, Store, Trash2, Users } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { auth, onAuthStateChanged, signOut, type User } from "@/lib/firebaseAuth";
 import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
@@ -17,13 +17,13 @@ import OnboardingModal from "./OnboardingModal";
 import PasskeySignInDialog from "./PasskeySignInDialog";
 import PasskeyRecoveryDialog from "./PasskeyRecoveryDialog";
 import { usePasskeyAuth } from "@/hooks/usePasskeyAuth";
-import { useCart } from "@/components/CartProvider";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { formatUnreadCount } from "@/lib/notices";
 import { fetchUnreadCount } from "@/lib/noticesClient";
 import { usePathname } from "next/navigation";
 import { HEADER_BAR_SLOT_ID, useHeaderBarMerged } from "@/lib/usePhonePortrait";
-import { publishChipCount, useShownChipCount } from "@/lib/chipCount";
+import { useShownChipCount } from "@/lib/chipCount";
+import { ACCOUNT_CHIPS_SLOT_ID, quickIconClass } from "./YokochoQuickIcons";
 
 interface OwnProfile {
     rhingSeed: string;
@@ -36,6 +36,26 @@ interface OwnProfile {
 // から直接読む。呼び名・アイコンはdaidai横丁専用のdaidaiNickname/daidaiIconUrl
 // のみを見る（DaiDai本体の身だしなみ=icons[]/nicknames[]は借用しない。
 // 初回ログイン時にOnboardingModalで本人に設定してもらう設計のため）。
+// 最後に表示した本人のアイコンと呼び名。ログインの確認と、プロフィールの取得が終わるまでの間、これで本人のアイコンを描く。
+// 確認の結果が、未ログイン、または別の uid なら、破棄する。
+const ACCOUNT_HINT_KEY = "rhing_account_hint";
+interface AccountHint {
+    uid: string;
+    iconUrl: string | null;
+    nickname: string | null;
+}
+function readAccountHint(): AccountHint | null {
+    try {
+        const raw = window.localStorage.getItem(ACCOUNT_HINT_KEY);
+        if (!raw) return null;
+        const v = JSON.parse(raw);
+        if (typeof v?.uid !== "string") return null;
+        return { uid: v.uid, iconUrl: typeof v.iconUrl === "string" ? v.iconUrl : null, nickname: typeof v.nickname === "string" ? v.nickname : null };
+    } catch {
+        return null;
+    }
+}
+
 async function fetchOwnProfile(uid: string): Promise<OwnProfile | null> {
     try {
         const snapshot = await getDoc(doc(db, "users", uid));
@@ -57,18 +77,19 @@ async function fetchOwnProfile(uid: string): Promise<OwnProfile | null> {
     }
 }
 
-// お気に入り・カートのバーの中の、1つ分のボタン
-const quickIconClass =
-    "flex items-center justify-center w-12 h-12 hover:bg-surface-container-lowest/90 transition-colors duration-300";
-
 const menuItemClass =
     "flex items-center gap-3 w-full text-left px-4 py-2.5 rounded-xl text-sm text-on-surface-variant font-bold hover:bg-surface-container-lowest/70 hover:text-blue-600 transition-colors";
 
 export default function DaidaiYokochoMenu() {
     const containerRef = useRef<HTMLDivElement>(null);
+    const pathname = usePathname();
+    // daidai横丁のページか。カートとお気に入りのチップと、横丁の項目と、オンボーディングは、ここだけ
+    const inYokocho = pathname.startsWith("/daidai-yokocho");
     const [open, setOpen] = useState(false);
     const [user, setUser] = useState<User | null>(null);
     const [authReady, setAuthReady] = useState(false);
+    // 前に表示した、本人のアイコン。このメニューは、描画の後に読み込む（AccountMenuLoader）ので、最初の描画から、ブラウザで動く
+    const [hint] = useState<AccountHint | null>(() => (typeof window === "undefined" ? null : readAccountHint()));
     // どのアカウントの、プロフィールを読み込んだか（uidで突き合わせて、読み込み中と、失敗・未設定を区別する）。
     // profile: null は、読み込みに失敗した、またはドキュメントが無い場合
     const [profileState, setProfileState] = useState<{ uid: string; profile: OwnProfile | null } | null>(null);
@@ -76,7 +97,8 @@ export default function DaidaiYokochoMenu() {
         setProfileState((s) => (s ? { ...s, profile: update(s.profile) } : s));
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
     const [showProfileEdit, setShowProfileEdit] = useState(false);
-    const [showOnboarding, setShowOnboarding] = useState(false);
+    // 初回ログインで、オンボーディングが要る人の uid。出すのは、daidai横丁のページにいる時だけ（他のページでは、横丁の文言が唐突になる）
+    const [onboardingUid, setOnboardingUid] = useState<string | null>(null);
     const [showPasskeySignIn, setShowPasskeySignIn] = useState(false);
     const [showPasskeyRecovery, setShowPasskeyRecovery] = useState(false);
     const { mode, redirecting, startGoogleRedirect, buttonContainerRef, error, resolver, code, handleCodeChange, handleCodePaste, submitTotpCode, submitting, cancelMfa } =
@@ -95,7 +117,7 @@ export default function DaidaiYokochoMenu() {
             if (cancelled) return;
             setProfileState({ uid: user.uid, profile: p });
             // 初回ログイン（daidaiOnboarded未達成）ならアカウントメニューを
-            // 開かなくても自動でオンボーディングを表示する。ただし、管理者のアカウント
+            // 開かなくても、daidai横丁のページで、自動でオンボーディングを表示する。ただし、管理者のアカウント
             // （管理者クレーム、DaiDaiが管理者に居住地アンケートを出さないのと同じ）には出さない。
             // 呼び名・アイコンは、メニューから後で設定できる。
             if (p && !p.onboarded) {
@@ -103,7 +125,7 @@ export default function DaidaiYokochoMenu() {
                     .getIdTokenResult()
                     .then((token) => token.claims.admin === true)
                     .catch(() => false);
-                if (!cancelled && !isAdmin) setShowOnboarding(true);
+                if (!cancelled && !isAdmin) setOnboardingUid(user.uid);
             }
         });
         return () => {
@@ -129,9 +151,25 @@ export default function DaidaiYokochoMenu() {
     const displayProfile = profileLoaded ? profileState.profile : null;
     // ログイン済みで、プロフィールを読み込み中（呼び名・アイコンが、あとから変わってちらつくのを避ける）
     const profileLoading = !!user && authReady && !profileLoaded;
+    // 覚えていた本人のアイコンが、今も有効か。確認の前は、そのまま信じる。確認の後は、同じ uid の時だけ
+    const hintValid = !!hint && (user ? hint.uid === user.uid : !authReady);
+    // ボタンのアイコン。取得できたプロフィールが有れば、それが正。まだなら、覚えていた分
+    const buttonIconUrl = displayProfile ? displayProfile.iconUrl : hintValid ? hint.iconUrl : null;
+    // 確認が済んだら、覚えておく。未ログインなら、消す
+    useEffect(() => {
+        if (!authReady) return;
+        try {
+            if (!user) window.localStorage.removeItem(ACCOUNT_HINT_KEY);
+            else if (displayProfile) {
+                const next: AccountHint = { uid: user.uid, iconUrl: displayProfile.iconUrl, nickname: displayProfile.nickname };
+                window.localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(next));
+            }
+        } catch {
+            // 保存できない環境では、覚えない
+        }
+    }, [authReady, user, displayProfile]);
 
     // 未読のお知らせの数。メニューの表示時と、ページを移った時に取りにいく（常時の待ち受けはしない）
-    const pathname = usePathname();
     const [unread, setUnread] = useState(0);
     useEffect(() => {
         if (!user) return;
@@ -148,10 +186,7 @@ export default function DaidaiYokochoMenu() {
     // お知らせのページを開いている間は、既読になるため0として扱う
     const unreadLabel = user && pathname !== "/daidai-yokocho/notices" ? formatUnreadCount(unread) : null;
 
-    const { totalCount: realCartCount, favoriteCount: realFavoriteCount } = useCart();
-    // 追加した分の件数は、点がチップに着くまで、表示に含めない（lib/chipCount.ts）
-    useEffect(() => publishChipCount("cart", realCartCount), [realCartCount]);
-    useEffect(() => publishChipCount("favorite", realFavoriteCount), [realFavoriteCount]);
+    // 件数は、daidai横丁のチップ（YokochoQuickIcons）が知らせたものを読む
     const cartCount = useShownChipCount("cart");
     const favoriteCount = useShownChipCount("favorite");
     const close = () => setOpen(false);
@@ -170,75 +205,8 @@ export default function DaidaiYokochoMenu() {
         () => null,
     );
     const merged = useHeaderBarMerged(headerSlot);
-    // ヘッダーのバーへ入る時と、出る時に、横へ滑らせる（2026-11-29、ユーザー指示）。
-    // 幅は、固定の px ではなく、グリッドの列の 0fr と 1fr の間で動かす。入る間に、ログインの確認が終わって、お気に入りとカートが増えても、列が中身に合わせて伸びるので、途中で切れて、最後に飛ぶことが無い。
-    // 以前は、入る時に測った幅（ログインの確認前の、狭い幅）まで動かしていた。そのため、確認が終わると、増えた分が隠れ、終わった瞬間に、残りが一気に現れた。
-    // 入る: 列を 0fr から広げながら、右から滑り込む。バーは右端に固定なので、ハンバーガーとモード切り替えは、右へ寄った位置から、元の位置へ滑って戻る。
-    // 出る: このメニューは、ページの移動で、描画ごと消える。消える直前（layout effect の片付け。DOM を外す前）に、今の見た目を複製して、バーの中へ残し、その複製を畳んで消す。
-    const slideRef = useRef<HTMLDivElement>(null);
-    const slideElRef = useRef<HTMLElement | null>(null);
-    // ログインの確認と、プロフィールの読み込みが終わるまでは、畳んで隠したまま待つ。
-    // 待たずに入ると、動いている途中で、お気に入りとカートが現れ、バーの幅が、一気に増える。
-    const slideReady = authReady && !profileLoading;
-    const enteredRef = useRef(false);
-    useLayoutEffect(() => {
-        const wrap = slideRef.current;
-        const el = containerRef.current;
-        if (!merged || !wrap || !el) {
-            slideElRef.current = null;
-            return;
-        }
-        slideElRef.current = wrap;
-        // 一度入った後に、ログインやプロフィールの読み込みで、また待ち状態に戻っても、畳み直さない
-        if (enteredRef.current) return;
-        if (!slideReady) {
-            wrap.style.gridTemplateColumns = "0fr";
-            wrap.style.opacity = "0";
-            el.style.overflow = "hidden";
-            return;
-        }
-        enteredRef.current = true;
-        wrap.style.gridTemplateColumns = "";
-        wrap.style.opacity = "";
-        el.style.overflow = "hidden";
-        const anim = wrap.animate(
-            [
-                { gridTemplateColumns: "0fr", opacity: 0, transform: "translateX(32px)" },
-                { gridTemplateColumns: "1fr", opacity: 1, transform: "translateX(0)" },
-            ],
-            { duration: 1050, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-        );
-        const done = () => {
-            el.style.overflow = "";
-        };
-        anim.onfinish = done;
-        anim.oncancel = done;
-    }, [merged, slideReady]);
-    useLayoutEffect(() => {
-        const mountedAt = performance.now();
-        return () => {
-            // 開発モードの StrictMode は、描画の直後に、片付けを試しに呼ぶ。本当に消える時だけ、複製を残す
-            if (performance.now() - mountedAt < 100) return;
-            const wrap = slideElRef.current;
-            const parent = wrap?.parentElement;
-            if (!wrap || !parent) return;
-            const ghost = wrap.cloneNode(true) as HTMLElement;
-            ghost.setAttribute("aria-hidden", "true");
-            ghost.setAttribute("inert", "");
-            const inner = ghost.firstElementChild as HTMLElement | null;
-            if (inner) inner.style.overflow = "hidden";
-            parent.insertBefore(ghost, wrap);
-            const anim = ghost.animate(
-                [
-                    { gridTemplateColumns: "1fr", opacity: 1, transform: "translateX(0)" },
-                    { gridTemplateColumns: "0fr", opacity: 0, transform: "translateX(32px)" },
-                ],
-                { duration: 1050, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "forwards" },
-            );
-            anim.onfinish = () => ghost.remove();
-            anim.oncancel = () => ghost.remove();
-        };
-    }, []);
+    // アカウントのボタンは、全てのページに、最初から出す。バーに入る時の滑りは、付けない（2026-12-05、ユーザー指示）。
+    // お気に入りとカートのチップだけは、daidai横丁へ入る時と、出る時に、横へ滑る（YokochoQuickIcons.tsx）。
     const dividerClass = merged ? "block h-6 w-px bg-outline/80" : "block h-px w-6 md:h-6 md:w-px bg-outline/80";
 
     const core = (
@@ -247,45 +215,15 @@ export default function DaidaiYokochoMenu() {
             <div className={merged ? "flex items-center" : "relative"}>
                     {/* お気に入り・カート・アカウントを1つのバーにする（モバイルは縦、PCは横）。お気に入りとカートは、ログイン中だけ */}
                     <nav
-                        aria-label="お気に入り・カート・アカウント"
+                        aria-label="アカウント"
                         className={
                             merged
                                 ? "flex flex-row items-center"
                                 : "flex flex-col-reverse md:flex-row items-center bg-surface-container-lowest/80 backdrop-blur-md rounded-full shadow-lg border border-glass-edge/60 shadow-blue-300/10 overflow-hidden"
                         }
                     >
-                        {user && (
-                            <>
-                                <Link
-                                    href="/daidai-yokocho/favorites"
-                                    data-fly-target="favorite"
-                                    aria-label={favoriteCount > 0 ? `お気に入り（${favoriteCount}件）` : "お気に入り"}
-                                    className={`relative ${quickIconClass} ${merged ? "rounded-full" : ""}`}
-                                >
-                                    <Heart className="w-5 h-5 text-on-surface-variant" />
-                                    {favoriteCount > 0 && (
-                                        <span data-fly-badge className="pointer-events-none absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
-                                            {favoriteCount}
-                                        </span>
-                                    )}
-                                </Link>
-                                <span aria-hidden className={dividerClass} />
-                                <Link
-                                    href="/daidai-yokocho/cart"
-                                    data-fly-target="cart"
-                                    aria-label={cartCount > 0 ? `カート（${cartCount}件）` : "カート"}
-                                    className={`relative ${quickIconClass} ${merged ? "rounded-full" : ""}`}
-                                >
-                                    <ShoppingCart className="w-5 h-5 text-on-surface-variant" />
-                                    {cartCount > 0 && (
-                                        <span data-fly-badge className="pointer-events-none absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">
-                                            {cartCount}
-                                        </span>
-                                    )}
-                                </Link>
-                                <span aria-hidden className={dividerClass} />
-                            </>
-                        )}
+                        {/* お気に入りとカートのチップは、daidai横丁のページの中で、ここへ入る（YokochoQuickIcons.tsx） */}
+                        <div id={ACCOUNT_CHIPS_SLOT_ID} className="contents" />
                         <button
                             onClick={() => setOpen((o) => !o)}
                             aria-label="アカウント設定を開く"
@@ -295,11 +233,11 @@ export default function DaidaiYokochoMenu() {
                             {unreadLabel && (
                                 <span aria-label="未読のお知らせが有ります" className="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-red-500 border border-glass-edge" />
                             )}
-                            {profileLoading ? (
+                            {!displayProfile && !hintValid && profileLoading ? (
                                 <Skeleton className="w-9 h-9 rounded-full" />
-                            ) : displayProfile?.iconUrl ? (
+                            ) : buttonIconUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={displayProfile.iconUrl} alt="" className="w-9 h-9 rounded-full object-cover" />
+                                <img src={buttonIconUrl} alt="" className="w-9 h-9 rounded-full object-cover" />
                             ) : (
                                 <PersonIcon className="w-6 h-6 text-on-surface-variant" />
                             )}
@@ -325,12 +263,12 @@ export default function DaidaiYokochoMenu() {
                                         }}
                                         className="flex items-center gap-3 px-1 py-1.5 w-full rounded-xl hover:bg-surface-container-lowest/70 transition-colors"
                                     >
-                                        {profileLoading ? (
+                                        {!displayProfile && !hintValid && profileLoading ? (
                                             <Skeleton className="w-12 h-12 rounded-full shrink-0" />
-                                        ) : displayProfile?.iconUrl ? (
+                                        ) : buttonIconUrl ? (
                                             // eslint-disable-next-line @next/next/no-img-element
                                             <img
-                                                src={displayProfile.iconUrl}
+                                                src={buttonIconUrl}
                                                 alt=""
                                                 className="w-12 h-12 rounded-full object-cover border border-glass-edge/80 shrink-0"
                                             />
@@ -338,7 +276,7 @@ export default function DaidaiYokochoMenu() {
                                             <div className="w-12 h-12 rounded-full bg-outline-variant shrink-0" />
                                         )}
                                         <div className="min-w-0 text-left">
-                                            {profileLoading ? (
+                                            {!displayProfile && !hintValid && profileLoading ? (
                                                 <div className="flex flex-col gap-1.5">
                                                     <Skeleton className="h-4 w-28 rounded-full" />
                                                     <Skeleton className="h-3 w-16 rounded-full" />
@@ -346,7 +284,7 @@ export default function DaidaiYokochoMenu() {
                                             ) : (
                                                 <>
                                                     <p className="font-bold text-on-surface truncate">
-                                                        {displayProfile?.nickname ?? user.displayName ?? "DaiDaiアカウント"}
+                                                        {(displayProfile ? displayProfile.nickname : hintValid ? hint.nickname : null) ?? user.displayName ?? "DaiDaiアカウント"}
                                                     </p>
                                                     {displayProfile?.rhingSeed && (
                                                         <p className="text-xs text-outline truncate">@{displayProfile.rhingSeed}</p>
@@ -396,6 +334,7 @@ export default function DaidaiYokochoMenu() {
                                     </form>
                                 ) : (
                                     <div className="flex flex-col items-center gap-3">
+                                        <p className="text-xs text-on-surface-subtle">ログイン</p>
                                         <GoogleSignInButton mode={mode} redirecting={redirecting} onRedirect={startGoogleRedirect} containerRef={buttonContainerRef} />
                                         <div className="w-full border-t border-outline-variant/70" />
                                         <button
@@ -453,36 +392,45 @@ export default function DaidaiYokochoMenu() {
                                             </span>
                                         )}
                                     </Link>
-                                    <Link href="/daidai-yokocho/owned" onClick={close} className={menuItemClass}>
-                                        <PackageCheck className="w-4 h-4 shrink-0" />
-                                        購入済み
-                                    </Link>
-                                    <Link href="/daidai-yokocho/follows" onClick={close} className={menuItemClass}>
-                                        <Users className="w-4 h-4 shrink-0" />
-                                        フォロー中のクリエイター
-                                    </Link>
-                                    <Link href="/daidai-yokocho/cart" onClick={close} className={menuItemClass}>
-                                        <ShoppingCart className="w-4 h-4 shrink-0" />
-                                        <span className="flex-1">カート</span>
-                                        {cartCount > 0 && (
-                                            <span className="min-w-5 h-5 px-1 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center">
-                                                {cartCount}
-                                            </span>
-                                        )}
-                                    </Link>
-                                    <Link href="/daidai-yokocho/favorites" onClick={close} className={menuItemClass}>
-                                        <Heart className="w-4 h-4 shrink-0" />
-                                        <span className="flex-1">お気に入り</span>
-                                        {favoriteCount > 0 && (
-                                            <span className="min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center">
-                                                {favoriteCount}
-                                            </span>
-                                        )}
-                                    </Link>
-                                    <Link href="/daidai-yokocho/creator" onClick={close} className={menuItemClass}>
-                                        <PenTool className="w-4 h-4 shrink-0" />
-                                        作成と管理
-                                    </Link>
+                                    {inYokocho ? (
+                                        <>
+                                        <Link href="/daidai-yokocho/owned" onClick={close} className={menuItemClass}>
+                                            <PackageCheck className="w-4 h-4 shrink-0" />
+                                            購入済み
+                                        </Link>
+                                        <Link href="/daidai-yokocho/follows" onClick={close} className={menuItemClass}>
+                                            <Users className="w-4 h-4 shrink-0" />
+                                            フォロー中のクリエイター
+                                        </Link>
+                                        <Link href="/daidai-yokocho/cart" onClick={close} className={menuItemClass}>
+                                            <ShoppingCart className="w-4 h-4 shrink-0" />
+                                            <span className="flex-1">カート</span>
+                                            {cartCount > 0 && (
+                                                <span className="min-w-5 h-5 px-1 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center">
+                                                    {cartCount}
+                                                </span>
+                                            )}
+                                        </Link>
+                                        <Link href="/daidai-yokocho/favorites" onClick={close} className={menuItemClass}>
+                                            <Heart className="w-4 h-4 shrink-0" />
+                                            <span className="flex-1">お気に入り</span>
+                                            {favoriteCount > 0 && (
+                                                <span className="min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center">
+                                                    {favoriteCount}
+                                                </span>
+                                            )}
+                                        </Link>
+                                        <Link href="/daidai-yokocho/creator" onClick={close} className={menuItemClass}>
+                                            <PenTool className="w-4 h-4 shrink-0" />
+                                            作成と管理
+                                        </Link>
+                                        </>
+                                    ) : (
+                                        <Link href="/daidai-yokocho" onClick={close} className={menuItemClass}>
+                                            <Store className="w-4 h-4 shrink-0" />
+                                            daidai横丁へ
+                                        </Link>
+                                    )}
                                     <button
                                         onClick={() => {
                                             close();
@@ -511,13 +459,12 @@ export default function DaidaiYokochoMenu() {
                 </div>
             </div>
     );
+    // バーが出ていない画面（折りたたみ端末のサイドメニューの時）では、daidai横丁のページ以外には出さない
     const bar = merged ? (
-        <div ref={slideRef} className="grid grid-cols-[1fr]">
-            {core}
-        </div>
-    ) : (
         core
-    );
+    ) : inYokocho ? (
+        core
+    ) : null;
 
     return (
         <>
@@ -541,13 +488,13 @@ export default function DaidaiYokochoMenu() {
                 </AnimatePresence>
             )}
 
-            {showOnboarding && user && (
+            {onboardingUid === user?.uid && user && inYokocho && (
                 <AnimatePresence>
                     <OnboardingModal
                         uid={user.uid}
                         onDone={(next) => {
                             setProfile((prev) => (prev ? { ...prev, ...next, onboarded: true } : prev));
-                            setShowOnboarding(false);
+                            setOnboardingUid(null);
                         }}
                     />
                 </AnimatePresence>

@@ -73,7 +73,7 @@ export default function Footer() {
                     {/* 背景用のシェイプ（斜めカット） */}
                     <div className="absolute inset-0 bg-secondary-container lg:[clip-path:polygon(15%_0,100%_0,100%_100%,0_100%)] rounded-t-m3-xl lg:rounded-none"></div>
 
-                    {/* 
+                    {/*
                       🌟 修正ポイント2:
                       ・`lg:p-12` にすることで右側の不要な余白を削り、3カラムが横に広がれるスペースを増やします。
                       ・左余白を `lg:pl-[20%]` に調整し、斜めカット（15%）と文字との間の美しいバランスを保ちます。
@@ -101,6 +101,7 @@ export default function Footer() {
                                 <li><UnderlineLink href="/legal/privacy">プライバシーポリシー</UnderlineLink></li>
                                 <li><UnderlineLink href="/legal/terms">利用規約</UnderlineLink></li>
                                 <li><UnderlineLink href="/legal/disclaimer">免責事項</UnderlineLink></li>
+                                <li><UnderlineLink href="/legal/delete-account">Rhing Seedの削除</UnderlineLink></li>
                                 <li><UnderlineLink href="/legal/creator">クリエイター向けポリシー</UnderlineLink></li>
                                 <li><UnderlineLink href="/about#tokushoho">特定商取引法に基づく表記</UnderlineLink></li>
                             </ul>

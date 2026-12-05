@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { hasOwnedGroups, requestAccountDeletion } from "@/lib/account";
+import { fetchOwnedGroups, requestAccountDeletion } from "@/lib/account";
+import type { OwnedGroup } from "@/lib/ownedGroups";
 import { deleteAccountImmediately } from "@/lib/firebaseFunctions";
 import ModalPortal from "@/components/ModalPortal";
 
@@ -21,15 +22,35 @@ export default function AccountDeleteDialog({
 }) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    // 長を務めている広場。null は、確認中。取得に失敗した時は、空にして、サーバーの確認に任せる
+    const [ownedGroups, setOwnedGroups] = useState<OwnedGroup[] | null>(null);
+    const [ownedCheckFailed, setOwnedCheckFailed] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+        fetchOwnedGroups(uid)
+            .then((groups) => {
+                if (!cancelled) setOwnedGroups(groups);
+            })
+            .catch((err) => {
+                console.error("長を務める広場を確認できませんでした:", err);
+                if (cancelled) return;
+                setOwnedCheckFailed(true);
+                setOwnedGroups([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [uid]);
+
+    const checking = ownedGroups === null;
+    const blocked = (ownedGroups?.length ?? 0) > 0;
 
     const handleRequestDeletion = async () => {
         setError(null);
         setSubmitting(true);
         try {
-            if (await hasOwnedGroups(uid)) {
-                setError("長を務めている広場が有ります。DaiDaiアプリで長を譲渡してから削除してください。");
-                return;
-            }
+            if (blocked) return;
             await requestAccountDeletion(uid);
             onDeleted("requested");
         } catch (err) {
@@ -69,11 +90,19 @@ export default function AccountDeleteDialog({
             >
                 <h2 className="text-lg font-bold text-on-surface">アカウントを削除しますか？</h2>
                 <p className="text-sm text-on-surface-subtle -mt-2">DaiDaiのアカウントも削除されます</p>
+                <a
+                    href="/legal/delete-account"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-on-surface-subtle underline hover:text-on-surface -mt-2"
+                >
+                    削除の方法と、削除されるデータについて
+                </a>
 
                 <button
                     type="button"
                     onClick={handleRequestDeletion}
-                    disabled={submitting}
+                    disabled={submitting || checking || blocked}
                     className="w-full text-left px-5 py-3 rounded-2xl border border-outline-variant hover:bg-surface-container transition disabled:opacity-50"
                 >
                     <span className="block font-bold text-on-surface">30日後に削除</span>
@@ -83,7 +112,7 @@ export default function AccountDeleteDialog({
                 <button
                     type="button"
                     onClick={handleDeleteImmediately}
-                    disabled={submitting}
+                    disabled={submitting || checking || blocked}
                     className="w-full text-left px-5 py-3 rounded-2xl border border-red-200 dark:border-red-800 hover:bg-red-50 transition disabled:opacity-50"
                 >
                     <span className="block font-bold text-red-600 dark:text-red-400">今すぐ削除</span>
@@ -99,6 +128,21 @@ export default function AccountDeleteDialog({
                     やめる
                 </button>
 
+                {checking && <p className="text-xs text-outline text-center">確認中...</p>}
+                {blocked && (
+                    <div className="text-sm text-red-600 dark:text-red-400 flex flex-col gap-2">
+                        <p>長を務めている広場が有ります。</p>
+                        <p>DaiDaiで、長を譲渡してから削除してください。</p>
+                        <ul className="list-disc pl-5">
+                            {ownedGroups?.map((g) => (
+                                <li key={g.id}>{g.name}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+                {ownedCheckFailed && (
+                    <p className="text-xs text-outline">長を務める広場を確認できませんでした。削除の実行時に、改めて確認します。</p>
+                )}
                 {submitting && <p className="text-xs text-outline text-center">処理中...</p>}
                 {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
             </motion.div>

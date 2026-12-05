@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, animate, useMotionValue } from "framer-motion";
 import ThemeToggle from "@/components/ThemeToggle";
+import { Skeleton } from "@/components/Skeleton";
 import { HEADER_BAR_SLOT_ID, usePhonePortrait } from "@/lib/usePhonePortrait";
 
 const navItems = [
@@ -554,9 +555,20 @@ export default function Header() {
                   - bg-surface-container-lowest/80, backdrop-blur-sm, border-glass-edge/60, shadow-blue-300/10
                 */}
                 {/* 画面の幅に関わらず（2026-11-29、ユーザー指示）、モード切り替えとハンバーガーを、1つのバーにする（daidai横丁のメニューと同じ作り）。
-                    daidai横丁のページでは、メニューのボタンが、左の場所に入る（DaidaiYokochoMenu.tsx） */}
+                    アカウントのメニューのボタンが、左の場所に入る（DaidaiYokochoMenu.tsx）。daidai横丁のページでは、お気に入りとカートも並ぶ */}
                 <div className="relative pointer-events-auto flex items-center rounded-full bg-surface/80 backdrop-blur-md shadow-elevation-3 border border-outline-variant/60">
                     <div id={HEADER_BAR_SLOT_ID} className="flex items-center" />
+                    {/* アカウントのメニューは、描画の後で読み込む（AccountMenuLoader）。読み込まれるまで、同じ大きさのスケルトンを出す。
+                        メニューが場所に入ると（場所が空でなくなると）、隠れる */}
+                    <div
+                        aria-hidden="true"
+                        className="flex items-center [#header-bar-slot:not(:empty)+&]:hidden"
+                    >
+                        <span className="flex h-12 w-12 items-center justify-center">
+                            <Skeleton className="h-9 w-9 rounded-full" />
+                        </span>
+                        <span className="block h-6 w-px bg-outline/80" />
+                    </div>
                     <div className="">
                         <ThemeToggle className="h-12 w-12" />
                     </div>

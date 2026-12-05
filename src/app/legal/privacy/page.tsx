@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "プライバシーポリシー | Rhing",
@@ -116,6 +117,7 @@ export default function PrivacyPolicyPage() {
                             <h4 className="text-2xl font-bold text-on-surface mb-6">3. データ削除</h4>
                             <ul className="list-disc pl-6 space-y-3 leading-relaxed text-lg text-on-surface-variant">
                                 <li>アカウント削除時、即時または30日以内に全データを完全削除</li>
+                                <li>削除の方法は、<Link href="/legal/delete-account" className="underline hover:text-on-surface">アカウントとデータの削除</Link>をご覧ください</li>
                             </ul>
                         </div>
                     </div>

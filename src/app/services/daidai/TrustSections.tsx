@@ -221,6 +221,11 @@ export function LifecycleSection({ id = "lifecycle" }: { id?: string }) {
                     </div>
                 ))}
             </div>
+            <p className="text-sm text-on-surface-variant leading-relaxed mb-8">
+                アカウント削除の方法と、削除されるデータは、
+                <Link href="/legal/delete-account" className="underline hover:text-on-surface">アカウントとデータの削除</Link>
+                で説明しています。
+            </p>
             <NotificationCard />
         </div>
     );

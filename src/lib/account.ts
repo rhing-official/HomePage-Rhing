@@ -1,15 +1,20 @@
-import { collection, doc, getDocs, limit, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { collection, doc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { pickOwnedGroups, type OwnedGroup } from "@/lib/ownedGroups";
 
-// DaiDaiアプリのhasOwnedGroups（functions/src/index.ts）と同じ判定。
-// firestore.rulesのgroups読み取り規則は「本人がmemberIdsに含まれる」ことを
-// 要求するが、広場作成時に長は必ずmemberIdsに含まれるため、長を務める広場に
-// 対してはこのクエリは問題なく成功する。
-export async function hasOwnedGroups(uid: string): Promise<boolean> {
-    const snapshot = await getDocs(
-        query(collection(db, "groups"), where("ownerId", "==", uid), limit(1)),
+// 長を務めている広場。DaiDaiアプリ（settings_tab.dart）と同じく、自分が入っている広場を取り、長かどうかは、取った後で見る。
+// firestore.rulesの groups 読み取り規則は「本人が memberIds に含まれる」ことを要求する。Firestore は、クエリが規則を必ず満たすかを、
+// データを見ずに判定するので、ownerId だけで絞ると、長を務める広場が無くても、権限エラーになる（2026-12-05）。
+export async function fetchOwnedGroups(uid: string): Promise<OwnedGroup[]> {
+    const snapshot = await getDocs(query(collection(db, "groups"), where("memberIds", "array-contains", uid)));
+    return pickOwnedGroups(
+        snapshot.docs.map((d) => ({ id: d.id, ownerId: d.get("ownerId"), name: d.get("name") })),
+        uid,
     );
-    return !snapshot.empty;
+}
+
+export async function hasOwnedGroups(uid: string): Promise<boolean> {
+    return (await fetchOwnedGroups(uid)).length > 0;
 }
 
 // DaiDaiアプリのUserRepository.requestAccountDeletionと同じFirestore直接更新
