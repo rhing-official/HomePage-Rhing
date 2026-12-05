@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { setPreference, subscribeTheme } from "@/lib/theme";
 
 /**
@@ -10,6 +11,7 @@ import { setPreference, subscribeTheme } from "@/lib/theme";
  * アイコンは、今の表示（OSの設定に従っている間も含む）に合わせる。
  */
 export default function ThemeToggle({ className = "" }: { className?: string }) {
+    const t = useTranslations("header");
     // 押した時の切り替えと、読み上げのラベルだけ、状態から決める。
     // アイコンは、状態ではなく、CSS（dark:）で出し分ける。サーバーの描画は、状態を知らず、ライトとして描かれるため、
     // 状態でアイコンを決めると、ダークでリロードした時に、一瞬だけ、ライトのアイコン（太陽）が見える。
@@ -19,7 +21,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
     return (
         <button
             type="button"
-            aria-label={dark ? "ライトに切り替える" : "ダークに切り替える"}
+            aria-label={dark ? t("themeToLight") : t("themeToDark")}
             onClick={() => setPreference(dark ? "light" : "dark")}
             className={`flex h-10 w-10 items-center justify-center rounded-full text-on-surface ${className}`}
         >

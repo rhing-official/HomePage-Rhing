@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { localizedMetadata, localizedUrl } from "./alternates";
+
+describe("localizedUrl", () => {
+    it("日本語は接頭辞なし、他の言語は付く", () => {
+        expect(localizedUrl("ja", "/about")).toBe("https://rhing.jp/about");
+        expect(localizedUrl("en", "/about")).toBe("https://rhing.jp/en/about");
+        expect(localizedUrl("fr", "")).toBe("https://rhing.jp/fr");
+        expect(localizedUrl("ja", "")).toBe("https://rhing.jp");
+    });
+});
+
+describe("localizedMetadata", () => {
+    it("全ての言語と x-default を、互いの代替として示す", () => {
+        const m = localizedMetadata("fr", "/contact");
+        expect(m.alternates?.canonical).toBe("https://rhing.jp/fr/contact");
+        expect(m.alternates?.languages).toEqual({
+            ja: "https://rhing.jp/contact",
+            en: "https://rhing.jp/en/contact",
+            fr: "https://rhing.jp/fr/contact",
+            "x-default": "https://rhing.jp/contact",
+        });
+    });
+});

@@ -3,10 +3,9 @@ import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
 import { getTranslations } from "next-intl/server";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const UnderlineLink = ({ href, children, external = false }: { href: string; children: React.ReactNode; external?: boolean }) => {
-    const baseClasses = "group relative inline-block pb-1 text-on-surface font-bold tracking-wide transition-colors lg:whitespace-nowrap max-w-full text-sm xl:text-base";
+    const baseClasses = "group relative inline-block pb-1 text-on-surface font-bold tracking-wide transition-colors max-w-full text-sm xl:text-base";
     const underline = <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-current transition-all duration-300 group-hover:w-full"></span>;
 
     if (external) {
@@ -82,11 +81,11 @@ export default async function Footer() {
                       ・`lg:p-12` にすることで右側の不要な余白を削り、3カラムが横に広がれるスペースを増やします。
                       ・左余白を `lg:pl-[20%]` に調整し、斜めカット（15%）と文字との間の美しいバランスを保ちます。
                     */}
-                    <div className="relative z-10 w-full p-12 md:p-16 lg:p-12 xl:p-24 lg:pl-[20%] xl:pl-[24%] grid grid-cols-1 sm:grid-cols-3 gap-12 md:gap-8">
+                    <div data-locale-fade className="relative z-10 w-full p-12 md:p-16 lg:p-12 xl:p-24 lg:pl-[20%] xl:pl-[24%] grid grid-cols-1 sm:grid-cols-[repeat(3,auto)] gap-12 md:gap-8">
 
                         {/* お問い合わせ */}
                         <div>
-                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 lg:whitespace-nowrap">
+                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2">
                                 {t("contact")}
                             </h3>
                             <ul className="space-y-4 pl-2">
@@ -97,7 +96,7 @@ export default async function Footer() {
 
                         {/* 法務関連 */}
                         <div>
-                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 lg:whitespace-nowrap">
+                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2">
                                 {t("legal")}
                             </h3>
                             <ul className="space-y-4 pl-2">
@@ -114,13 +113,13 @@ export default async function Footer() {
 
                         {/* 発信・交流。役割ごとに、小見出しで区切る（読む: 発信の本編、呟く: SNS、集う: コミュニティ、作る: ソース） */}
                         <div>
-                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2 lg:whitespace-nowrap">
+                            <h3 className="text-on-surface font-black text-lg xl:text-xl mb-6 tracking-widest border-b-2 border-on-surface/20 pb-3 pl-2">
                                 {t("media")}
                             </h3>
                             <div className="space-y-5 pl-2">
                                 {mediaGroups.map((group) => (
-                                    <div key={group.key} className="flex flex-col gap-2 xl:flex-row xl:items-baseline xl:gap-4">
-                                        <p className="shrink-0 text-xs font-bold tracking-widest text-on-surface-variant xl:w-10">{t(`mediaGroups.${group.key}`)}</p>
+                                    <div key={group.key} className="flex flex-col gap-2">
+                                        <p className="shrink-0 text-xs font-bold tracking-widest text-on-surface-variant">{t(`mediaGroups.${group.key}`)}</p>
                                         <ul className="flex flex-wrap gap-x-5 gap-y-2">
                                             {group.links.map((link) => (
                                                 <li key={link.name}>
@@ -133,9 +132,6 @@ export default async function Footer() {
                             </div>
                         </div>
 
-                    </div>
-                    <div className="mt-10 pl-2">
-                        <LanguageSwitcher label={t("language")} />
                     </div>
                 </div>
             </div>

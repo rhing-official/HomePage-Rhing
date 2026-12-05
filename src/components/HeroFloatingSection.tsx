@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 // TypeScriptの型定義
 interface ViewportCoords {
@@ -166,6 +167,7 @@ const floatingItems: FloatingItem[] = [
 ];
 
 export default function HeroFloatingSection() {
+    const t = useTranslations("home");
     // 画面サイズ・縦横比を検知するステータス
     const [viewport, setViewport] = useState<"mobile" | "tabletPortrait" | "tabletLandscape" | "desktop">("desktop");
     const [isMounted, setIsMounted] = useState(false);
@@ -275,7 +277,7 @@ export default function HeroFloatingSection() {
                 className="text-center z-20"
             >
                 <h1 className="text-3xl md:text-5xl lg:text-6xl tracking-widest text-on-surface leading-relaxed">
-                    結んでも、<br className="block sm:hidden" />縛らない。
+                    {t("heroLine1")}<br className="block sm:hidden" />{t("heroLine2")}
                 </h1>
             </motion.div>
         </section>

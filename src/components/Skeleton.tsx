@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 // スケルトンスクリーン（読み込み中の、灰色の仮の枠）の共通部品（2026-11-17）。
 // VPN・海外・Firestoreの応答待ちで、画面が空白になる・「読み込み中...」の文字だけになるのを避け、
 // 読み込み後に近いレイアウトを先に出す。
@@ -10,9 +12,10 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 // スクリーンリーダー用の「読み込み中」の案内と、読み込み中であることを伝える外枠
 export function SkeletonRegion({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    const t = useTranslations("common");
     return (
         <div role="status" aria-busy="true" className={className}>
-            <span className="sr-only">読み込み中</span>
+            <span className="sr-only">{t("loading")}</span>
             {children}
         </div>
     );

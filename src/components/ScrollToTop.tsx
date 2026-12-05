@@ -3,8 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import { ArrowUp } from "lucide-react";
 
+// 最後に表示していたか。言語の切り替えで、画面が作り直されても、ボタンを、出したまま始める（消えて、下から出直さない）。
+// 最初の読み込みでは、モジュールが新しいので false で、サーバーの描画と合う
+let lastVisible = false;
+
 export default function ScrollToTop() {
-    const [isVisible, setIsVisible] = useState(false);
+    const [isVisible, setIsVisibleState] = useState(lastVisible);
+    const setIsVisible = (v: boolean) => {
+        lastVisible = v;
+        setIsVisibleState(v);
+    };
     // ポインタ操作で飛ばした時刻。直後の離す操作と click は、二重に飛ばさない為に無視する
     const jumpedAtRef = useRef(0);
     // 最後にスクロールした時刻。指を離した後の慣性で流れている間かどうかを、これで判断する
@@ -17,6 +25,8 @@ export default function ScrollToTop() {
             // ドロワーを開いて、ページを傾けている間は、スクロール位置を固定して出し入れする（Header.tsx）。
             // その間の値は一時的なので、見ない。見ると、開閉のたびにボタンが出入りして、カクつく
             if (document.documentElement.dataset.recede) return;
+            // 言語を切り替えている間は、スクロール位置が一時的に動くことが有る。見ない
+            if (document.body.hasAttribute("data-locale-switching")) return;
             // 下に300pxスクロールしたら表示
             if (window.scrollY > 300) {
                 setIsVisible(true);

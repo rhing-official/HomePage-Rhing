@@ -13,7 +13,6 @@
     "creator": "Creator Policy",
     "tokushoho": "Commercial Transactions Act notice",
     "media": "Follow us",
-    "language": "Language",
     "mediaGroups": {
       "read": "Read",
       "post": "Post",
@@ -22,6 +21,153 @@
     }
   },
   "header": {
-    "language": "Language"
+    "language": "Language",
+    "sideMenu": "Side menu",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "themeToLight": "Switch to light mode",
+    "themeToDark": "Switch to dark mode",
+    "nav": {
+      "yokocho": "daidai Yokocho"
+    }
+  },
+  "home": {
+    "yokocho": "daidai Yokocho",
+    "seeAll": "See all →",
+    "news": "Latest news",
+    "allNews": "All news →",
+    "heroLine1": "Connect, ",
+    "heroLine2": "without binding.",
+    "cards": {
+      "about": {
+        "title": "About and philosophy",
+        "desc": "Our philosophy and organization"
+      },
+      "services": {
+        "title": "Services",
+        "desc": "Apps and more"
+      },
+      "donate": {
+        "title": "Donate and support",
+        "desc": "Support our activities"
+      },
+      "financial": {
+        "title": "Financial reports",
+        "desc": "View our income and expenses"
+      }
+    }
+  },
+  "common": {
+    "loading": "Loading"
+  },
+  "contact": {
+    "metaTitle": "Contact | Rhing",
+    "metaDescription": "Contact Rhing as a user or as a business.",
+    "pageTitle": "Contact",
+    "loading": "Loading...",
+    "discordTitle": "Join our server to ask questions and share ideas",
+    "discordCaption": "Rhing official Discord server",
+    "errImageOnly": "Only image files can be attached.",
+    "errTooLarge": "Each image can be up to 5 MB.",
+    "errTooMany": "You can attach up to {max} images.",
+    "tabUser": "For users",
+    "tabBusiness": "For businesses",
+    "sentTitle": "Your message has been sent",
+    "sentBody": "Thank you for contacting us. We will review your message, and the representative will reply to you.",
+    "back": "Back",
+    "required": "Required",
+    "company": "Company name",
+    "companyPlaceholder": "e.g. Rhing Inc.",
+    "person": "Contact person",
+    "personPlaceholder": "e.g. Taro Yamada",
+    "email": "Email address",
+    "emailPlaceholder": "e.g. your-email@example.com",
+    "category": "Type of inquiry",
+    "categoryPlaceholder": "Select one",
+    "catUsage": "How to use the service",
+    "catBug": "Report a bug",
+    "catSafety": "Report a child safety concern",
+    "catFeedback": "Feedback and requests",
+    "catPartner": "Partnership and collaboration",
+    "catPress": "Press and media",
+    "catOther": "Other",
+    "message": "Message",
+    "messagePlaceholder": "Please write your message.",
+    "attach": "Attach images",
+    "attachNote": "Optional, up to {max} images, 5 MB each",
+    "dropHint": "Drag and drop images here, or paste a copied image into this form",
+    "choose": "Choose images",
+    "removeAttachment": "Remove attachment",
+    "sendError": "An error occurred while sending. Please try again in a little while.",
+    "sending": "Sending...",
+    "send": "Send"
+  },
+  "about": {
+    "metaTitle": "About and philosophy | Rhing",
+    "metaDescription": "About Rhing, and the philosophy behind its name",
+    "pageTitle": "About and philosophy",
+    "philosophy": "Philosophy",
+    "originTitle": "Where our name comes from",
+    "origin1": "The name Rhing comes from the apple (ringo in Japanese) of Iida, the hometown of our representative in Nagano Prefecture, and from the ring (ringu) that connects people.",
+    "origin2": "We aim to bring to the digital society the spirit of “yui”, the way of binding people together, which has been handed down in Iida for generations.",
+    "profile": "Profile",
+    "legalNotice": "Notice based on the Specified Commercial Transactions Act",
+    "legalTranslationNote": "This is a reference translation. The Japanese version takes precedence.",
+    "representativeName": "Arata Hatanaka",
+    "biz1": "App development",
+    "biz2": "Community management",
+    "biz3": "User support",
+    "rows": {
+      "name": "Name",
+      "founded": "Founded",
+      "representative": "Representative",
+      "business": "Business",
+      "seller": "Seller",
+      "manager": "Operations manager",
+      "address": "Address",
+      "phone": "Phone number",
+      "contact": "Contact",
+      "price": "Price",
+      "extraFees": "Charges other than the price",
+      "paymentMethod": "Payment methods",
+      "paymentTiming": "Payment timing",
+      "delivery": "Delivery",
+      "returns": "Returns and cancellations"
+    },
+    "onRequest": "Disclosed without delay upon request",
+    "contactBody": "Please contact us through the <form>contact form</form>",
+    "priceBody": "The price shown on each product page. For donations, the amount you enter on the donation page.",
+    "extraFeesBody": "Any additional fee is stated on each product page. For donations in bitcoin, the network fee is paid by the donor.",
+    "paymentMethodPurchase": "Purchases: credit card",
+    "paymentMethodDonation": "Donations: credit card, debit card, Apple Pay, Google Pay, PayPay, bitcoin",
+    "paymentTimingBody": "When the payment is completed",
+    "deliveryBody": "Available immediately after the payment is completed",
+    "returnsBody1": "Because of the nature of digital content, purchases cannot be returned or canceled. Donations cannot be refunded or canceled after payment.",
+    "returnsBody2": "This does not apply where the law allows it, for example when a person under 18 made a purchase without a guardian’s consent and cancels it.",
+    "returnsBody3": "To ask about a cancellation or to report a problem, please use the <form>contact form</form>"
+  },
+  "accountMenu": {
+    "account": "Account",
+    "openSettings": "Open account settings",
+    "unread": "You have unread notices",
+    "defaultName": "Rhing Seed",
+    "totpPrompt": "Enter the 6-digit code from your authenticator app",
+    "cancel": "Cancel",
+    "verifying": "Verifying...",
+    "verify": "Verify",
+    "signIn": "Sign in",
+    "passkeySignIn": "Sign in with a passkey",
+    "creating": "Creating...",
+    "createWithSeed": "Create an account with a Rhing Seed",
+    "passkeyUnavailable": "If you can’t use a passkey",
+    "notices": "Notices",
+    "owned": "Purchased",
+    "follows": "Followed creators",
+    "cart": "Cart",
+    "favorites": "Favorites",
+    "creatorStudio": "Create and manage",
+    "toYokocho": "Go to daidai Yokocho",
+    "signOut": "Sign out",
+    "deleteSeed": "Delete Rhing Seed"
   }
 }

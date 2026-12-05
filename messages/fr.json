@@ -13,7 +13,6 @@
     "creator": "Politique pour les créateurs",
     "tokushoho": "Loi sur les transactions commerciales",
     "media": "Nous suivre",
-    "language": "Langue",
     "mediaGroups": {
       "read": "Lire",
       "post": "Publier",
@@ -22,6 +21,153 @@
     }
   },
   "header": {
-    "language": "Langue"
+    "language": "Langue",
+    "sideMenu": "Menu latéral",
+    "menuOpen": "Ouvrir le menu",
+    "menuClose": "Fermer le menu",
+    "themeToLight": "Passer au mode clair",
+    "themeToDark": "Passer au mode sombre",
+    "nav": {
+      "yokocho": "daidai Yokocho"
+    }
+  },
+  "home": {
+    "yokocho": "daidai Yokocho",
+    "seeAll": "Tout voir →",
+    "news": "Dernières actualités",
+    "allNews": "Toutes les actualités →",
+    "heroLine1": "Relier, ",
+    "heroLine2": "sans enchaîner.",
+    "cards": {
+      "about": {
+        "title": "À propos et philosophie",
+        "desc": "Notre philosophie et notre organisation"
+      },
+      "services": {
+        "title": "Services",
+        "desc": "Applications et autres"
+      },
+      "donate": {
+        "title": "Dons et soutien",
+        "desc": "Soutenir nos activités"
+      },
+      "financial": {
+        "title": "Rapports financiers",
+        "desc": "Consulter nos recettes et dépenses"
+      }
+    }
+  },
+  "common": {
+    "loading": "Chargement"
+  },
+  "contact": {
+    "metaTitle": "Contact | Rhing",
+    "metaDescription": "Contactez Rhing en tant qu’utilisateur ou qu’entreprise.",
+    "pageTitle": "Contact",
+    "loading": "Chargement...",
+    "discordTitle": "Rejoignez le serveur pour poser vos questions et échanger vos idées",
+    "discordCaption": "Serveur Discord officiel de Rhing",
+    "errImageOnly": "Seuls les fichiers image peuvent être joints.",
+    "errTooLarge": "Chaque image peut peser 5 Mo au maximum.",
+    "errTooMany": "Vous pouvez joindre jusqu’à {max} images.",
+    "tabUser": "Utilisateurs",
+    "tabBusiness": "Entreprises",
+    "sentTitle": "Votre message a été envoyé",
+    "sentBody": "Merci de nous avoir contactés. Nous examinerons votre message, et le représentant vous répondra.",
+    "back": "Retour",
+    "required": "Obligatoire",
+    "company": "Nom de l’entreprise",
+    "companyPlaceholder": "Ex. : Rhing SARL",
+    "person": "Personne à contacter",
+    "personPlaceholder": "Ex. : Taro Yamada",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "Ex. : votre-email@exemple.com",
+    "category": "Objet de la demande",
+    "categoryPlaceholder": "Sélectionnez",
+    "catUsage": "Utilisation du service",
+    "catBug": "Signaler un bogue",
+    "catSafety": "Signaler un problème de sécurité des enfants",
+    "catFeedback": "Avis et suggestions",
+    "catPartner": "Partenariat et collaboration",
+    "catPress": "Presse et médias",
+    "catOther": "Autre",
+    "message": "Message",
+    "messagePlaceholder": "Veuillez écrire votre message.",
+    "attach": "Joindre des images",
+    "attachNote": "Facultatif, jusqu’à {max} images, 5 Mo chacune",
+    "dropHint": "Glissez-déposez des images ici, ou collez une image copiée dans ce formulaire",
+    "choose": "Choisir des images",
+    "removeAttachment": "Retirer la pièce jointe",
+    "sendError": "Une erreur s’est produite lors de l’envoi. Veuillez réessayer dans un moment.",
+    "sending": "Envoi...",
+    "send": "Envoyer"
+  },
+  "about": {
+    "metaTitle": "À propos et philosophie | Rhing",
+    "metaDescription": "À propos de Rhing et de la philosophie derrière son nom",
+    "pageTitle": "À propos et philosophie",
+    "philosophy": "Philosophie",
+    "originTitle": "L’origine de notre nom",
+    "origin1": "Le nom Rhing vient de la pomme (ringo en japonais) d’Iida, la ville natale de notre représentant dans la préfecture de Nagano, et de l’anneau (ringu) qui relie les gens.",
+    "origin2": "Nous voulons faire vivre dans la société numérique l’esprit du « yui », l’art de nouer les liens entre les personnes, transmis à Iida de génération en génération.",
+    "profile": "Présentation",
+    "legalNotice": "Mentions selon la loi japonaise sur les transactions commerciales",
+    "legalTranslationNote": "Ceci est une traduction à titre indicatif. La version japonaise prévaut.",
+    "representativeName": "Arata Hatanaka",
+    "biz1": "Développement d’applications",
+    "biz2": "Animation de communauté",
+    "biz3": "Assistance aux utilisateurs",
+    "rows": {
+      "name": "Nom",
+      "founded": "Fondation",
+      "representative": "Représentant",
+      "business": "Activités",
+      "seller": "Vendeur",
+      "manager": "Responsable de l’exploitation",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "contact": "Contact",
+      "price": "Prix",
+      "extraFees": "Frais autres que le prix",
+      "paymentMethod": "Moyens de paiement",
+      "paymentTiming": "Moment du paiement",
+      "delivery": "Livraison",
+      "returns": "Retours et annulations"
+    },
+    "onRequest": "Communiqué sans délai sur demande",
+    "contactBody": "Veuillez nous contacter via le <form>formulaire de contact</form>",
+    "priceBody": "Le prix indiqué sur la page de chaque produit. Pour un don, le montant que vous saisissez sur la page des dons.",
+    "extraFeesBody": "Tout frais supplémentaire est indiqué sur la page du produit. Pour un don en bitcoin, les frais de réseau sont à la charge du donateur.",
+    "paymentMethodPurchase": "Achats : carte bancaire",
+    "paymentMethodDonation": "Dons : carte bancaire, carte de débit, Apple Pay, Google Pay, PayPay, bitcoin",
+    "paymentTimingBody": "À la finalisation du paiement",
+    "deliveryBody": "Disponible immédiatement après la finalisation du paiement",
+    "returnsBody1": "En raison de la nature des contenus numériques, les achats ne peuvent être ni retournés ni annulés. Les dons ne peuvent pas être remboursés ni annulés après le paiement.",
+    "returnsBody2": "Cette règle ne s’applique pas lorsque la loi le permet, par exemple si une personne de moins de 18 ans a acheté sans l’accord de son tuteur et annule l’achat.",
+    "returnsBody3": "Pour une demande d’annulation ou pour signaler un problème, veuillez utiliser le <form>formulaire de contact</form>"
+  },
+  "accountMenu": {
+    "account": "Compte",
+    "openSettings": "Ouvrir les paramètres du compte",
+    "unread": "Vous avez des notifications non lues",
+    "defaultName": "Rhing Seed",
+    "totpPrompt": "Saisissez le code à 6 chiffres de votre application d’authentification",
+    "cancel": "Annuler",
+    "verifying": "Vérification...",
+    "verify": "Vérifier",
+    "signIn": "Se connecter",
+    "passkeySignIn": "Se connecter avec une clé d’accès",
+    "creating": "Création...",
+    "createWithSeed": "Créer un compte avec un Rhing Seed",
+    "passkeyUnavailable": "Si vous ne pouvez pas utiliser de clé d’accès",
+    "notices": "Notifications",
+    "owned": "Achats",
+    "follows": "Créateurs suivis",
+    "cart": "Panier",
+    "favorites": "Favoris",
+    "creatorStudio": "Créer et gérer",
+    "toYokocho": "Aller à daidai Yokocho",
+    "signOut": "Se déconnecter",
+    "deleteSeed": "Supprimer le Rhing Seed"
   }
 }

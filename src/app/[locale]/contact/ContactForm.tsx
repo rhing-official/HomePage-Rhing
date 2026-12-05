@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Script from "next/script";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { uploadContactAttachment } from "@/lib/firebaseStorage";
 
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
@@ -25,6 +26,7 @@ async function getRecaptchaToken(): Promise<string> {
 }
 
 export default function ContactForm() {
+    const t = useTranslations("contact");
     const searchParams = useSearchParams();
     const typeQuery = searchParams.get("type");
 
@@ -55,18 +57,18 @@ export default function ContactForm() {
     const addAttachments = (files: File[]) => {
         const imageFiles = files.filter((file) => file.type.startsWith("image/"));
         if (imageFiles.length === 0) {
-            setAttachmentError("画像ファイルのみ添付出来ます。");
+            setAttachmentError(t("errImageOnly"));
             return;
         }
         const oversized = imageFiles.some((file) => file.size > MAX_ATTACHMENT_SIZE);
         if (oversized) {
-            setAttachmentError("添付出来る画像は1枚あたり5MBまでです。");
+            setAttachmentError(t("errTooLarge"));
             return;
         }
         setAttachments((prev) => {
             const next = [...prev, ...imageFiles].slice(0, MAX_ATTACHMENTS);
             if (prev.length + imageFiles.length > MAX_ATTACHMENTS) {
-                setAttachmentError(`添付出来る画像は最大${MAX_ATTACHMENTS}枚までです。`);
+                setAttachmentError(t("errTooMany", { max: MAX_ATTACHMENTS }));
             } else {
                 setAttachmentError(null);
             }
@@ -145,22 +147,22 @@ export default function ContactForm() {
             )}
 
             {/* タブ切り替えボタン */}
-            <div className="flex justify-center gap-12 border-b border-outline-variant mb-12">
+            <div className="flex justify-center gap-4 sm:gap-12 border-b border-outline-variant mb-12">
                 <button
                     disabled={status === "submitting"}
                     onClick={() => setActiveTab("user")}
-                    className={`px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "user" ? "border-b-2 border-blue-600 text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
+                    className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "user" ? "border-b-2 border-blue-600 text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
                         } disabled:opacity-50`}
                 >
-                    利用者向け
+                    {t("tabUser")}
                 </button>
                 <button
                     disabled={status === "submitting"}
                     onClick={() => setActiveTab("business")}
-                    className={`px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "business" ? "border-b-2 border-blue-600 text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
+                    className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "business" ? "border-b-2 border-blue-600 text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
                         } disabled:opacity-50`}
                 >
-                    企業向け
+                    {t("tabBusiness")}
                 </button>
             </div>
 
@@ -180,9 +182,9 @@ export default function ContactForm() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"></path>
                             </svg>
                         </div>
-                        <h2 className="text-2xl font-bold text-on-surface mb-4 tracking-wider">送信が完了しました</h2>
+                        <h2 className="text-2xl font-bold text-on-surface mb-4 tracking-wider">{t("sentTitle")}</h2>
                         <p className="text-on-surface-subtle leading-relaxed max-w-md mx-auto">
-                            お問い合わせいただきありがとうございます。内容を確認の上、代表より折り返しご連絡いたします。
+                            {t("sentBody")}
                         </p>
                         <button
                             onClick={() => {
@@ -191,7 +193,7 @@ export default function ContactForm() {
                             }}
                             className="mt-8 px-8 py-3 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-full text-sm transition-colors tracking-widest"
                         >
-                            戻る
+                            {t("back")}
                         </button>
                     </motion.div>
                 ) : (
@@ -218,16 +220,16 @@ export default function ContactForm() {
                                 >
                                     {/* 貴社名 */}
                                     <div>
-                                        <label htmlFor="company" className="block text-sm font-bold text-on-surface-variant mb-2">貴社名 <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">必須</span></label>
-                                        <input type="text" id="company" name="貴社名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder="例：株式会社Rhing" />
+                                        <label htmlFor="company" className="block text-sm font-bold text-on-surface-variant mb-2">{t("company")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
+                                        <input type="text" id="company" name="貴社名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("companyPlaceholder")} />
                                     </div>
 
                                     {/* ご担当者名（企業向けでのみ表示） */}
                                     <div>
                                         <label htmlFor="name" className="block text-sm font-bold text-on-surface-variant mb-2">
-                                            ご担当者名 <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">必須</span>
+                                            {t("person")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span>
                                         </label>
-                                        <input type="text" id="name" name="ご担当者名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder="例：山田 太郎" />
+                                        <input type="text" id="name" name="ご担当者名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("personPlaceholder")} />
                                     </div>
                                 </motion.div>
                             )}
@@ -235,28 +237,28 @@ export default function ContactForm() {
 
                         {/* 共通項目：メールアドレス */}
                         <div>
-                            <label htmlFor="email" className="block text-sm font-bold text-on-surface-variant mb-2">メールアドレス <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">必須</span></label>
-                            <input type="email" id="email" name="メールアドレス" required className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder="例：your-email@example.com" />
+                            <label htmlFor="email" className="block text-sm font-bold text-on-surface-variant mb-2">{t("email")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
+                            <input type="email" id="email" name="メールアドレス" required className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("emailPlaceholder")} />
                         </div>
 
                         {/* お問い合わせ種別 */}
                         <div>
-                            <label htmlFor="category" className="block text-sm font-bold text-on-surface-variant mb-2">お問い合わせ種別 <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">必須</span></label>
+                            <label htmlFor="category" className="block text-sm font-bold text-on-surface-variant mb-2">{t("category")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
                             <select id="category" name="お問い合わせ種別" required defaultValue={searchParams.get("category") ?? ""} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all appearance-none cursor-pointer">
-                                <option value="" className="text-on-surface bg-surface-container-lowest">選択してください</option>
+                                <option value="" className="text-on-surface bg-surface-container-lowest">{t("categoryPlaceholder")}</option>
                                 {activeTab === "user" ? (
                                     <>
-                                        <option value="サービスの使い方について" className="text-on-surface bg-surface-container-lowest">サービスの使い方について</option>
-                                        <option value="不具合の報告" className="text-on-surface bg-surface-container-lowest">不具合の報告</option>
-                                        <option value="子どもの安全に関する通報" className="text-on-surface bg-surface-container-lowest">子どもの安全に関する通報</option>
-                                        <option value="ご意見・ご要望" className="text-on-surface bg-surface-container-lowest">ご意見・ご要望</option>
-                                        <option value="その他" className="text-on-surface bg-surface-container-lowest">その他</option>
+                                        <option value="サービスの使い方について" className="text-on-surface bg-surface-container-lowest">{t("catUsage")}</option>
+                                        <option value="不具合の報告" className="text-on-surface bg-surface-container-lowest">{t("catBug")}</option>
+                                        <option value="子どもの安全に関する通報" className="text-on-surface bg-surface-container-lowest">{t("catSafety")}</option>
+                                        <option value="ご意見・ご要望" className="text-on-surface bg-surface-container-lowest">{t("catFeedback")}</option>
+                                        <option value="その他" className="text-on-surface bg-surface-container-lowest">{t("catOther")}</option>
                                     </>
                                 ) : (
                                     <>
-                                        <option value="協業・提携について" className="text-on-surface bg-surface-container-lowest">協業・提携について</option>
-                                        <option value="取材・メディア掲載について" className="text-on-surface bg-surface-container-lowest">取材・メディア掲載について</option>
-                                        <option value="その他" className="text-on-surface bg-surface-container-lowest">その他</option>
+                                        <option value="協業・提携について" className="text-on-surface bg-surface-container-lowest">{t("catPartner")}</option>
+                                        <option value="取材・メディア掲載について" className="text-on-surface bg-surface-container-lowest">{t("catPress")}</option>
+                                        <option value="その他" className="text-on-surface bg-surface-container-lowest">{t("catOther")}</option>
                                     </>
                                 )}
                             </select>
@@ -264,14 +266,14 @@ export default function ContactForm() {
 
                         {/* 共通項目：お問い合わせ内容 */}
                         <div>
-                            <label htmlFor="message" className="block text-sm font-bold text-on-surface-variant mb-2">お問い合わせ内容 <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">必須</span></label>
-                            <textarea id="message" name="お問い合わせ内容" required rows={6} defaultValue={(searchParams.get("message") ?? "").slice(0, 1000)} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all resize-none" placeholder="お問い合わせ内容をご記入ください。"></textarea>
+                            <label htmlFor="message" className="block text-sm font-bold text-on-surface-variant mb-2">{t("message")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
+                            <textarea id="message" name="お問い合わせ内容" required rows={6} defaultValue={(searchParams.get("message") ?? "").slice(0, 1000)} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all resize-none" placeholder={t("messagePlaceholder")}></textarea>
                         </div>
 
                         {/* 画像添付：ファイル選択・ドラッグ&ドロップ・クリップボード貼り付け(Ctrl+V)に対応 */}
                         <div>
                             <label className="block text-sm font-bold text-on-surface-variant mb-2">
-                                画像を添付 <span className="text-outline ml-1 text-xs font-normal">任意・最大{MAX_ATTACHMENTS}枚、各5MBまで</span>
+                                {t("attach")} <span className="text-outline ml-1 text-xs font-normal">{t("attachNote", { max: MAX_ATTACHMENTS })}</span>
                             </label>
                             <div
                                 onDragOver={(e) => e.preventDefault()}
@@ -290,14 +292,14 @@ export default function ContactForm() {
                                     }}
                                 />
                                 <p className="text-sm text-on-surface-subtle mb-3">
-                                    画像をここにドラッグ&ドロップ、またはコピーした画像をこのフォーム内で貼り付け
+                                    {t("dropHint")}
                                 </p>
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
                                     className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
                                 >
-                                    画像を選択
+                                    {t("choose")}
                                 </button>
                             </div>
 
@@ -315,7 +317,7 @@ export default function ContactForm() {
                                                 type="button"
                                                 onClick={() => removeAttachment(index)}
                                                 className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-on-surface text-surface text-xs flex items-center justify-center hover:bg-on-surface-variant"
-                                                aria-label="添付を削除"
+                                                aria-label={t("removeAttachment")}
                                             >
                                                 ×
                                             </button>
@@ -328,7 +330,7 @@ export default function ContactForm() {
                         {/* 送信状況に応じたエラーメッセージ */}
                         {status === "error" && (
                             <p className="text-red-500 dark:text-red-400 text-sm font-bold text-center">
-                                送信中にエラーが発生しました。お手数ですが、時間をおいて再度お試しください。
+                                {t("sendError")}
                             </p>
                         )}
 
@@ -339,7 +341,7 @@ export default function ContactForm() {
                                 disabled={status === "submitting"}
                                 className="w-full md:w-auto px-12 py-4 bg-primary hover:bg-primary/90 disabled:bg-outline text-on-primary font-bold rounded-full transition-colors tracking-widest disabled:cursor-not-allowed shadow-md"
                             >
-                                {status === "submitting" ? "送信中..." : "送信する"}
+                                {status === "submitting" ? t("sending") : t("send")}
                             </button>
                         </div>
                     </motion.form>

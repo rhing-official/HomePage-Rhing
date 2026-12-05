@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
@@ -81,6 +82,7 @@ const menuItemClass =
     "flex items-center gap-3 w-full text-left px-4 py-2.5 rounded-xl text-sm text-on-surface-variant font-bold hover:bg-surface-container-lowest/70 hover:text-blue-600 transition-colors";
 
 export default function DaidaiYokochoMenu() {
+    const t = useTranslations("accountMenu");
     const containerRef = useRef<HTMLDivElement>(null);
     const pathname = usePathname();
     // daidai横丁のページか。カートとお気に入りのチップと、横丁の項目と、オンボーディングは、ここだけ
@@ -215,7 +217,7 @@ export default function DaidaiYokochoMenu() {
             <div className={merged ? "flex items-center" : "relative"}>
                     {/* お気に入り・カート・アカウントを1つのバーにする（モバイルは縦、PCは横）。お気に入りとカートは、ログイン中だけ */}
                     <nav
-                        aria-label="アカウント"
+                        aria-label={t("account")}
                         className={
                             merged
                                 ? "flex flex-row items-center"
@@ -226,12 +228,12 @@ export default function DaidaiYokochoMenu() {
                         <div id={ACCOUNT_CHIPS_SLOT_ID} className="contents" />
                         <button
                             onClick={() => setOpen((o) => !o)}
-                            aria-label="アカウント設定を開く"
+                            aria-label={t("openSettings")}
                             aria-expanded={open}
                             className={`relative ${quickIconClass} ${merged ? "rounded-full" : ""}`}
                         >
                             {unreadLabel && (
-                                <span aria-label="未読のお知らせが有ります" className="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-red-500 border border-glass-edge" />
+                                <span aria-label={t("unread")} className="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-red-500 border border-glass-edge" />
                             )}
                             {!displayProfile && !hintValid && profileLoading ? (
                                 <Skeleton className="w-9 h-9 rounded-full" />
@@ -284,7 +286,7 @@ export default function DaidaiYokochoMenu() {
                                             ) : (
                                                 <>
                                                     <p className="font-bold text-on-surface truncate">
-                                                        {(displayProfile ? displayProfile.nickname : hintValid ? hint.nickname : null) ?? user.displayName ?? "DaiDaiアカウント"}
+                                                        {(displayProfile ? displayProfile.nickname : hintValid ? hint.nickname : null) ?? user.displayName ?? t("defaultName")}
                                                     </p>
                                                     {displayProfile?.rhingSeed && (
                                                         <p className="text-xs text-outline truncate">@{displayProfile.rhingSeed}</p>
@@ -302,7 +304,7 @@ export default function DaidaiYokochoMenu() {
                                         }}
                                         className="flex flex-col gap-3 px-1"
                                     >
-                                        <p className="text-sm text-on-surface-variant">認証アプリの6桁コードを入力してください</p>
+                                        <p className="text-sm text-on-surface-variant">{t("totpPrompt")}</p>
                                         <input
                                             value={code}
                                             onChange={(e) => handleCodeChange(e.target.value)}
@@ -321,20 +323,20 @@ export default function DaidaiYokochoMenu() {
                                                 onClick={cancelMfa}
                                                 className="flex-1 px-4 py-2 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition text-sm"
                                             >
-                                                キャンセル
+                                                {t("cancel")}
                                             </button>
                                             <button
                                                 type="submit"
                                                 disabled={submitting || !code.trim()}
                                                 className="flex-1 bg-primary text-on-primary px-4 py-2 rounded-full hover:bg-primary/90 transition shadow disabled:opacity-50 text-sm"
                                             >
-                                                {submitting ? "確認中..." : "確認"}
+                                                {submitting ? t("verifying") : t("verify")}
                                             </button>
                                         </div>
                                     </form>
                                 ) : (
                                     <div className="flex flex-col items-center gap-3">
-                                        <p className="text-xs text-on-surface-subtle">ログイン</p>
+                                        <p className="text-xs text-on-surface-subtle">{t("signIn")}</p>
                                         <GoogleSignInButton mode={mode} redirecting={redirecting} onRedirect={startGoogleRedirect} containerRef={buttonContainerRef} />
                                         <div className="w-full border-t border-outline-variant/70" />
                                         <button
@@ -346,7 +348,7 @@ export default function DaidaiYokochoMenu() {
                                             className="flex items-center justify-center gap-2 w-full px-4 py-2 rounded-full border border-outline/50 text-sm text-on-surface-variant hover:bg-surface-container-lowest/70 transition-colors"
                                         >
                                             <KeyRound className="w-4 h-4" />
-                                            パスキーでログイン
+                                            {t("passkeySignIn")}
                                         </button>
                                         <button
                                             type="button"
@@ -361,7 +363,7 @@ export default function DaidaiYokochoMenu() {
                                             }}
                                             className="text-xs text-on-surface-subtle hover:text-on-surface transition-colors disabled:opacity-50"
                                         >
-                                            {registeringPasskey ? "作成中..." : "Rhing Seedでアカウントを作成"}
+                                            {registeringPasskey ? t("creating") : t("createWithSeed")}
                                         </button>
                                         <button
                                             type="button"
@@ -371,7 +373,7 @@ export default function DaidaiYokochoMenu() {
                                             }}
                                             className="text-xs text-on-surface-subtle hover:text-on-surface transition-colors"
                                         >
-                                            パスキーが使えない場合
+                                            {t("passkeyUnavailable")}
                                         </button>
                                         {passkeyRegisterError && (
                                             <p className="text-xs text-red-600 dark:text-red-400">{passkeyRegisterError}</p>
@@ -385,7 +387,7 @@ export default function DaidaiYokochoMenu() {
                                 <div className="flex flex-col gap-0.5 border-t border-outline-variant/70 pt-2">
                                     <Link href="/daidai-yokocho/notices" onClick={close} className={menuItemClass}>
                                         <Bell className="w-4 h-4 shrink-0" />
-                                        <span className="flex-1">お知らせ</span>
+                                        <span className="flex-1">{t("notices")}</span>
                                         {unreadLabel && (
                                             <span className="min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
                                                 {unreadLabel}
@@ -396,15 +398,15 @@ export default function DaidaiYokochoMenu() {
                                         <>
                                         <Link href="/daidai-yokocho/owned" onClick={close} className={menuItemClass}>
                                             <PackageCheck className="w-4 h-4 shrink-0" />
-                                            購入済み
+                                            {t("owned")}
                                         </Link>
                                         <Link href="/daidai-yokocho/follows" onClick={close} className={menuItemClass}>
                                             <Users className="w-4 h-4 shrink-0" />
-                                            フォロー中のクリエイター
+                                            {t("follows")}
                                         </Link>
                                         <Link href="/daidai-yokocho/cart" onClick={close} className={menuItemClass}>
                                             <ShoppingCart className="w-4 h-4 shrink-0" />
-                                            <span className="flex-1">カート</span>
+                                            <span className="flex-1">{t("cart")}</span>
                                             {cartCount > 0 && (
                                                 <span className="min-w-5 h-5 px-1 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center">
                                                     {cartCount}
@@ -413,7 +415,7 @@ export default function DaidaiYokochoMenu() {
                                         </Link>
                                         <Link href="/daidai-yokocho/favorites" onClick={close} className={menuItemClass}>
                                             <Heart className="w-4 h-4 shrink-0" />
-                                            <span className="flex-1">お気に入り</span>
+                                            <span className="flex-1">{t("favorites")}</span>
                                             {favoriteCount > 0 && (
                                                 <span className="min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center">
                                                     {favoriteCount}
@@ -422,13 +424,13 @@ export default function DaidaiYokochoMenu() {
                                         </Link>
                                         <Link href="/daidai-yokocho/creator" onClick={close} className={menuItemClass}>
                                             <PenTool className="w-4 h-4 shrink-0" />
-                                            作成と管理
+                                            {t("creatorStudio")}
                                         </Link>
                                         </>
                                     ) : (
                                         <Link href="/daidai-yokocho" onClick={close} className={menuItemClass}>
                                             <Store className="w-4 h-4 shrink-0" />
-                                            daidai横丁へ
+                                            {t("toYokocho")}
                                         </Link>
                                     )}
                                     <button
@@ -439,7 +441,7 @@ export default function DaidaiYokochoMenu() {
                                         className={menuItemClass}
                                     >
                                         <LogOut className="w-4 h-4 shrink-0" />
-                                        ログアウト
+                                        {t("signOut")}
                                     </button>
                                     <button
                                         onClick={() => {
@@ -449,7 +451,7 @@ export default function DaidaiYokochoMenu() {
                                         className={`${menuItemClass} text-red-600 dark:text-red-400 hover:text-red-700`}
                                     >
                                         <Trash2 className="w-4 h-4 shrink-0" />
-                                        アカウント削除
+                                        {t("deleteSeed")}
                                     </button>
                                 </div>
                             )}

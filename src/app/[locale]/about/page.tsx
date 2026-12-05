@@ -1,34 +1,39 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { localizedMetadata } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 
-export const metadata: Metadata = {
-    title: "団体概要・理念 | Rhing",
-    description: "Rhingの団体概要と、名前に込められた理念について",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "about" });
+    return { title: t("metaTitle"), description: t("metaDescription"), ...localizedMetadata(locale, "/about") };
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+    const t = await getTranslations("about");
+    const locale = await getLocale();
     return (
         <div className="container mx-auto px-6 pb-24 max-w-4xl">
             {/* ページタイトル */}
             <div className="mb-16 relative flex flex-col items-center justify-center text-center md:min-h-40 lg:min-h-48">
                 <h1 className="text-4xl md:text-5xl font-bold tracking-widest text-on-surface mb-4">ABOUT</h1>
-                <p className="text-on-surface-subtle tracking-wider text-sm">団体概要・理念</p>
+                <p className="text-on-surface-subtle tracking-wider text-sm">{t("pageTitle")}</p>
             </div>
 
             {/* 団体理念セクション */}
             <section className="mb-24">
                 <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     PHILOSOPHY
-                    <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">理念</span>
+                    <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("philosophy")}</span>
                 </h2>
 
                 <div className="bg-surface-container p-8 md:p-14 rounded-m3-lg">
                     <h3 className="text-xl md:text-2xl font-bold mb-8 text-on-surface tracking-wide border-l-4 border-on-surface pl-4">
-                        【団体名の由来について】
+                        {t("originTitle")}
                     </h3>
                     <p className="text-on-surface-variant leading-loose text-lg md:text-xl font-medium">
-                        Rhingという名前は、代表者の故郷である長野県飯田市の「林檎（りんご）」と、人と人を結ぶ「輪（リング）」に由来しています。<br className="hidden md:block mt-6" />
-                        我々は、飯田の地で代々受け継がれてきた「結」の精神をデジタル社会に実現することを目指しています。
+                        {t("origin1")}<br className="hidden md:block mt-6" />
+                        {t("origin2")}
                     </p>
                 </div>
             </section>
@@ -37,28 +42,28 @@ export default function AboutPage() {
             <section>
                 <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     PROFILE
-                    <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">概要</span>
+                    <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("profile")}</span>
                 </h2>
 
                 <div className="w-full">
                     <dl className="divide-y divide-outline-variant border-b border-outline-variant">
                         {/* 団体名 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">団体名</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.name")}</dt>
                             <dd className="text-on-surface-variant">Rhing</dd>
                         </div>
 
                         {/* 設立 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">設立</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.founded")}</dt>
                             <dd className="text-on-surface-variant">2026/2/20</dd> {/* ← 実際の設立日に書き換えてください */}
                         </div>
 
                         {/* 代表者 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">代表者</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.representative")}</dt>
                             <dd className="text-on-surface-variant flex items-center gap-3">
-                                畑中 新 {/* ← 実際の代表者名に書き換えてください */}
+                                {t("representativeName")}
                                 <a
                                     href="https://github.com/arag616"
                                     aria-label="GitHub"
@@ -93,20 +98,20 @@ export default function AboutPage() {
 
                         {/* 事業内容 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">事業内容</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.business")}</dt>
                             <dd className="text-on-surface-variant">
                                 <ul className="list-none space-y-3">
                                     <li className="flex items-start">
                                         <span className="mr-2 text-outline">■</span>
-                                        アプリ開発
+                                        {t("biz1")}
                                     </li>
                                     <li className="flex items-start">
                                         <span className="mr-2 text-outline">■</span>
-                                        コミュニティ運営
+                                        {t("biz2")}
                                     </li>
                                     <li className="flex items-start">
                                         <span className="mr-2 text-outline">■</span>
-                                        ユーザーサポート
+                                        {t("biz3")}
                                     </li>
                                 </ul>
                             </dd>
@@ -119,85 +124,96 @@ export default function AboutPage() {
             <section id="tokushoho" className="mt-24">
                 <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     LEGAL NOTICE
-                    <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">特定商取引法に基づく表記</span>
+                    <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("legalNotice")}</span>
                 </h2>
+
+                {locale !== "ja" && (
+                    <p className="mb-6 text-sm text-on-surface-subtle leading-relaxed">{t("legalTranslationNote")}</p>
+                )}
 
                 <div className="w-full">
                     <dl className="divide-y divide-outline-variant border-b border-outline-variant">
                         {/* 販売事業者 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">販売事業者</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.seller")}</dt>
                             <dd className="text-on-surface-variant">Rhing</dd>
                         </div>
 
                         {/* 運営統括責任者 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">運営統括責任者</dt>
-                            <dd className="text-on-surface-variant">畑中 新</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.manager")}</dt>
+                            <dd className="text-on-surface-variant">{t("representativeName")}</dd>
                         </div>
 
                         {/* 所在地 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">所在地</dt>
-                            <dd className="text-on-surface-variant">請求がございましたら、遅滞なく開示いたします</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.address")}</dt>
+                            <dd className="text-on-surface-variant">{t("onRequest")}</dd>
                         </div>
 
                         {/* 電話番号 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">電話番号</dt>
-                            <dd className="text-on-surface-variant">請求がございましたら、遅滞なく開示いたします</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.phone")}</dt>
+                            <dd className="text-on-surface-variant">{t("onRequest")}</dd>
                         </div>
 
                         {/* お問い合わせ */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">お問い合わせ</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.contact")}</dt>
                             <dd className="text-on-surface-variant">
-                                <Link href="/contact?type=user" className="underline hover:text-on-surface transition-colors">
-                                    お問い合わせフォーム
-                                </Link>
-                                よりご連絡ください
+                                {t.rich("contactBody", {
+                                    form: (chunks) => (
+                                        <Link href="/contact?type=user" className="underline hover:text-on-surface transition-colors">
+                                            {chunks}
+                                        </Link>
+                                    ),
+                                })}
                             </dd>
                         </div>
 
                         {/* 販売価格 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">販売価格</dt>
-                            <dd className="text-on-surface-variant">各商品ページに記載の価格（寄付の場合は、寄付ページでご自身が入力した金額）</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.price")}</dt>
+                            <dd className="text-on-surface-variant">{t("priceBody")}</dd>
                         </div>
 
                         {/* 商品代金以外の必要料金 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">商品代金以外の必要料金</dt>
-                            <dd className="text-on-surface-variant">別途手数料が発生する場合は各商品ページに明記します。ビットコインでの寄付の場合、ネットワーク手数料はお支払いになる方の負担です</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.extraFees")}</dt>
+                            <dd className="text-on-surface-variant">{t("extraFeesBody")}</dd>
                         </div>
 
                         {/* 支払方法 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">支払方法</dt>
-                            <dd className="text-on-surface-variant">商品の購入: クレジットカード決済<br />寄付: クレジットカード・デビットカード・Apple Pay・Google Pay・PayPay・ビットコイン</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.paymentMethod")}</dt>
+                            <dd className="text-on-surface-variant">{t("paymentMethodPurchase")}<br />{t("paymentMethodDonation")}</dd>
                         </div>
 
                         {/* 支払時期 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">支払時期</dt>
-                            <dd className="text-on-surface-variant">決済完了時</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.paymentTiming")}</dt>
+                            <dd className="text-on-surface-variant">{t("paymentTimingBody")}</dd>
                         </div>
 
                         {/* 引渡時期 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">引渡時期</dt>
-                            <dd className="text-on-surface-variant">決済完了後、直ちにご利用いただけます</dd>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.delivery")}</dt>
+                            <dd className="text-on-surface-variant">{t("deliveryBody")}</dd>
                         </div>
 
                         {/* 返品・キャンセル */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
-                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">返品・キャンセル</dt>
+                            <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.returns")}</dt>
                             <dd className="text-on-surface-variant">
-                                デジタルコンテンツの性質上、購入後の返品・キャンセルはお受けできません。寄付についても、お支払い後の返金・キャンセルはできません。
-                                但し、法律上認められる場合（18歳未満の方が保護者の同意なく購入した場合の取消等）を除きます。
-                                取消のご相談や不具合が有る場合は、<Link href="/contact?type=user" className="underline hover:text-on-surface transition-colors">
-                                    お問い合わせフォーム
-                                </Link>よりご連絡ください
+                                {t("returnsBody1")}
+                                {t("returnsBody2")}
+                                {t.rich("returnsBody3", {
+                                    form: (chunks) => (
+                                        <Link href="/contact?type=user" className="underline hover:text-on-surface transition-colors">
+                                            {chunks}
+                                        </Link>
+                                    ),
+                                })}
                             </dd>
                         </div>
                     </dl>

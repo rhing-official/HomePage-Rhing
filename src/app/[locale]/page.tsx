@@ -1,5 +1,8 @@
 import { linkTarget } from "@/lib/externalLink";
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { localizedMetadata } from "@/i18n/alternates";
 import HeroFloatingSection from "@/components/HeroFloatingSection";
 import { newsList } from "@/data/newsData";
 import Button from "@/components/ui/Button";
@@ -15,23 +18,29 @@ import { PackGridSkeleton } from "@/components/Skeleton";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    return localizedMetadata(locale, "");
+}
+
 // 導線カード用
 const menuCards = [
-    { title: "団体概要・理念", en: "ABOUT", href: "/about", desc: "理念と組織について" },
-    { title: "サービス紹介", en: "SERVICES", href: "/services", desc: "アプリケーション等" },
-    { title: "寄付・支援", en: "DONATE", href: "/donate", desc: "活動を支援する" },
-    { title: "収支報告", en: "FINANCIAL", href: "/financial", desc: "収支を閲覧する" },
-];
+    { key: "about", en: "ABOUT", href: "/about" },
+    { key: "services", en: "SERVICES", href: "/services" },
+    { key: "donate", en: "DONATE", href: "/donate" },
+    { key: "financial", en: "FINANCIAL", href: "/financial" },
+] as const;
 
 // 「人気のぺったんと意匠」の見出し（取得中の枠と、取得後で共通）
-function TrendingHeader() {
+async function TrendingHeader() {
+    const t = await getTranslations("home");
     return (
         <div className="flex flex-col items-center mb-16">
             <p className="text-sm font-bold text-outline tracking-[0.2em] mb-2 uppercase">DAIDAI YOKOCHO</p>
-            <h2 className="text-3xl font-bold tracking-widest text-on-surface mb-8">daidai横丁</h2>
+            <h2 className="text-3xl font-bold tracking-widest text-on-surface mb-8">{t("yokocho")}</h2>
 
             <Button href="/daidai-yokocho" variant="glass">
-                全て見る →
+                {t("seeAll")}
             </Button>
         </div>
     );
@@ -54,7 +63,8 @@ async function TrendingSection() {
     );
 }
 
-export default function Home() {
+export default async function Home() {
+    const t = await getTranslations("home");
     return (
         <div className="w-full">
             {/* ヒーローエリア */}
@@ -64,7 +74,7 @@ export default function Home() {
             <section className="container mx-auto px-4 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
                     {menuCards.map((card) => (
-                        <CtaCard key={card.href} href={card.href} label={card.en} title={card.title} caption={card.desc} heading="h2" compact />
+                        <CtaCard key={card.href} href={card.href} label={card.en} title={t(`cards.${card.key}.title`)} caption={t(`cards.${card.key}.desc`)} heading="h2" compact />
                     ))}
                 </div>
             </section>
@@ -85,15 +95,15 @@ export default function Home() {
                 {/* 見出しと「全てのニュース」ボタン */}
                 <div className="flex flex-col items-center mb-16">
                     <p className="text-sm font-bold text-outline tracking-[0.2em] mb-2 uppercase">NEWS</p>
-                    <h2 className="text-3xl font-bold tracking-widest text-on-surface mb-8">最新情報</h2>
+                    <h2 className="text-3xl font-bold tracking-widest text-on-surface mb-8">{t("news")}</h2>
 
                     <Button href="https://note.com/rhing_official/all" variant="glass">
-                        全てのニュース →
+                        {t("allNews")}
                     </Button>
                 </div>
 
                 {/* カルーセル（6つまで表示） */}
-                <Carousel label="最新情報" gap="10" slideClassName="basis-full sm:basis-1/2 lg:basis-1/3">
+                <Carousel label={t("news")} gap="10" slideClassName="basis-full sm:basis-1/2 lg:basis-1/3">
                     {newsList.slice(0, 6).map((news) => (
                         <a
                             href={news.url}

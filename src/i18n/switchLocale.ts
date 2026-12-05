@@ -11,15 +11,19 @@ export function resolveLocaleSwitch(): void {
     requestAnimationFrame(() => resolve());
 }
 
-// 言語を切り替える時に、右のドロワーが開いていたか。画面が切り替わると、ヘッダーも作り直され、状態が消えるので、
-// 開いていたなら、新しいヘッダーが、開いたまま始まる（Header.tsx）。ドロワーは、言語の切り替えでは、収納しない
-let keepDrawerOpen = false;
+// 右のドロワーが、今、開いているか。ヘッダーが、開閉のたびに報告する。
+// 言語の切り替えで画面が切り替わると、ヘッダーも作り直され、状態が消える。新しいヘッダーは、
+// 作り直された時点で、ドロワーが開いていたなら、開いたまま始まる（Header.tsx）。ドロワーは、言語の切り替えでは、収納しない。
+// 押した瞬間に覚えると、画面が消える間に収納された時に、閉じたはずのドロワーが、開いて現れてしまう
+let drawerOpenNow = false;
 
-/** 作り直された後のヘッダーが、一度だけ呼ぶ。切り替えの時にドロワーが開いていたら true */
+export function reportDrawerOpen(open: boolean): void {
+    drawerOpenNow = open;
+}
+
+/** 作り直された後のヘッダーが、一度だけ呼ぶ。言語の切り替えの最中で、直前までドロワーが開いていたら true */
 export function takeKeepDrawerOpen(): boolean {
-    const v = keepDrawerOpen;
-    keepDrawerOpen = false;
-    return v;
+    return switching && drawerOpenNow;
 }
 
 type Replace = (href: string, options: { locale: Locale; scroll?: boolean }) => void;
@@ -63,7 +67,6 @@ export function switchLocale(replace: Replace, pathname: string, locale: Locale)
     if (switching) return; // 切り替え中は、重ねて始めない
     const href = `${pathname}${window.location.search}${window.location.hash}`;
     savedScrollY = window.scrollY;
-    keepDrawerOpen = document.querySelector("nav[data-drawer]") !== null;
 
     switching = true;
     leaving = true;

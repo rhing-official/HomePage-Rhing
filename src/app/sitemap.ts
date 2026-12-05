@@ -28,8 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ]
 
     // 英語・仏語の本文を訳し終えたページだけ、言語別のURLを載せる。未訳のページは、/en・/fr でも日本語の本文が出るため、
-    // 載せると、同じ内容の重複として検索エンジンに見られる。訳したら、ここへパスを足す（段階1の進行に合わせる）
-    const translatedPaths = new Set<string>([])
+    // 載せると、同じ内容の重複として検索エンジンに見られる。訳したら、ここへパスを足す。各ページの generateMetadata の localizedMetadata（i18n/alternates.ts）と、同じパスの組にする
+    const translatedPaths = new Set<string>(['', '/about', '/contact'])
 
     // 日本語は接頭辞なし、他の言語は /en・/fr を付ける。全ての言語のURLを、互いの代替として示す（hreflang）
     const urlFor = (locale: string, path: string) =>

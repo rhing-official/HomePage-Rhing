@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { takeKeepDrawerOpen } from "@/i18n/switchLocale";
+import { reportDrawerOpen, takeKeepDrawerOpen } from "@/i18n/switchLocale";
 import { motion, AnimatePresence, animate, useMotionValue } from "framer-motion";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageMenu from "@/components/LanguageMenu";
@@ -12,13 +12,14 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/Skeleton";
 import { HEADER_BAR_SLOT_ID, usePhonePortrait } from "@/lib/usePhonePortrait";
 
-const navItems = [
+// labelKey が有る項目は、言語ごとに表記が変わる（辞書 header.nav）。無い項目は、全ての言語で同じ表記
+const navItems: { href: string; label: string; labelKey?: "yokocho" }[] = [
     { href: "/", label: "TOP" },
     { href: "/about", label: "ABOUT" },
     { href: "/services", label: "SERVICES" },
     { href: "/donate", label: "DONATE" },
     { href: "/financial", label: "FINANCIAL" },
-    { href: "/daidai-yokocho", label: "daidai横丁" },
+    { href: "/daidai-yokocho", label: "daidai横丁", labelKey: "yokocho" },
     { href: "https://note.com/rhing_official/all", label: "NEWS" },
 ];
 
@@ -26,9 +27,10 @@ const navItems = [
 // この時は、右上のハンバーガー・ドロワー・左上のロゴは出さず、ロゴもここに入れる。
 function FoldSideMenu() {
     const pathname = usePathname();
+    const t = useTranslations("header");
     return (
         <nav
-            aria-label="サイドメニュー"
+            aria-label={t("sideMenu")}
             className="hidden fold:flex fixed top-0 left-0 z-50 h-full w-[var(--fold-menu-width)] flex-col gap-2 overflow-y-auto bg-surface/80 backdrop-blur-md border-r border-outline-variant/60 shadow-elevation-3 px-4 py-8"
         >
             <Link href="/" className="mb-6 block px-2">
@@ -45,7 +47,7 @@ function FoldSideMenu() {
                             current ? "bg-primary-container text-on-primary-container" : "text-on-surface hover:bg-primary-container/60 hover:text-primary"
                         }`}
                     >
-                        {item.label}
+                        {item.labelKey ? t(`nav.${item.labelKey}`) : item.label}
                     </Link>
                 );
             })}
@@ -281,6 +283,18 @@ export default function Header() {
         setIsOpen(true);
     };
 
+    // 開閉を、言語の切り替えの仕組みへ報告する（作り直された時に、開いたまま始めるかの判断に使う）
+    useEffect(() => {
+        reportDrawerOpen(isOpen);
+    }, [isOpen]);
+
+    // このヘッダーが消える時（言語の切り替えで作り直される時など）、傾きを解くタイマーを止める。
+    // 残すと、作り直された後に走り、新しいヘッダーが付け直した傾きを消してしまう
+    useEffect(() => {
+        const state = recedeRef.current;
+        return () => window.clearTimeout(state.timer);
+    }, []);
+
     // 作り直されて、開いたまま始まった時は、ページを傾ける動きも、付け直す。画面が切り替わる時に、`<html>` の data-recede などは、React に消される。
     // 描画の前に行い、傾いていないページが、一瞬見えないようにする
     useLayoutEffect(() => {
@@ -406,7 +420,7 @@ export default function Header() {
         let velocity = 0; // 右向きが正
         let lastX = DRAWER_WIDTH; // 指が決めた、最後のドロワーの位置。離した時の判断は、アニメーションが書き換え得る drawerX ではなく、これで行う
         const hamburgerVisible = () =>
-            (document.querySelector<HTMLElement>('button[aria-label^="メニューを"]')?.getClientRects().length ?? 0) > 0;
+            (document.querySelector<HTMLElement>("button[data-menu-toggle]")?.getClientRects().length ?? 0) > 0;
         // 指の動いた量だけ、ドロワーも動く（指を置いた位置に関わらず、最初は、隠れた位置から始まる）
         const fingerToX = (clientX: number) => Math.min(Math.max(baseXRef.current + (clientX - (start?.x ?? clientX)), 0), DRAWER_WIDTH);
         // 横の操作を持つ場所か。data-no-drawer-swipe の付いた要素、ダイアログ、入力部品、横にスクロールできる要素の中
@@ -514,7 +528,7 @@ export default function Header() {
         const html = document.documentElement;
         const vv = window.visualViewport;
         const update = () => {
-            const visible = (document.querySelector<HTMLElement>('button[aria-label^="メニューを"]')?.getClientRects().length ?? 0) > 0;
+            const visible = (document.querySelector<HTMLElement>("button[data-menu-toggle]")?.getClientRects().length ?? 0) > 0;
             const zoomed = (vv?.scale ?? 1) > 1.01;
             html.style.touchAction = visible && !zoomed ? "pan-y pinch-zoom" : "";
         };
@@ -659,7 +673,8 @@ export default function Header() {
                     </div>
                     <span aria-hidden className="block h-6 w-px bg-outline/80" />
                     <button
-                        aria-label={isOpen ? "メニューを閉じる" : "メニューを開く"}
+                        aria-label={isOpen ? tHeader("menuClose") : tHeader("menuOpen")}
+                        data-menu-toggle // ハンバーガーの目印。表示の文言は言語で変わるので、文言では探さない
                         className="flex h-12 w-12 items-center justify-center rounded-full hover:bg-surface-container-lowest/90 transition-colors duration-300 ease-m3-standard"
                         onClick={isOpen ? closeDrawer : openDrawer}
                     >
@@ -741,7 +756,7 @@ export default function Header() {
                                             selected={selected === item.href}
                                             onSelect={() => selectItem(item.href)}
                                         >
-                                            {item.label}
+                                            {item.labelKey ? tHeader(`nav.${item.labelKey}`) : item.label}
                                         </DrawerLink>
                                     </motion.div>
                                 ))}
