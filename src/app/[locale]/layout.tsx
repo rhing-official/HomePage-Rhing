@@ -1,7 +1,8 @@
 import Script from "next/script";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 import LocaleChangeWatcher from "@/components/LocaleChangeWatcher";
 import { Kiwi_Maru } from "next/font/google";
@@ -28,12 +29,19 @@ const kiwiMaru = Kiwi_Maru({
     display: "swap",
 });
 
-// 🌟 メタデータ設定（すでにご自身でカスタマイズされている場合はそのままで大丈夫です）
-export const metadata = {
-    title: "Rhing",
-    description: "Rhing Web",
-    openGraph: { siteName: "Rhing" },
-};
+// リンクのプレビュー（DaiDai・Discord・SNS）に出る、サイト全体の題と説明。画像は、同じ階層の opengraph-image と twitter-image が足す
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "site" });
+    const description = t("description");
+    return {
+        metadataBase: new URL("https://rhing.jp"),
+        title: "Rhing",
+        description,
+        openGraph: { siteName: "Rhing", title: "Rhing", description, type: "website" },
+        twitter: { card: "summary_large_image", title: "Rhing", description },
+    };
+}
 
 // ダークモードに対応している印。ブラウザの組み込みの部品と、Dark Readerなどの拡張が、二重に変換しないための手掛かりになる
 export const viewport = { colorScheme: "light dark" };

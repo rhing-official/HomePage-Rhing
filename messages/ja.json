@@ -1,4 +1,7 @@
 {
+  "site": {
+    "description": "プライバシーを守るメッセージアプリ DaiDai を作る、Rhing の公式サイト。広告は無く、電話番号やメールアドレスの入力も要りません。"
+  },
   "footer": {
     "contact": "お問い合わせ",
     "contactUser": "ユーザー",

@@ -28,6 +28,8 @@ export function localizedMetadata(locale: string, path: string): Pick<Metadata, 
         },
         openGraph: {
             siteName: "Rhing",
+            type: "website",
+            url: localizedUrl(locale, path),
             locale: OG_LOCALES[locale] ?? OG_LOCALES.ja,
             alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALES[l]),
         },

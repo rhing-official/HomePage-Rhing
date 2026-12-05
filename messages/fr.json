@@ -1,4 +1,7 @@
 {
+  "site": {
+    "description": "Le site officiel de Rhing, créateur de DaiDai, une messagerie qui protège la vie privée. Sans publicité, sans numéro de téléphone ni adresse e-mail à saisir."
+  },
   "footer": {
     "contact": "Contact",
     "contactUser": "Utilisateurs",

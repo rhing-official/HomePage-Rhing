@@ -1,4 +1,7 @@
 {
+  "site": {
+    "description": "The official site of Rhing, maker of DaiDai, a privacy-first messaging app. No ads, and no phone number or email address to enter."
+  },
   "footer": {
     "contact": "Contact",
     "contactUser": "Users",

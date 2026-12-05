@@ -21,4 +21,9 @@ describe("localizedMetadata", () => {
             "x-default": "https://rhing.jp/contact",
         });
     });
+
+    it("リンクのプレビュー用に、og:url と og:type を、言語ごとに出す", () => {
+        const m = localizedMetadata("en", "/about");
+        expect(m.openGraph).toMatchObject({ type: "website", url: "https://rhing.jp/en/about", locale: "en_US" });
+    });
 });
