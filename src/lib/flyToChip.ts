@@ -55,8 +55,18 @@ const SHAPES: Record<FlyTarget, { body: string; color: string; fill: string }> =
     },
 };
 
+// カートの色は、アクセントカラーに合わせる（--color-primary系。無ければ、元の青）
+function themed(name: string, fallback: string): string {
+    if (typeof document === "undefined") return fallback;
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+}
+
 function shape(solid: boolean, target: FlyTarget) {
-    const { body, color, fill } = SHAPES[target];
+    const base = SHAPES[target];
+    const { body } = base;
+    const color = target === "cart" ? themed("--color-primary", base.color) : base.color;
+    const fill = target === "cart" ? themed("--color-primary-container", base.fill) : base.fill;
     const el = document.createElement("div");
     el.setAttribute("aria-hidden", "true");
     Object.assign(el.style, {

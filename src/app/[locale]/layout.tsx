@@ -12,6 +12,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop"; // 🌟 復活
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { ACCENT_INIT_SCRIPT } from "@/lib/accentTheme";
+import AccentSync from "@/components/AccentSync";
 import { EMBED_INIT_SCRIPT } from "@/lib/embed";
 import EmbedAuth from "@/components/EmbedAuth";
 import EmbedChrome from "@/components/EmbedChrome";
@@ -80,6 +82,8 @@ export default async function RootLayout({
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
                 {/* アプリ内のWebView（?embed=1）の時に、描画の前に`data-embed`を付け、アプリの明るさに合わせる。THEME_INIT_SCRIPTの後に置く */}
                 <script dangerouslySetInnerHTML={{ __html: EMBED_INIT_SCRIPT }} />
+                {/* アクセントカラーで、青を置き換える。アプリ内ならURLで渡された色、そうでなければ、ログイン中の本人の覚えてある色（無ければ青のまま）。EMBED_INIT_SCRIPTの後に置く */}
+                <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT }} />
             </head>
             {/* 
               🌟 修正ポイント: 
@@ -108,6 +112,7 @@ export default async function RootLayout({
                     <AccountMenuLoader />
                 </div>
                 <EmbedAuth />
+                <AccentSync />
                 <EmbedChrome />
 
                 {/* メインコンテンツエリア */}
