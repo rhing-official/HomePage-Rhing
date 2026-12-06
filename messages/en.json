@@ -1892,7 +1892,7 @@
     "s001": "Representative of the pack (selected)",
     "s002": "Make it the representative",
     "s003": "No role",
-    "hint": "PNG, WebP, JPEG and GIF / longest side {side}px or less (SVG is not supported) / up to {mb}MB each. Click an image to see it enlarged",
+    "hint": "PNG, WebP, JPEG, GIF. Up to {side}px on the long side (SVG is exempt) and {mb} MB each. Large still images are shrunk automatically. Animated images cannot be shrunk, so choose one that fits. Click an image to enlarge it.",
     "zoom": "Show {name} enlarged",
     "remove": "Remove {name}"
   },
@@ -2112,6 +2112,8 @@
     "m001": "Only PNG, WebP, JPEG, GIF and SVG can be used",
     "m002": "Please keep the file size to {v1}MB or less",
     "m003": "Please keep the longest side to {STICKER_MAX_SIDE_PX}px or less ({width}×{height}px)",
-    "m004": "This image cannot be loaded"
+    "m004": "This image cannot be loaded",
+    "m005": "Animated images cannot be shrunk. Choose one that is {v1} MB or less and {v2}px or less on the long side.",
+    "m006": "The file must be {v1} MB or less."
   }
 }

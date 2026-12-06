@@ -82,11 +82,12 @@ export default function ScrollToTop() {
                 if (performance.now() - jumpedAtRef.current < 600) return;
                 scrollToTop(false);
             }}
-            className={`absolute bottom-8 right-8 p-4 bg-on-surface text-surface rounded-full shadow-lg transition-all duration-300 hover:bg-on-surface-variant ${isVisible ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-10 pointer-events-none"
+            className={`absolute bottom-8 right-8 p-4 bg-on-surface text-surface group rounded-full shadow-lg transition-all duration-300 ${isVisible ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-10 pointer-events-none"
                 }`}
             aria-label="ページトップへ戻る"
         >
-            <ArrowUp className="w-6 h-6" />
+            {/* ホバーで、矢印だけをアクセントカラーにする。ボタンの背景は、ホバーで変えない（変えると、全体の色が変わって見える）。背景（ライトは濃い紺、ダークは明るい灰）の上で読める、--color-primary-container を使う（アクセントを設定した時は、この変数も置き換わる。lib/accentTheme.ts） */}
+            <ArrowUp className="w-6 h-6 transition-colors duration-300 group-hover:text-primary-container" />
         </button>
     );
 }

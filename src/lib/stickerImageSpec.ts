@@ -1,4 +1,5 @@
 import { msg } from "@/i18n/libMessages";
+import { STICKER_MAX_INPUT_BYTES, compressStickerImage, isAnimatedImage } from "@/lib/stickerImageCompress";
 // ぺったん画像の規格。重い画像を防ぐため、アップロード前に画面で検査する。
 export const STICKER_MAX_SIDE_PX = 512;
 export const STICKER_MAX_BYTES = 2 * 1024 * 1024;
@@ -61,19 +62,42 @@ export function sanitizeSvg(source: string): string | null {
     return new XMLSerializer().serializeToString(doc);
 }
 
-// 検査に通ったファイルを、アップロードできる形にして返す（SVGはサニタイズ済みの内容に差し替える）。通らなければ理由を返す
+// 検査に通ったファイルを、アップロードできる形にして返す（SVGはサニタイズ済みの内容に差し替える）。通らなければ理由を返す。
+// 規格より大きい静止画は、断らずに、縮めてから検査する。動く画像（GIF・アニメーションのWebP・APNG）は、縮めると動かなくなるので、そのまま検査する
 export async function prepareStickerImage(file: File): Promise<{ file: File } | { error: string }> {
     const type = stickerFileType(file);
-    // 形式とサイズは、画像を読み込む前に判定できる
-    const early = checkImageSpec({ type, size: file.size, width: 0, height: 0 });
+    // 形式は、画像を読み込む前に判定できる。容量は、縮める前の画像に、別の上限を使う
+    const early = checkImageSpec({ type, size: 0, width: 0, height: 0 });
     if (early) return { error: early };
     if (type === SVG_TYPE) {
+        // SVGは縮めないので、容量も、規格のまま、ここで判定する
+        const sized = checkImageSpec({ type, size: file.size, width: 0, height: 0 });
+        if (sized) return { error: sized };
         const clean = sanitizeSvg(await file.text());
         if (!clean) return { error: msg("stickerImageSpecLib", "m004", "読み込めない画像です") };
         return { file: new File([clean], file.name, { type: SVG_TYPE }) };
     }
-    const error = await validateStickerImage(file);
-    return error ? { error } : { file };
+    if (file.size > STICKER_MAX_INPUT_BYTES) {
+        return { error: msg("stickerImageSpecLib", "m006", "ファイルサイズは{v1}MB以下にしてください", { v1: STICKER_MAX_INPUT_BYTES / 1024 / 1024 }) };
+    }
+    const head = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+    if (isAnimatedImage(head, type)) {
+        const error = await validateStickerImage(file);
+        if (error && file.size > STICKER_MAX_BYTES) {
+            return { error: msg("stickerImageSpecLib", "m005", "動く画像は縮められません。{v1}MB以下で、長辺{v2}px以下のものを選んでください", { v1: STICKER_MAX_BYTES / 1024 / 1024, v2: STICKER_MAX_SIDE_PX }) };
+        }
+        return error ? { error } : { file };
+    }
+    try {
+        const compressed = await compressStickerImage(file, type);
+        if (!compressed) {
+            return { error: msg("stickerImageSpecLib", "m002", "ファイルサイズは{v1}MB以下にしてください", { v1: STICKER_MAX_BYTES / 1024 / 1024 }) };
+        }
+        const error = await validateStickerImage(compressed);
+        return error ? { error } : { file: compressed };
+    } catch (e) {
+        return { error: e instanceof Error ? e.message : msg("stickerImageSpecLib", "m004", "読み込めない画像です") };
+    }
 }
 
 export async function validateStickerImage(file: File): Promise<string | null> {

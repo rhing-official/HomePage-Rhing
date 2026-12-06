@@ -1892,7 +1892,7 @@
     "s001": "Représentant du lot (sélectionné)",
     "s002": "En faire le représentant",
     "s003": "Aucun rôle",
-    "hint": "PNG, WebP, JPEG et GIF / grand côté de {side} px au maximum (SVG non pris en charge) / {mb} Mo au maximum chacune. Cliquez sur une image pour l’agrandir",
+    "hint": "PNG, WebP, JPEG, GIF. {side} px maximum sur le grand côté (SVG exclu) et {mb} Mo par image. Les grandes images fixes sont réduites automatiquement. Les images animées ne peuvent pas être réduites, choisissez-en une qui respecte ces limites. Cliquez sur une image pour l'agrandir.",
     "zoom": "Agrandir {name}",
     "remove": "Retirer {name}"
   },
@@ -2112,6 +2112,8 @@
     "m001": "Seuls PNG, WebP, JPEG, GIF et SVG peuvent être utilisés",
     "m002": "Veuillez limiter la taille du fichier à {v1} Mo",
     "m003": "Veuillez limiter le grand côté à {STICKER_MAX_SIDE_PX} px ({width}×{height} px)",
-    "m004": "Cette image ne peut pas être chargée"
+    "m004": "Cette image ne peut pas être chargée",
+    "m005": "Les images animées ne peuvent pas être réduites. Choisissez-en une de {v1} Mo maximum et de {v2} px maximum sur le grand côté.",
+    "m006": "Le fichier doit faire {v1} Mo maximum."
   }
 }
