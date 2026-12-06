@@ -498,6 +498,12 @@ html[data-embed] .embed-paid {
 html[data-embed] main {
     padding-top: 4.5rem !important;
 }
+/* アプリは、背景の粒子を、横丁の背面（アプリ側の層）に描く。ページの背景が不透明だと、粒子が隠れる為、
+   埋め込みの間だけ透明にする（色は、アプリ側が同じ色を敷く）。通常のブラウザで見る横丁は変わらない */
+html[data-embed],
+html[data-embed] body {
+    background: transparent !important;
+}
 /* お気に入り・カート・アカウントのバーは、埋め込みでは横並び（右からアカウント・カート・お気に入り）で、右上の端へ寄せる。
    見た目は、ホームページのヘッダーのバーに揃える（DaiDaiアプリのWebViewの差し込みと同じ内容） */
 html[data-embed] nav[aria-label="お気に入り・カート・アカウント"] {
