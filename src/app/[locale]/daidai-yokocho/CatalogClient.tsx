@@ -101,12 +101,13 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                 </div>
             </div>
 
-            {/* 説明と、結果の状態を、1行にまとめる。文は、切り替えても行の高さが変わらないよう、1行に収める */}
-            <div className="mb-6 flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                <p className="text-sm text-on-surface-subtle">
+            {/* 説明と、結果の状態を、1行にまとめる。右側のボタンは、有ったり無かったりして高さが変わるので、上揃えにする。
+                中央揃えだと、ぺったんと意匠の切り替えで、説明文が上下に動く。説明文と右側は、同じ高さ（ボタンの高さ）を取る */}
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+                <p className="flex min-h-10 items-center text-sm text-on-surface-subtle">
                     {kind === "petan" ? t("s003") : t("s004")}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2" role="status">
+                <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2" role="status">
                     {kind === "petan" ? (
                         <>
                             {(query.trim() !== "" || activeFilterCount > 0) && (

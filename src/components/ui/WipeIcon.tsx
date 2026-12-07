@@ -25,7 +25,8 @@ export default function WipeIcon({ kind, on, className }: { kind: keyof typeof I
     return (
         <span className={`relative block ${className}`}>
             <Icon className={`absolute inset-0 h-full w-full ${COLORS[kind].off}`} />
-            <Icon data-wipe={motion ?? (on ? "on" : "off")} className={`absolute inset-0 h-full w-full ${COLORS[kind].on}`} />
+            {/* 動きが終わったら、静止の状態に戻す。戻さないと、一覧を非表示にして再び表示した時（ぺったんと意匠の切り替え）に、CSSのアニメーションが最初から再生される */}
+            <Icon data-wipe={motion ?? (on ? "on" : "off")} onAnimationEnd={() => setMotion(null)} className={`absolute inset-0 h-full w-full ${COLORS[kind].on}`} />
         </span>
     );
 }
