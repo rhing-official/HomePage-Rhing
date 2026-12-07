@@ -39,6 +39,8 @@ export default function BulkAddToCartButton({ packs, label }: { packs: StickerPa
 
     const handleClick = async (e: React.MouseEvent) => {
         const button = e.currentTarget;
+        // 件数が分かる前は、何もしない。ログインの確認が済んでいないと、ログイン中でも、ログインの画面へ移ってしまう
+        if (count === null) return;
         if (!user) {
             router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
             return;
@@ -60,16 +62,18 @@ export default function BulkAddToCartButton({ packs, label }: { packs: StickerPa
         }
     };
 
-    if (count === null) return null;
-    if (count === 0 && !result) return null;
+    // 件数が分かる前も、ボタンは、ページと同時に出す。件数を待つと、ボタンが遅れて現れる。
+    // 仮の件数は、表示中の全件。未ログインなら、そのまま正しい。見た目が変わらないよう、disabled にはしない
+    const shownCount = count ?? packs.length;
+    if (shownCount === 0 && !result) return null;
 
     const failed = result?.skippedOverLimit === -1;
 
     return (
         <div className="flex flex-col items-start gap-2">
-            {count > 0 && (
-                <Button variant="tonal" onClick={handleClick} disabled={running}>
-                    {running ? t("s001") : t("runningLabel", { label, count })}
+            {shownCount > 0 && (
+                <Button variant="tonal" onClick={handleClick} disabled={running} aria-busy={count === null}>
+                    {running ? t("s001") : t("runningLabel", { label, count: shownCount })}
                 </Button>
             )}
             {result && !running && (
