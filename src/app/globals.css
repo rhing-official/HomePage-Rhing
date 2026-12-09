@@ -497,6 +497,8 @@ html[data-embed] .embed-paid {
 }
 html[data-embed] main {
     padding-top: 4.5rem !important;
+    /* アプリは横丁を下のメニューチップの裏まで広げる。末尾が隠れないよう、渡された高さを空ける */
+    padding-bottom: var(--embed-bottom-inset, 0px);
 }
 /* アプリは、背景の粒子を、横丁の背面（アプリ側の層）に描く。ページの背景が不透明だと、粒子が隠れる為、
    埋め込みの間だけ透明にする（色は、アプリ側が同じ色を敷く）。通常のブラウザで見る横丁は変わらない */
