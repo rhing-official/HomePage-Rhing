@@ -354,6 +354,8 @@ export default function ContactForm() {
                             >
                                 {status === "submitting" ? t("sending") : t("send")}
                             </button>
+                            {/* reCAPTCHAのバッジをglobals.cssで隠すので、代わりの表示が必須 */}
+                            <p className="mt-4 text-xs text-outline">{t("recaptchaNote")}</p>
                         </div>
                     </motion.form>
                 )}

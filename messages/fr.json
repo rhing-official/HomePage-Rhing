@@ -108,7 +108,8 @@
     "removeAttachment": "Retirer la pièce jointe",
     "sendError": "Une erreur s’est produite lors de l’envoi. Veuillez réessayer dans un moment.",
     "sending": "Envoi...",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "recaptchaNote": "Ce formulaire est protégé par reCAPTCHA."
   },
   "about": {
     "metaTitle": "À propos et philosophie | Rhing",
@@ -588,7 +589,7 @@
       "Numéro My Number",
       "Nom"
     ],
-    "basicNote": "Toutefois, lors d’un paiement (achat ou don), le prestataire de paiement Stripe obtient les informations nécessaires au paiement (adresse e-mail, nom du titulaire, informations de carte, etc.). Pour certaines fonctions, nous conservons aussi uniquement votre pays ou région de résidence, d’après votre propre déclaration. Voir « Informations collectées » ci-dessous pour plus de détails.",
+    "basicNote": "Toutefois, lors d’un paiement (achat ou don), le prestataire de paiement Stripe obtient les informations nécessaires au paiement (adresse e-mail, nom du titulaire, informations de carte, etc.). Si vous indiquez une adresse e-mail dans le formulaire de contact, nous la recevons pour traiter votre demande. Elle est facultative pour les utilisateurs. Pour les entreprises, l’adresse e-mail, le nom de l’entreprise et le nom de la personne à contacter sont obligatoires. Pour certaines fonctions, nous conservons aussi uniquement votre pays ou région de résidence, d’après votre propre déclaration. Voir « Informations collectées » ci-dessous pour plus de détails.",
     "collectedTitle": "Informations collectées",
     "colItem": "Élément",
     "colPurpose": "Finalité",
@@ -660,6 +661,8 @@
     "gcpData": "Messages et informations sur les utilisateurs",
     "npUse": "Traitement des dons en bitcoin",
     "npData": "Informations de paiement (adresse de l’expéditeur, montant, etc.)",
+    "recaptchaUse": "Prévention des envois indésirables via le formulaire de contact",
+    "recaptchaData": "Adresse IP, informations sur le navigateur et l’appareil, et actions effectuées sur la page",
     "rightsTitle": "Droits des utilisateurs",
     "rights1": "Demander la communication des données",
     "rights2": "Demander la rectification ou la suppression des données",

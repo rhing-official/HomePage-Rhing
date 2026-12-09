@@ -108,7 +108,8 @@
     "removeAttachment": "Remove attachment",
     "sendError": "An error occurred while sending. Please try again in a little while.",
     "sending": "Sending...",
-    "send": "Send"
+    "send": "Send",
+    "recaptchaNote": "This form is protected by reCAPTCHA."
   },
   "about": {
     "metaTitle": "About and philosophy | Rhing",
@@ -588,7 +589,7 @@
       "My Number",
       "Name"
     ],
-    "basicNote": "However, when you make a payment (a purchase or a donation), the payment processor Stripe obtains the information needed for the payment (email address, cardholder name, card information and so on). For some features, we also store only your country or region of residence, based on your own declaration. See “Information we collect” below for details.",
+    "basicNote": "However, when you make a payment (a purchase or a donation), the payment processor Stripe obtains the information needed for the payment (email address, cardholder name, card information and so on). If you enter an email address in the contact form, we receive it to handle your inquiry. It is optional for users. For businesses, the email address, company name and contact person’s name are required. For some features, we also store only your country or region of residence, based on your own declaration. See “Information we collect” below for details.",
     "collectedTitle": "Information we collect",
     "colItem": "Item",
     "colPurpose": "Purpose",
@@ -660,6 +661,8 @@
     "gcpData": "Messages and user information",
     "npUse": "Processing donations in bitcoin",
     "npData": "Payment information (sender address, amount and so on)",
+    "recaptchaUse": "Preventing spam through the contact form",
+    "recaptchaData": "IP address, browser and device information, and how the page is operated",
     "rightsTitle": "Rights of users",
     "rights1": "Requesting disclosure of data",
     "rights2": "Requesting correction or deletion of data",

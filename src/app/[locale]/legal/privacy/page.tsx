@@ -158,6 +158,11 @@ export default async function PrivacyPolicyPage() {
                                     <td className="p-4">{t("npUse")}</td>
                                     <td className="p-4 text-sm">{t("npData")}</td>
                                 </tr>
+                                <tr className="border-b border-on-surface/10 hover:bg-surface-container-lowest/50 transition-colors">
+                                    <td className="p-4 font-bold">Google reCAPTCHA</td>
+                                    <td className="p-4">{t("recaptchaUse")}</td>
+                                    <td className="p-4 text-sm">{t("recaptchaData")}</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

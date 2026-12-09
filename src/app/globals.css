@@ -560,3 +560,9 @@ html::-webkit-scrollbar {
 html:lang(ja) footer :is(a, h3) {
     white-space: nowrap;
 }
+
+/* お問い合わせのreCAPTCHAのバッジを隠す。代わりの表示を、フォームの送信ボタンの下に出す（ContactForm.tsx）。
+   display: noneは、判定に影響する恐れが有るので使わない */
+.grecaptcha-badge {
+    visibility: hidden;
+}
