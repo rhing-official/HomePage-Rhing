@@ -49,6 +49,12 @@ export default function ContactForm() {
         if (typeQuery === "user") setActiveTab("user");
     }, [typeQuery]);
 
+    // 送信ボタンはフォームの下端に在り、押した位置のままだと、完了の表示が画面の上に隠れる。最上部へ飛ばす。
+    // behaviorを明示して、滑らかなスクロールの設定が有るブラウザでも飛ばす（ScrollToTop.tsxと同じ）
+    useEffect(() => {
+        if (status === "success") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, [status]);
+
     const previewUrls = useMemo(() => attachments.map((file) => URL.createObjectURL(file)), [attachments]);
     useEffect(() => {
         return () => {
