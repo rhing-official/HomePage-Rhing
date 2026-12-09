@@ -36,6 +36,9 @@ export default function ContactForm() {
     // 送信ステータスを管理する状態
     const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
 
+    // 返信先を書いたかで、送信完了の文を切り替える
+    const [sentWithEmail, setSentWithEmail] = useState(false);
+
     // 添付画像（貼り付け・ファイル選択・ドラッグ&ドロップの3方式に対応）
     const [attachments, setAttachments] = useState<File[]>([]);
     const [attachmentError, setAttachmentError] = useState<string | null>(null);
@@ -130,6 +133,7 @@ export default function ContactForm() {
             const data = (await res.json()) as { success: boolean };
 
             if (res.ok && data.success) {
+                setSentWithEmail(Boolean(fields["メールアドレス"]));
                 setStatus("success");
             } else {
                 setStatus("error");
@@ -184,7 +188,7 @@ export default function ContactForm() {
                         </div>
                         <h2 className="text-2xl font-bold text-on-surface mb-4 tracking-wider">{t("sentTitle")}</h2>
                         <p className="text-on-surface-subtle leading-relaxed max-w-md mx-auto">
-                            {t("sentBody")}
+                            {sentWithEmail ? t("sentBody") : t("sentBodyNoReply")}
                         </p>
                         <button
                             onClick={() => {
@@ -235,10 +239,17 @@ export default function ContactForm() {
                             )}
                         </AnimatePresence>
 
-                        {/* 共通項目：メールアドレス */}
+                        {/* 共通項目：メールアドレス。企業向けは必須、利用者向けは返信を希望する人だけ */}
                         <div>
-                            <label htmlFor="email" className="block text-sm font-bold text-on-surface-variant mb-2">{t("email")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
-                            <input type="email" id="email" name="メールアドレス" required className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("emailPlaceholder")} />
+                            <label htmlFor="email" className="block text-sm font-bold text-on-surface-variant mb-2">
+                                {t("email")}{" "}
+                                {activeTab === "business" ? (
+                                    <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span>
+                                ) : (
+                                    <span className="text-outline ml-1 text-xs font-normal">{t("emailOptional")}</span>
+                                )}
+                            </label>
+                            <input type="email" id="email" name="メールアドレス" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("emailPlaceholder")} />
                         </div>
 
                         {/* お問い合わせ種別 */}
