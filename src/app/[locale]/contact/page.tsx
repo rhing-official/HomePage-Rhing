@@ -16,7 +16,7 @@ export default async function ContactPage() {
     const t = await getTranslations("contact");
     return (
         <div className="w-full pb-32">
-            <div className="container mx-auto px-6 pb-16 max-w-4xl">
+            <div className="container mx-auto px-6 max-w-4xl">
                 {/* ページタイトル。ブロックは付けない（概要ページに揃える） */}
                 <div className="mb-16 relative flex flex-col items-center justify-center text-center md:min-h-40 lg:min-h-48">
                     <h1 className="text-4xl md:text-5xl font-bold tracking-widest text-on-surface mb-4">CONTACT</h1>
