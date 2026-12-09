@@ -626,8 +626,8 @@
         "t": "Jusqu’à ce que vous le retiriez, ou jusqu’à la suppression du compte"
       },
       {
-        "k": "Lieu de résidence (pays, préfecture et fuseau horaire)",
-        "p": "Pigeon voyageur (prévu), vérification de sécurité (prévue) et connaissance des régions d’utilisation (comptage par pays uniquement)",
+        "k": "Lieu de résidence (préfecture, ou hors du Japon)",
+        "p": "Pigeon voyageur (prévu) et vérification de sécurité (prévue)",
         "t": "Jusqu’à la suppression du compte"
       }
     ],
@@ -637,10 +637,10 @@
     "payment3": "Rhing peut consulter, dans le tableau de bord de Stripe, les informations relatives aux paiements, comme l’adresse e-mail. Nous les consultons pour confirmer les paiements et répondre aux demandes.",
     "payment4": "Nous n’utilisons pas d’adresse e-mail pour créer ou utiliser un Rhing Seed.",
     "residenceTitle": "Lieu de résidence",
-    "residence1": "Le pays est obligatoire. La préfecture est déclarée à titre facultatif, uniquement pour le Japon, et le fuseau horaire uniquement pour les pays qui en comptent plusieurs.",
+    "residence1": "La déclaration est facultative. Si vous habitez au Japon, vous pouvez choisir votre préfecture. Si vous habitez ailleurs, vous pouvez choisir « Hors du Japon », et le pays ne vous est pas demandé. Si vous ne choisissez rien, le Japon est enregistré.",
     "residence2": "Il repose sur votre propre déclaration. Nous n’utilisons pas votre position actuelle (estimée à partir du GPS ou de l’adresse IP) et n’obtenons pas d’adresse détaillée comme un numéro de rue.",
     "residence3": "Il est conservé dans un espace que vous seul pouvez lire, et n’est pas affiché aux autres utilisateurs.",
-    "residence4": "Vous pouvez le modifier à tout moment dans les paramètres de l’application DaiDai, et il est supprimé avec vos autres données lorsque vous supprimez votre compte.",
+    "residence4": "Vous pouvez le modifier à tout moment dans les paramètres de l’application DaiDai, et il est supprimé avec vos autres données lorsque vous supprimez votre compte. Un pays ou un fuseau horaire déclaré sur l’ancien écran est conservé jusqu’à ce que vous enregistriez à nouveau votre lieu de résidence dans les paramètres.",
     "handlingTitle": "Traitement des données",
     "enc": "1. Chiffrement",
     "enc1": "Toutes les communications sont chiffrées avec TLS 1.3",
@@ -1064,7 +1064,7 @@
     "s013": "Messages et images",
     "s014": "Ils sont enregistrés sur le serveur. Les communications sont chiffrées, mais le contenu peut techniquement être lu côté serveur. Pour les détails, voir « Limites actuelles et projets » ci-dessous.",
     "s015": "Lieu de résidence",
-    "s016": "Nous enregistrons votre pays, votre préfecture et votre fuseau horaire d’après votre propre déclaration, dans un endroit que vous seul pouvez lire, et ne les affichons pas aux autres utilisateurs.",
+    "s016": "Nous enregistrons votre préfecture, ou le fait que vous habitez hors du Japon, d’après votre propre déclaration, dans un endroit que vous seul pouvez lire, et ne l’affichons pas aux autres utilisateurs.",
     "s017": "Nombre de vues d’un Sticker",
     "s018": "Nous enregistrons uniquement le nombre, pas qui l’a vu.",
     "s019": "Destinataire des notifications",
@@ -1076,7 +1076,7 @@
     "s025": "Si vous vous connectez avec Google, elle est enregistrée dans le service d’authentification. Si vous vous connectez avec Apple, nous ne recevons ni votre adresse e-mail ni votre nom.",
     "s026": "Identifiant d’appareil",
     "s027": "Utilisé pour la sécurité.",
-    "s028": "Nous enregistrons votre pays, votre préfecture et votre fuseau horaire d’après votre propre déclaration, dans un espace que vous seul pouvez lire, et ne les affichons pas aux autres utilisateurs.",
+    "s028": "Nous enregistrons votre préfecture, ou le fait que vous habitez hors du Japon, d’après votre propre déclaration, dans un espace que vous seul pouvez lire, et ne l’affichons pas aux autres utilisateurs.",
     "s029": "Nous utilisons le jeton FCM pour envoyer les notifications push.",
     "s030": "Obtenus par le prestataire de paiement Stripe lors de l’achat de Premium, etc. Stripe gère les informations de carte, et DaiDai ne les conserve pas.",
     "s031": "Informations collectées et non collectées",

@@ -626,8 +626,8 @@
         "t": "Until you remove it, or until the account is deleted"
       },
       {
-        "k": "Place of residence (country, prefecture and time zone)",
-        "p": "Carrier pigeon (planned), safety check (planned) and understanding where the service is used (counted by country only)",
+        "k": "Place of residence (prefecture, or outside Japan)",
+        "p": "Carrier pigeon (planned) and safety check (planned)",
         "t": "Until the account is deleted"
       }
     ],
@@ -637,10 +637,10 @@
     "payment3": "Rhing can see payment-related information, such as the email address, in Stripe’s dashboard. We check it to confirm payments and to respond to inquiries.",
     "payment4": "We do not use an email address to register or use a Rhing Seed.",
     "residenceTitle": "Place of residence",
-    "residence1": "The country is required. The prefecture is declared on an optional basis, only for Japan, and the time zone only for countries with more than one time zone.",
+    "residence1": "Declaring it is optional. If you live in Japan, you can choose your prefecture. If you live elsewhere, you can choose “Outside Japan”, and we do not ask which country. If you choose nothing, it is stored as Japan.",
     "residence2": "It is based on your own declaration. We do not use your current location (an estimate from GPS or IP address) and do not obtain a detailed address such as a house number.",
     "residence3": "It is stored in an area that only you can read, and is not shown to other users.",
-    "residence4": "You can change it at any time in the DaiDai app’s settings, and it is deleted along with your other data when you delete your account.",
+    "residence4": "You can change it at any time in the DaiDai app’s settings, and it is deleted along with your other data when you delete your account. A country or time zone declared on the earlier screen remains until you save your residence again in the settings.",
     "handlingTitle": "How data is handled",
     "enc": "1. Encryption",
     "enc1": "All communication is encrypted with TLS 1.3",
@@ -1064,7 +1064,7 @@
     "s013": "Messages and images",
     "s014": "They are stored on the server. Communication is encrypted, but the content can technically be read on the server side. For details, see “Current limits and future plans” below.",
     "s015": "Place of residence",
-    "s016": "We store your country, prefecture and time zone based on your own declaration, in a place only you can read, and do not show them to other users.",
+    "s016": "We store your prefecture, or the fact that you live outside Japan, based on your own declaration, in a place only you can read, and do not show it to other users.",
     "s017": "Number of views of a Sticker",
     "s018": "We record only the count, not who viewed it.",
     "s019": "Notification destination",
@@ -1076,7 +1076,7 @@
     "s025": "If you log in with Google, it is stored in the authentication service. If you log in with Apple, we receive neither your email address nor your name.",
     "s026": "Device ID",
     "s027": "Used for security.",
-    "s028": "We store your country, prefecture and time zone based on your own declaration, in an area only you can read, and do not show them to other users.",
+    "s028": "We store your prefecture, or the fact that you live outside Japan, based on your own declaration, in an area only you can read, and do not show it to other users.",
     "s029": "We use the FCM token to deliver push notifications.",
     "s030": "Obtained by the payment processor Stripe when you buy Premium and so on. Stripe manages the card information, and DaiDai does not hold it.",
     "s031": "Information we collect and do not collect",
