@@ -7,8 +7,11 @@
 //
 // Tailwind v4の色はCSS変数（--color-blue-50〜950）。`<html>`の`style`で上書きすれば、`blue-*`を使う全ての箇所が、
 // コードを変えずに置き換わる。--color-primary系（Material風のトークン）も同じ色で上書きする。
-// 見え方の保証: 白い文字（bg-blue-600 text-white）が読める濃さ（4.5:1）まで、600を暗くする。
-// 淡い色が来ても、文字が読めなくならない。ダークの背景に載る文字用の400は、逆に明るくする。
+// 塗り（--color-primary）は、アクセントそのまま。明るさは変えない。
+// 塗りの上の文字（--color-on-primary）は、本人がアプリの設定で選んだ「アクセント上の文字色」。選んでいなければ、
+// 黒と白のうち、塗りとの対比が大きい方（どの色でも4.5:1以上になる）。選んだ色は、アプリと同じく、補正しない。
+// アクセントそのものは、文字には使わない。リンクや枠付きボタンの文字は、--color-primary-textで、面に対して
+// 読める明るさ（4.5:1）まで調整した色にする。blue-600は、同じく文字用に暗くし、blue-400は、ダークの文字用に明るくする。
 
 /** 上書きするCSS変数の名前（解除する時に、全て消す） */
 export const ACCENT_VAR_NAMES = [
@@ -24,6 +27,7 @@ export const ACCENT_VAR_NAMES = [
     "--color-blue-900",
     "--color-blue-950",
     "--color-primary",
+    "--color-primary-text",
     "--color-on-primary",
     "--color-primary-container",
     "--color-on-primary-container",
@@ -31,13 +35,17 @@ export const ACCENT_VAR_NAMES = [
 ];
 
 export const ACCENT_STORAGE_KEY = "rhing-accent";
+/** ログイン中の本人の、アクセント上の文字色。`ライト用,ダーク用`（選んでいない方は空）の形で覚える */
+export const ON_ACCENT_STORAGE_KEY = "rhing-on-accent";
+/** アプリ内の横丁の、アクセント上の文字色（今の明るさの分だけ。アプリが渡す） */
+export const EMBED_ON_ACCENT_STORAGE_KEY = "rhing-embed-onaccent";
 
 /**
  * 6桁のHEX（`#`は有っても無くてもよい）から、上書きするCSS変数を作る。不正な値はnull。
  * この関数は、描画前のスクリプト（ACCENT_INIT_SCRIPT）へ、そのまま文字列で埋め込む。
  * そのため、外の変数・importを使わず、構文も古い書き方にとどめる（テストが、文字列に直した版も確かめる）。
  */
-export function accentVars(input: string, dark: boolean): Record<string, string> | null {
+export function accentVars(input: string, dark: boolean, onAccentInput?: string | null): Record<string, string> | null {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(input);
     if (!m) return null;
     const hex = m[1];
@@ -112,7 +120,8 @@ export function accentVars(input: string, dark: boolean): Record<string, string>
     const WHITE = 1;
     const DARK_SURFACE = lum(0x17, 0x16, 0x13);
 
-    // 600: 白い文字が読める（4.5:1）濃さまで、暗くする。元の色が十分濃ければ、そのまま。
+    // 600: 明るい面の上の文字が読める（4.5:1、白との比）濃さまで、暗くする。元の色が十分濃ければ、そのまま。
+    // 塗りには使わない（塗りはアクセントそのもの）。文字用と、淡い色調の元になる。
     let l600 = l0;
     while (l600 > 0 && ratio(WHITE, lumOf(fromHsl(h0, s0, l600))) < 4.5) l600 -= 1;
     // 400: ダークの背景の上の文字が読める（4.5:1）明るさまで、明るくする。
@@ -139,21 +148,25 @@ export function accentVars(input: string, dark: boolean): Record<string, string>
     for (let i = 0; i < keys.length; i++) {
         out["--color-blue-" + keys[i]] = css(c[keys[i]]);
     }
+    // 塗りは、アクセントそのまま。その上の文字は、黒と白のうち、対比が大きい方。
+    const accentRgb = [r, g, b];
+    const accentLum = lum(r, g, b);
+    const onPrimary = ratio(WHITE, accentLum) >= ratio(0, accentLum) ? "#ffffff" : "#000000";
+    out["--color-primary"] = css(accentRgb);
+    // 本人がアプリの設定で選んだ「アクセント上の文字色」が有れば、それをそのまま使う（読みやすさの補正はしない。アプリと同じ）。
+    const om = onAccentInput ? /^#?([0-9a-fA-F]{6})$/.exec(onAccentInput) : null;
+    out["--color-on-primary"] = om ? "#" + om[1].toLowerCase() : onPrimary;
     if (dark) {
-        // ダーク: 暗い面の上で読める明るい色を主役にし、その上の文字は暗い色。
-        out["--color-primary"] = css(c[300]);
-        out["--color-on-primary"] = css(c[950]);
+        // ダーク: 文字用の色は、暗い面の上で読める明るい色。淡い面は、暗い色調。
+        out["--color-primary-text"] = css(c[300]);
         out["--color-primary-container"] = css(c[900]);
         out["--color-on-primary-container"] = css(c[100]);
         out["--shadow-elevation-3"] = "0 12px 24px -6px rgb(0 0 0 / 0.55), 0 4px 8px -4px rgb(0 0 0 / 0.45)";
     } else {
-        out["--color-primary"] = css(c[600]);
-        out["--color-on-primary"] = "#ffffff";
+        out["--color-primary-text"] = css(c[600]);
         out["--color-primary-container"] = css(c[100]);
         out["--color-on-primary-container"] = css(c[900]);
-        const rgb600 = c[600];
-        out["--shadow-elevation-3"] =
-            "0 12px 24px -6px rgb(" + rgb600[0] + " " + rgb600[1] + " " + rgb600[2] + " / 0.14), 0 4px 8px -4px rgb(17 24 39 / 0.08)";
+        out["--shadow-elevation-3"] = "0 12px 24px -6px rgb(" + r + " " + g + " " + b + " / 0.14), 0 4px 8px -4px rgb(17 24 39 / 0.08)";
     }
     return out;
 }
@@ -171,10 +184,18 @@ let e=document.documentElement;
 if(e.dataset.embed==="1"){return window.sessionStorage.getItem("rhing-embed-accent");}
 return window.localStorage.getItem("${ACCENT_STORAGE_KEY}");
 }
+function onSeed(dark){
+let e=document.documentElement;
+if(e.dataset.embed==="1"){return window.sessionStorage.getItem("${EMBED_ON_ACCENT_STORAGE_KEY}");}
+let v=window.localStorage.getItem("${ON_ACCENT_STORAGE_KEY}");
+if(!v)return null;
+let parts=v.split(",");
+return parts[dark?1:0]||null;
+}
 function apply(){
 let e=document.documentElement;
 let vars=null;
-try{var s=seed();if(s)vars=accentVars(s,e.classList.contains("dark"));}catch(_){}
+try{var s=seed();var dk=e.classList.contains("dark");if(s)vars=accentVars(s,dk,onSeed(dk));}catch(_){}
 for(var i=0;i<NAMES.length;i++){
 if(vars&&vars[NAMES[i]])e.style.setProperty(NAMES[i],vars[NAMES[i]]);else e.style.removeProperty(NAMES[i]);
 }
@@ -197,4 +218,38 @@ export function pickAccentFromPreferences(prefs: unknown): string | null {
     // アルファは捨てる。Firestoreの整数は、符号付きの場合が有る為、下位24ビットだけ取る。
     const rgb = (argb >>> 0) & 0xffffff;
     return rgb.toString(16).padStart(6, "0");
+}
+
+/**
+ * ログイン中の本人の設定から、アクセント上の文字色（`ライト用,ダーク用`）を作る。
+ * 色は`appearanceColors.<外観>.onAccent.applied`（外観は、ライトと、ダークの種類ごと）。ダークの種類は`darkVariant`
+ * （standard・soft・black、既定はstandard）。旧い保存（`onAccentColorLightArgb`・`onAccentColorDarkArgb`）は、
+ * 新しい保存が無い時だけ使う。どちらも選んでいなければnull。
+ */
+export function pickOnAccentFromPreferences(prefs: unknown): string | null {
+    if (!prefs || typeof prefs !== "object") return null;
+    const p = prefs as {
+        darkVariant?: unknown;
+        appearanceColors?: unknown;
+        onAccentColorLightArgb?: unknown;
+        onAccentColorDarkArgb?: unknown;
+    };
+    const toHex = (argb: unknown): string => {
+        if (typeof argb !== "number" || !Number.isFinite(argb)) return "";
+        return ((argb >>> 0) & 0xffffff).toString(16).padStart(6, "0");
+    };
+    const applied = (slot: string): unknown => {
+        const ac = p.appearanceColors;
+        if (!ac || typeof ac !== "object") return null;
+        const s = (ac as Record<string, unknown>)[slot];
+        if (!s || typeof s !== "object") return null;
+        const k = (s as Record<string, unknown>).onAccent;
+        if (!k || typeof k !== "object") return null;
+        return (k as Record<string, unknown>).applied;
+    };
+    const variant = p.darkVariant === "soft" || p.darkVariant === "black" ? p.darkVariant : "standard";
+    const light = toHex(applied("light")) || toHex(p.onAccentColorLightArgb);
+    const dark = toHex(applied(variant)) || toHex(p.onAccentColorDarkArgb);
+    if (!light && !dark) return null;
+    return light + "," + dark;
 }

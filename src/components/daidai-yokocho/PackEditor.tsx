@@ -315,7 +315,7 @@ function PackEditorForm({
             </div>
 
             {hasDraft && (
-                <p className="text-xs text-primary bg-primary-container/60 rounded-lg px-4 py-2.5">
+                <p className="text-xs text-primary-text bg-primary-container/60 rounded-lg px-4 py-2.5">
                     {t("s016")}
                 </p>
             )}
@@ -388,7 +388,7 @@ function PackEditorForm({
                         type="button"
                         onClick={handleSaveRoles}
                         disabled={savingRoles || changedRoles.length === 0}
-                        className="rounded-full border border-primary/50 text-primary px-5 py-1.5 text-xs font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="rounded-full border border-primary/50 text-primary-text px-5 py-1.5 text-xs font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {savingRoles ? t("s022") : t("s023")}
                     </button>
@@ -472,7 +472,7 @@ function PackEditorForm({
                         type="button"
                         onClick={handleSaveDraft}
                         disabled={busy !== null}
-                        className="rounded-full border border-primary/50 text-primary px-8 py-3 text-sm font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="rounded-full border border-primary/50 text-primary-text px-8 py-3 text-sm font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {busy === "draft" ? t("s022") : t("s030")}
                     </button>
@@ -504,7 +504,7 @@ function PackEditorForm({
                         <button
                             onClick={() => setConfirmingDelete(false)}
                             disabled={deleting}
-                            className="text-sm px-4 py-1.5 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
+                            className="text-sm px-4 py-1.5 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition disabled:opacity-50"
                         >
                             {t("s035")}
                         </button>

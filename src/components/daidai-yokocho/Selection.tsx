@@ -37,7 +37,7 @@ function Box({ checked, onChange, label, className = "" }: { checked: boolean; o
                 onChange();
             }}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
-                checked ? "border-blue-600 bg-blue-600 text-white" : "border-outline bg-surface-container-lowest/90 text-transparent hover:border-blue-500"
+                checked ? "border-primary bg-primary text-on-primary" : "border-outline bg-surface-container-lowest/90 text-transparent hover:border-blue-500"
             } ${className}`}
         >
             <Check className="h-4 w-4" aria-hidden />

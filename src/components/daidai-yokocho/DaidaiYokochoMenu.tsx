@@ -321,7 +321,7 @@ export default function DaidaiYokochoMenu() {
                                             <button
                                                 type="button"
                                                 onClick={cancelMfa}
-                                                className="flex-1 px-4 py-2 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition text-sm"
+                                                className="flex-1 px-4 py-2 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition text-sm"
                                             >
                                                 {t("cancel")}
                                             </button>
@@ -408,7 +408,7 @@ export default function DaidaiYokochoMenu() {
                                             <ShoppingCart className="w-4 h-4 shrink-0" />
                                             <span className="flex-1">{t("cart")}</span>
                                             {cartCount > 0 && (
-                                                <span className="min-w-5 h-5 px-1 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center">
+                                                <span className="min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary text-[10px] flex items-center justify-center">
                                                     {cartCount}
                                                 </span>
                                             )}

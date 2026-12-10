@@ -110,7 +110,7 @@ export default function StickerRowActions({
                     type="button"
                     onClick={() => fileInput.current?.click()}
                     disabled={busy || scheduledPack}
-                    className={`${link} text-primary hover:text-primary/70`}
+                    className={`${link} text-primary-text hover:text-primary-text/70`}
                 >
                     {t("s006")}
                 </button>

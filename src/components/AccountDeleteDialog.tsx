@@ -124,7 +124,7 @@ export default function AccountDeleteDialog({
                     type="button"
                     onClick={onClose}
                     disabled={submitting}
-                    className="w-full px-5 py-3 rounded-2xl border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
+                    className="w-full px-5 py-3 rounded-2xl border border-primary/50 text-primary-text hover:bg-primary-container/60 transition disabled:opacity-50"
                 >
                     {t("s009")}
                 </button>

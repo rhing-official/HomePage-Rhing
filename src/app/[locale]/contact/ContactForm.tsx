@@ -314,7 +314,7 @@ export default function ContactForm() {
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
+                                    className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition"
                                 >
                                     {t("choose")}
                                 </button>

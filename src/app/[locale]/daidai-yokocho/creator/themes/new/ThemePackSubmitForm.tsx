@@ -105,7 +105,7 @@ export default function ThemePackSubmitForm() {
                     }`}
                 >
                     <span className="flex items-center gap-3 text-on-surface font-bold">
-                        <FileArchive className="w-6 h-6 text-primary" aria-hidden />
+                        <FileArchive className="w-6 h-6 text-primary-text" aria-hidden />
                         {t("s004")}
                     </span>
                     <span className="text-sm text-on-surface-subtle leading-relaxed">

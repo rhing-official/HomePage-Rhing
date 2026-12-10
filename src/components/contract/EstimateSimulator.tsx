@@ -17,7 +17,7 @@ import {
 const cardClass = "bg-surface-container-lowest/40 backdrop-blur-md border border-glass-edge/80 shadow-elevation-1 rounded-m3-xl";
 
 function Stepper({ value, min, max, onChange, unit }: { value: number; min: number; max: number; onChange: (v: number) => void; unit: string }) {
-    const button = "w-9 h-9 rounded-full border border-primary/50 text-primary flex items-center justify-center hover:bg-primary-container/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors";
+    const button = "w-9 h-9 rounded-full border border-primary/50 text-primary-text flex items-center justify-center hover:bg-primary-container/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors";
     return (
         <div className="inline-flex items-center gap-4">
             <button type="button" className={button} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="減らす">

@@ -106,7 +106,7 @@ export default function ProfileEditModal({
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
+                            className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition"
                         >
                             {t("s003")}
                         </button>
@@ -117,7 +117,7 @@ export default function ProfileEditModal({
                                 setIconCleared(true);
                             }}
                             disabled={!displayIconUrl}
-                            className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="text-xs px-4 py-1.5 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {t("s004")}
                         </button>
@@ -164,7 +164,7 @@ export default function ProfileEditModal({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="flex-1 px-5 py-3 rounded-2xl border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
+                        className="flex-1 px-5 py-3 rounded-2xl border border-primary/50 text-primary-text hover:bg-primary-container/60 transition disabled:opacity-50"
                     >
                         {t("s009")}
                     </button>

@@ -139,7 +139,7 @@ export default function PurchaseButton({ packId, extra }: { packId: string; extr
             className={`inline-flex items-center justify-center gap-2 flex-1 px-6 py-3 rounded-full border font-bold transition ${
                 inCart
                     ? "border-primary bg-primary-container text-on-primary-container"
-                    : "border-primary/50 text-primary hover:bg-primary-container/60"
+                    : "border-primary/50 text-primary-text hover:bg-primary-container/60"
             }`}
         >
             <ShoppingCart className="w-5 h-5" />

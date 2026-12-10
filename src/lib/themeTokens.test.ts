@@ -40,6 +40,8 @@ const PAIRS: [string, string][] = [
     ["on-surface", "secondary-container"],
     ["primary", "surface"],
     ["primary", "surface-container-lowest"],
+    ["primary-text", "surface"],
+    ["primary-text", "surface-container-lowest"],
     ["error", "surface"],
     ["vermilion", "surface"],
 ];
@@ -51,7 +53,7 @@ describe.each([
     it.each(PAIRS)("%s と %s は、3:1以上", (fg, bg) => {
         expect(contrastRatio(t[fg], t[bg])).toBeGreaterThanOrEqual(3);
     });
-    it.each(PAIRS.filter(([fg]) => ["on-surface", "on-surface-variant", "on-primary", "on-primary-container", "on-secondary-container"].includes(fg)))(
+    it.each(PAIRS.filter(([fg]) => ["on-surface", "on-surface-variant", "on-primary", "on-primary-container", "on-secondary-container", "primary-text"].includes(fg)))(
         "本文の組 %s と %s は、4.5:1以上",
         (fg, bg) => {
             expect(contrastRatio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);

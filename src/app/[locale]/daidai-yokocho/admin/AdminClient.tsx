@@ -167,7 +167,7 @@ function RequestRow({
                 {/* ぺったん名は大きく、押しやすく（販売ページを開いて、画像を確認できる） */}
                 <Link
                     href={`/daidai-yokocho/${request.packId}`}
-                    className="text-xl font-bold text-on-surface hover:text-primary underline underline-offset-4 decoration-outline/50 hover:decoration-primary transition-colors py-1"
+                    className="text-xl font-bold text-on-surface hover:text-primary-text underline underline-offset-4 decoration-outline/50 hover:decoration-primary transition-colors py-1"
                 >
                     {request.packName || request.packId}
                     {isSticker && <span className="font-normal text-on-surface-variant">{t("ofSticker", { name: request.stickerName || request.stickerId })}</span>}

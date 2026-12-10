@@ -80,20 +80,20 @@ function LoginPageContent() {
                     <div className="mt-2 flex flex-col items-stretch gap-2 w-full">
                         <Link
                             href="/daidai-yokocho/owned"
-                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary hover:text-primary hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
+                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
                         >
                             {t("s003")}
                         </Link>
                         <Link
                             href="/daidai-yokocho/creator"
-                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary hover:text-primary hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
+                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
                         >
                             {t("s004")}
                         </Link>
                     </div>
                     <button
                         onClick={() => signOut()}
-                        className="mt-2 px-8 py-3 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
+                        className="mt-2 px-8 py-3 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition"
                     >
                         {t("s005")}
                     </button>
@@ -140,7 +140,7 @@ function LoginPageContent() {
                         <button
                             type="button"
                             onClick={cancelMfa}
-                            className="px-6 py-2 rounded-full border border-primary/50 text-primary hover:bg-primary-container/60 transition"
+                            className="px-6 py-2 rounded-full border border-primary/50 text-primary-text hover:bg-primary-container/60 transition"
                         >
                             {t("s008")}
                         </button>

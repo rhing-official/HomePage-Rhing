@@ -16,9 +16,9 @@ const sizes = {
 const variants: Record<ButtonVariant, string> = {
     filled: "bg-primary text-on-primary hover:bg-primary/90 hover:shadow-elevation-2",
     tonal: "bg-primary-container text-on-primary-container hover:shadow-elevation-1 hover:brightness-95",
-    outlined: "border border-outline text-primary hover:bg-primary/8",
-    text: "text-primary hover:bg-primary/8",
-    glass: "bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-elevation-1 text-primary hover:text-primary hover:border-primary/30 hover:bg-surface-container-lowest/90 hover:shadow-elevation-2",
+    outlined: "border border-outline text-primary-text hover:bg-primary/8",
+    text: "text-primary-text hover:bg-primary/8",
+    glass: "bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-elevation-1 text-primary-text hover:text-primary-text hover:border-primary/30 hover:bg-surface-container-lowest/90 hover:shadow-elevation-2",
 };
 
 type Common = {

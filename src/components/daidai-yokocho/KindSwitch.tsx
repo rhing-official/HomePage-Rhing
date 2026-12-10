@@ -24,7 +24,7 @@ export default function KindSwitch({ value, onChange, className = "mb-8" }: { va
         >
             <motion.span
                 aria-hidden
-                className="absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-blue-600 shadow"
+                className="absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary shadow"
                 initial={false}
                 animate={{ x: value === "design" ? "100%" : "0%" }}
                 transition={{ type: "spring", stiffness: 500, damping: 36 }}
@@ -33,7 +33,7 @@ export default function KindSwitch({ value, onChange, className = "mb-8" }: { va
                 <span
                     key={k}
                     className={`relative z-10 flex-1 text-center text-sm font-bold tracking-wider transition-colors duration-200 ${
-                        value === k ? "text-white" : "text-on-surface-subtle"
+                        value === k ? "text-on-primary" : "text-on-surface-subtle"
                     }`}
                 >
                     {KIND_LABELS(t)[k]}

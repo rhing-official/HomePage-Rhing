@@ -23,7 +23,7 @@ type Props = {
 // Tailwindは動的なクラス名を拾えないため、色ごとに全文を書く
 const toneClass = {
     primary: {
-        label: "group-hover:text-primary",
+        label: "group-hover:text-primary-text",
         arrow: "group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary",
     },
     orange: {

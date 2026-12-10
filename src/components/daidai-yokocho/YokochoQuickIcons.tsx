@@ -128,7 +128,7 @@ export default function YokochoQuickIcons() {
             >
                 <ShoppingCart className="w-5 h-5 text-on-surface-variant" />
                 {cartCount > 0 && (
-                    <span data-fly-badge className="pointer-events-none absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span data-fly-badge className="pointer-events-none absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center">
                         {cartCount}
                     </span>
                 )}

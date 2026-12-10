@@ -109,7 +109,7 @@ export default function StickerImagePicker({
             <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="self-start text-sm font-bold text-primary border border-primary/50 rounded-full px-5 py-2 hover:bg-primary-container/60 transition-colors"
+                className="self-start text-sm font-bold text-primary-text border border-primary/50 rounded-full px-5 py-2 hover:bg-primary-container/60 transition-colors"
             >
                 {label}
             </button>

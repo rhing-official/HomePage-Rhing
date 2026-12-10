@@ -80,7 +80,7 @@ export default async function CreatorPolicyPage() {
                             <div key={kit.name} className="aspect-square flex flex-col bg-surface-container-lowest/90 border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
                                 <div className="flex-1 flex items-center justify-center bg-blue-50/60 dark:bg-blue-950/40">
                                     {kit.page ? (
-                                        <Link href={kit.page} className="font-bold text-on-surface text-lg underline decoration-outline/50 underline-offset-4 hover:text-primary hover:decoration-primary transition-colors">
+                                        <Link href={kit.page} className="font-bold text-on-surface text-lg underline decoration-outline/50 underline-offset-4 hover:text-primary-text hover:decoration-primary transition-colors">
                                             {kit.name}
                                         </Link>
                                     ) : (

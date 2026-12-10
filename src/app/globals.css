@@ -52,6 +52,7 @@
     /* ガラス風のカードの縁（旧border-white）。ライトは白、ダークは、面から少し浮いて見える明るさ */
     --color-glass-edge: #ffffff;
     --color-primary: #2563eb;
+    --color-primary-text: #2563eb;
     --color-on-primary: #ffffff;
     --color-primary-container: #dbeafe;
     --color-on-primary-container: #1e3a8a;
@@ -97,6 +98,7 @@
     --color-outline-variant: #3b3933;
     --color-glass-edge: #4a483f;
     --color-primary: #93c5fd;
+    --color-primary-text: #93c5fd;
     --color-on-primary: #0b2545;
     --color-primary-container: #1e3a8a;
     --color-on-primary-container: #dbeafe;
@@ -128,6 +130,7 @@
     --color-outline-variant: #e5e7eb;
     --color-glass-edge: #ffffff;
     --color-primary: #2563eb;
+    --color-primary-text: #2563eb;
     --color-on-primary: #ffffff;
     --color-primary-container: #dbeafe;
     --color-on-primary-container: #1e3a8a;

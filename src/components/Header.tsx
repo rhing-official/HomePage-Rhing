@@ -44,7 +44,7 @@ function FoldSideMenu() {
                         href={item.href}
                         aria-current={current ? "page" : undefined}
                         className={`rounded-full px-4 py-3 font-bold transition-colors ${
-                            current ? "bg-primary-container text-on-primary-container" : "text-on-surface hover:bg-primary-container/60 hover:text-primary"
+                            current ? "bg-primary-container text-on-primary-container" : "text-on-surface hover:bg-primary-container/60 hover:text-primary-text"
                         }`}
                     >
                         {item.labelKey ? t(`nav.${item.labelKey}`) : item.label}
@@ -92,7 +92,7 @@ function DrawerLink({
                 onSelect();
             }}
             className={`relative block py-3 px-5 font-bold tracking-[0.16em] transition-colors duration-300 ease-m3-standard ${
-                selected ? "text-primary" : "text-on-surface-variant/70"
+                selected ? "text-primary-text" : "text-on-surface-variant/70"
             }`}
         >
             {ripple > 0 &&

@@ -225,7 +225,7 @@ export default function CreatePackForm({
                     type="button"
                     onClick={handleSaveDraft}
                     disabled={!canSaveDraft(name, stickers.length) || busy}
-                    className="px-8 py-3 rounded-full border border-primary/50 text-primary font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-8 py-3 rounded-full border border-primary/50 text-primary-text font-bold hover:bg-primary-container/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                     {savingDraft ? t("s011") : t("s012")}
                 </button>

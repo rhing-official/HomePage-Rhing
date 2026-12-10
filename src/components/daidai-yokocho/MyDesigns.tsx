@@ -100,7 +100,7 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
                     {published ? (
                         <Link
                             href={`/daidai-yokocho/designs/${sub.packId}`}
-                            className="block min-w-0 font-bold text-on-surface truncate after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors"
+                            className="block min-w-0 font-bold text-on-surface truncate after:absolute after:inset-0 after:content-[''] group-hover:text-primary-text transition-colors"
                         >
                             {title}
                         </Link>
@@ -124,7 +124,7 @@ function Row({ sub, canWithdraw, canUpdate, onChanged }: { sub: ThemePackSubmiss
             {canUpdate && (
                 <Link
                     href={`/daidai-yokocho/creator/themes/create?from=${encodeURIComponent(sub.id)}`}
-                    className="relative z-10 shrink-0 text-sm font-bold text-primary hover:text-primary/80 transition-colors"
+                    className="relative z-10 shrink-0 text-sm font-bold text-primary-text hover:text-primary-text/80 transition-colors"
                 >
                     {t("s007")}
                 </Link>
@@ -213,7 +213,7 @@ export default function MyDesigns({ uid }: { uid: string }) {
                                 onClick={() => setFilter(o.value)}
                                 aria-pressed={active}
                                 className={`px-4 py-1.5 rounded-full text-sm border transition ${
-                                    active ? "bg-primary text-on-primary border-primary" : "bg-surface-container-lowest/70 text-primary border-primary/30 hover:bg-primary-container/60"
+                                    active ? "bg-primary text-on-primary border-primary" : "bg-surface-container-lowest/70 text-primary-text border-primary/30 hover:bg-primary-container/60"
                                 }`}
                             >
                                 {o.label}（{count}）

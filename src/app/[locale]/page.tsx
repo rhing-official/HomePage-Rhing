@@ -123,7 +123,7 @@ export default async function Home() {
                                     <time className="text-xs font-bold text-outline tracking-wider">{news.date}</time>
                                     <Badge>{news.category}</Badge>
                                 </div>
-                                <h2 className="text-base font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                                <h2 className="text-base font-bold text-on-surface group-hover:text-primary-text transition-colors leading-snug">
                                     {news.title}
                                 </h2>
                                 <p className="text-sm text-on-surface-subtle leading-relaxed line-clamp-3">

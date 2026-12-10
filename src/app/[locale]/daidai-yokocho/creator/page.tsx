@@ -224,7 +224,7 @@ export default function CreatorDashboardPage() {
                                     className={`px-4 py-1.5 rounded-full text-sm border transition ${
                                         active
                                             ? "bg-primary text-on-primary border-primary"
-                                            : "bg-surface-container-lowest/70 text-primary border-primary/30 hover:bg-primary-container/60"
+                                            : "bg-surface-container-lowest/70 text-primary-text border-primary/30 hover:bg-primary-container/60"
                                     }`}
                                 >
                                     {o.label}（{count}）
@@ -261,7 +261,7 @@ export default function CreatorDashboardPage() {
                                                 </span>
                                                 <Link
                                                     href={`/daidai-yokocho/${item.pack.id}`}
-                                                    className="block min-w-0 font-bold text-on-surface truncate after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors"
+                                                    className="block min-w-0 font-bold text-on-surface truncate after:absolute after:inset-0 after:content-[''] group-hover:text-primary-text transition-colors"
                                                 >
                                                     {item.pack.name}
                                                 </Link>
@@ -280,7 +280,7 @@ export default function CreatorDashboardPage() {
                                         </div>
                                         <Link
                                             href={`/daidai-yokocho/creator/edit/${item.pack.id}`}
-                                            className="relative z-10 shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-4 py-2 text-sm font-bold text-primary hover:bg-primary-container/60 transition-colors"
+                                            className="relative z-10 shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-4 py-2 text-sm font-bold text-primary-text hover:bg-primary-container/60 transition-colors"
                                         >
                                             <Pencil className="w-4 h-4" aria-hidden />
                                             {t("s021")}
@@ -329,7 +329,7 @@ export default function CreatorDashboardPage() {
                                         </div>
                                         <Link
                                             href={`/daidai-yokocho/creator/drafts/${item.draft.id}`}
-                                            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-4 py-2 text-sm font-bold text-primary hover:bg-primary-container/60 transition-colors"
+                                            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-4 py-2 text-sm font-bold text-primary-text hover:bg-primary-container/60 transition-colors"
                                         >
                                             <Pencil className="w-4 h-4" aria-hidden />
                                             {t("s021")}

@@ -120,7 +120,7 @@ export default function LanguageMenu({ className = "", placement = "down" }: { c
                                     switchLocale(router.replace, pathname, code);
                                 }}
                                 className={`w-full rounded-xl px-4 py-2 text-left text-sm transition-colors hover:bg-primary-container/60 ${
-                                    code === locale ? "font-black text-primary underline underline-offset-4" : "font-bold text-on-surface-variant"
+                                    code === locale ? "font-black text-primary-text underline underline-offset-4" : "font-bold text-on-surface-variant"
                                 } ${dragOver === code ? "bg-primary-container/60" : ""}`}
                             >
                                 {LANGUAGE_LABELS[code]}

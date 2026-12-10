@@ -15,7 +15,7 @@ const h2Class = "text-2xl font-black text-on-surface mb-8 tracking-wide border-b
 const listClass = "list-disc pl-6 space-y-3 leading-relaxed text-lg text-on-surface-variant";
 const linkClass = "underline hover:text-on-surface";
 const buttonClass =
-    "inline-block px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm text-primary hover:text-primary hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md transition-all duration-300 text-center";
+    "inline-block px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md transition-all duration-300 text-center";
 
 export default async function DeleteAccountPage() {
     const t = await getTranslations("deleteAccount");

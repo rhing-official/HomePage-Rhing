@@ -88,7 +88,7 @@ export default function PasskeySignInDialog({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="flex-1 px-5 py-3 rounded-2xl border border-primary/50 text-primary hover:bg-primary-container/60 transition disabled:opacity-50"
+                        className="flex-1 px-5 py-3 rounded-2xl border border-primary/50 text-primary-text hover:bg-primary-container/60 transition disabled:opacity-50"
                     >
                         {t("s003")}
                     </button>

@@ -28,7 +28,7 @@ export default function LanguageSwitcher({ label }: { label: string }) {
                     onClick={() => {
                         if (code !== locale) switchLocale(router.replace, pathname, code);
                     }}
-                    className={`text-sm xl:text-base tracking-wide transition-colors ${code === locale ? "font-black text-primary underline underline-offset-4" : "font-bold text-on-surface-variant hover:text-on-surface"}`}
+                    className={`text-sm xl:text-base tracking-wide transition-colors ${code === locale ? "font-black text-primary-text underline underline-offset-4" : "font-bold text-on-surface-variant hover:text-on-surface"}`}
                 >
                     {LANGUAGE_LABELS[code]}
                 </button>

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, onAuthStateChanged } from "@/lib/firebaseAuth";
 import { db } from "@/lib/firebase";
-import { ACCENT_STORAGE_KEY, pickAccentFromPreferences } from "@/lib/accentTheme";
+import { ACCENT_STORAGE_KEY, ON_ACCENT_STORAGE_KEY, pickAccentFromPreferences, pickOnAccentFromPreferences } from "@/lib/accentTheme";
 
 declare global {
     interface Window {
@@ -22,10 +22,12 @@ export default function AccentSync() {
         let cancelled = false;
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
             let accent: string | null = null;
+            let onAccent: string | null = null;
             if (user) {
                 try {
                     const snap = await getDoc(doc(db, "users", user.uid));
                     accent = pickAccentFromPreferences(snap.data()?.preferences);
+                    onAccent = pickOnAccentFromPreferences(snap.data()?.preferences);
                 } catch {
                     // 読めなければ、覚えてある色（または青）のまま
                     return;
@@ -34,6 +36,8 @@ export default function AccentSync() {
             if (cancelled) return;
             if (accent) window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
             else window.localStorage.removeItem(ACCENT_STORAGE_KEY);
+            if (accent && onAccent) window.localStorage.setItem(ON_ACCENT_STORAGE_KEY, onAccent);
+            else window.localStorage.removeItem(ON_ACCENT_STORAGE_KEY);
             window.__rhingApplyAccent?.();
         });
         return () => {

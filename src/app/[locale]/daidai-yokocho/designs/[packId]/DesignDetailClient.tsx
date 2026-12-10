@@ -99,7 +99,7 @@ export default function DesignDetailClient({ packId }: { packId: string }) {
                                     ) : (
                                         <div className="w-7 h-7 rounded-full bg-outline-variant" />
                                     )}
-                                    <span className="text-sm text-on-surface-variant group-hover:text-primary transition-colors">
+                                    <span className="text-sm text-on-surface-variant group-hover:text-primary-text transition-colors">
                                         {creator.nickname ?? (creator.rhingSeed && `@${creator.rhingSeed}`)}
                                     </span>
                                 </Link>

@@ -31,6 +31,30 @@ describe("コントラスト比", () => {
     });
 });
 
+// アクセントカラーの上の文字は、黒と白のうち、対比が大きい方を選ぶ（accentTheme.tsの--color-on-primary）。
+// 輝度がどの値でも、大きい方は約4.58:1以上になる為、本文の基準4.5:1を必ず満たせる。
+describe("アクセントの上の文字は、黒と白の大きい方で4.5:1以上", () => {
+    const best = (bg: string) => Math.max(contrastRatio("#000000", bg), contrastRatio("#FFFFFF", bg));
+    it.each([
+        ["橙", "#EE7800", "#000000"],
+        ["白に近い色", "#F8F8F8", "#000000"],
+        ["黒に近い色", "#080808", "#FFFFFF"],
+        ["青", "#2563EB", "#FFFFFF"],
+    ])("%s %s は、%s の文字で読める", (_n, bg, fg) => {
+        expect(contrastRatio(fg, bg)).toBe(best(bg));
+        expect(best(bg)).toBeGreaterThanOrEqual(4.5);
+    });
+    it("橙に白い文字は、4.5:1を割る（黒を選ぶ理由）", () => {
+        expect(contrastRatio("#FFFFFF", "#EE7800")).toBeLessThan(4.5);
+    });
+    it("明るさの全域（グレー256段）で、大きい方が4.5:1以上", () => {
+        for (let v = 0; v < 256; v++) {
+            const h = v.toString(16).padStart(2, "0");
+            expect(best(`#${h}${h}${h}`)).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+});
+
 describe("パックのコントラスト検査", () => {
     it("薄い背景に白い文字は、不合格", () => {
         const r = checkContrast(pack({ colors: { light: { text: "#FFFFFF", background: "#FFF1F5" }, dark: {} } }));
