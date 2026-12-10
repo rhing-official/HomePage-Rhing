@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, onAuthStateChanged } from "@/lib/firebaseAuth";
 import { db } from "@/lib/firebase";
+import { particleColorsToStore, pickCustomAccentsFromPreferences, PARTICLE_COLORS_STORAGE_KEY } from "@/lib/particleColors";
 import { ACCENT_STORAGE_KEY, ON_ACCENT_STORAGE_KEY, pickAccentFromPreferences, pickOnAccentFromPreferences } from "@/lib/accentTheme";
 
 declare global {
@@ -23,11 +24,13 @@ export default function AccentSync() {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
             let accent: string | null = null;
             let onAccent: string | null = null;
+            let particleColors: string | null = null;
             if (user) {
                 try {
                     const snap = await getDoc(doc(db, "users", user.uid));
                     accent = pickAccentFromPreferences(snap.data()?.preferences);
                     onAccent = pickOnAccentFromPreferences(snap.data()?.preferences);
+                    particleColors = particleColorsToStore(pickCustomAccentsFromPreferences(snap.data()?.preferences), accent);
                 } catch {
                     // 読めなければ、覚えてある色（または青）のまま
                     return;
@@ -38,7 +41,11 @@ export default function AccentSync() {
             else window.localStorage.removeItem(ACCENT_STORAGE_KEY);
             if (accent && onAccent) window.localStorage.setItem(ON_ACCENT_STORAGE_KEY, onAccent);
             else window.localStorage.removeItem(ON_ACCENT_STORAGE_KEY);
+            // 粒子の色: プリセット、登録色、アクセントを混ぜた一覧。取れなければ消して、既定の色へ戻す
+            if (particleColors) window.localStorage.setItem(PARTICLE_COLORS_STORAGE_KEY, particleColors);
+            else window.localStorage.removeItem(PARTICLE_COLORS_STORAGE_KEY);
             window.__rhingApplyAccent?.();
+            window.__rhingApplyParticleColors?.();
         });
         return () => {
             cancelled = true;
