@@ -10,7 +10,7 @@ const ICONS = { heart: Heart, cart: ShoppingCart } as const;
 
 const COLORS = {
     heart: { on: "text-rose-500 dark:text-rose-400 fill-rose-500", off: "text-outline" },
-    cart: { on: "text-blue-600 dark:text-blue-400 fill-blue-100", off: "text-on-surface-subtle" },
+    cart: { on: "text-primary fill-primary-container", off: "text-on-surface-subtle" },
 } as const;
 
 export default function WipeIcon({ kind, on, className }: { kind: keyof typeof ICONS; on: boolean; className: string }) {

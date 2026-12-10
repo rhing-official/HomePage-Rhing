@@ -80,13 +80,13 @@ function LoginPageContent() {
                     <div className="mt-2 flex flex-col items-stretch gap-2 w-full">
                         <Link
                             href="/daidai-yokocho/owned"
-                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
+                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-primary/5 text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-primary/15 transition-all duration-300 text-center"
                         >
                             {t("s003")}
                         </Link>
                         <Link
                             href="/daidai-yokocho/creator"
-                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-blue-300/15 transition-all duration-300 text-center"
+                            className="px-8 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-primary/5 text-primary-text hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-lowest/90 hover:shadow-md hover:shadow-primary/15 transition-all duration-300 text-center"
                         >
                             {t("s004")}
                         </Link>

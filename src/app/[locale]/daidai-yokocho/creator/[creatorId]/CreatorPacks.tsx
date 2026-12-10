@@ -59,7 +59,7 @@ export default function CreatorPacks({ packs, creator }: { packs: StickerPack[];
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={t("s004")}
-                            className="w-full px-5 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-blue-200 focus:bg-surface-container-lowest/90 transition-all duration-300"
+                            className="w-full px-5 py-3 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-primary/5 text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-primary/40 focus:bg-surface-container-lowest/90 transition-all duration-300"
                         />
                         <PackFilterPanel
                             filters={filters}

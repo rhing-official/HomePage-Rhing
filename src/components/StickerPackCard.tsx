@@ -26,7 +26,7 @@ export default function StickerPackCard({
         // 入れ子にできない（<a>の中に<a>はHTML的に無効）ため、外枠は<div>にし
         // 「画像・ぺったん名」への遷移リンクと「クリエイター」への遷移リンクを
         // 兄弟要素として分ける。
-        <div className="group flex flex-col bg-surface-container-lowest border border-outline-variant shadow-sm hover:shadow-xl hover:shadow-blue-300/15 transition-all duration-300 overflow-hidden rounded-2xl">
+        <div className="group flex flex-col bg-surface-container-lowest border border-outline-variant shadow-sm hover:shadow-xl hover:shadow-primary/15 transition-all duration-300 overflow-hidden rounded-2xl">
             <Link href={`/daidai-yokocho/${pack.id}`} className="flex flex-col">
                 <div className="relative w-full aspect-[4/3] bg-surface-container-lowest flex items-center justify-center overflow-hidden">
                     {cover?.imageUrl ? (
@@ -81,7 +81,7 @@ export default function StickerPackCard({
                 {(pack.category || pack.tags.length > 0) && (
                     <div className="flex flex-wrap gap-2">
                         {pack.category && (
-                            <span className="text-[10px] font-bold bg-primary-container text-on-primary-container px-3 py-1 rounded-full uppercase tracking-wider">
+                            <span className="text-[10px] font-bold bg-primary text-on-primary px-3 py-1 rounded-full uppercase tracking-wider">
                                 {pack.category}
                             </span>
                         )}

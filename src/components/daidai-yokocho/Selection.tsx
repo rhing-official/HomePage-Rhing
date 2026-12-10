@@ -37,7 +37,7 @@ function Box({ checked, onChange, label, className = "" }: { checked: boolean; o
                 onChange();
             }}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
-                checked ? "border-primary bg-primary text-on-primary" : "border-outline bg-surface-container-lowest/90 text-transparent hover:border-blue-500"
+                checked ? "border-primary bg-primary text-on-primary" : "border-outline bg-surface-container-lowest/90 text-transparent hover:border-primary"
             } ${className}`}
         >
             <Check className="h-4 w-4" aria-hidden />
@@ -122,14 +122,14 @@ export function SelectableItem({
     const t = useTranslations("selection");
     if (layout === "inline") {
         return (
-            <Tag className={`${className} ${selected ? "ring-2 ring-blue-600" : ""}`}>
+            <Tag className={`${className} ${selected ? "ring-2 ring-primary" : ""}`}>
                 <Box checked={selected} onChange={onToggle} label={t("selectLabel", { label })} className="ml-1" />
                 {children}
             </Tag>
         );
     }
     return (
-        <Tag className={`relative rounded-m3-lg ${selected ? "ring-2 ring-blue-600" : ""} ${className}`}>
+        <Tag className={`relative rounded-m3-lg ${selected ? "ring-2 ring-primary" : ""} ${className}`}>
             {children}
             <Box checked={selected} onChange={onToggle} label={t("selectLabel", { label })} className="absolute left-3 top-3 z-10 shadow-sm" />
             {badge && <span className="pointer-events-none absolute left-11 top-3 z-10 flex h-6 items-center">{badge}</span>}

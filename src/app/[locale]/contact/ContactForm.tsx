@@ -161,7 +161,7 @@ export default function ContactForm() {
                 <button
                     disabled={status === "submitting"}
                     onClick={() => setActiveTab("user")}
-                    className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "user" ? "border-b-2 border-blue-600 text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
+                    className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "user" ? "border-b-2 border-primary text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
                         } disabled:opacity-50`}
                 >
                     {t("tabUser")}
@@ -169,7 +169,7 @@ export default function ContactForm() {
                 <button
                     disabled={status === "submitting"}
                     onClick={() => setActiveTab("business")}
-                    className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "business" ? "border-b-2 border-blue-600 text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
+                    className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "business" ? "border-b-2 border-primary text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
                         } disabled:opacity-50`}
                 >
                     {t("tabBusiness")}
@@ -231,7 +231,7 @@ export default function ContactForm() {
                                     {/* 貴社名 */}
                                     <div>
                                         <label htmlFor="company" className="block text-sm font-bold text-on-surface-variant mb-2">{t("company")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
-                                        <input type="text" id="company" name="貴社名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("companyPlaceholder")} />
+                                        <input type="text" id="company" name="貴社名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("companyPlaceholder")} />
                                     </div>
 
                                     {/* ご担当者名（企業向けでのみ表示） */}
@@ -239,7 +239,7 @@ export default function ContactForm() {
                                         <label htmlFor="name" className="block text-sm font-bold text-on-surface-variant mb-2">
                                             {t("person")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span>
                                         </label>
-                                        <input type="text" id="name" name="ご担当者名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("personPlaceholder")} />
+                                        <input type="text" id="name" name="ご担当者名" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("personPlaceholder")} />
                                     </div>
                                 </motion.div>
                             )}
@@ -255,13 +255,13 @@ export default function ContactForm() {
                                     <span className="text-outline ml-1 text-xs font-normal">{t("emailOptional")}</span>
                                 )}
                             </label>
-                            <input type="email" id="email" name="メールアドレス" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("emailPlaceholder")} />
+                            <input type="email" id="email" name="メールアドレス" required={activeTab === "business"} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest/80 transition-all" placeholder={t("emailPlaceholder")} />
                         </div>
 
                         {/* お問い合わせ種別 */}
                         <div>
                             <label htmlFor="category" className="block text-sm font-bold text-on-surface-variant mb-2">{t("category")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
-                            <select id="category" name="お問い合わせ種別" required defaultValue={searchParams.get("category") ?? ""} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all appearance-none cursor-pointer">
+                            <select id="category" name="お問い合わせ種別" required defaultValue={searchParams.get("category") ?? ""} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest/80 transition-all appearance-none cursor-pointer">
                                 <option value="" className="text-on-surface bg-surface-container-lowest">{t("categoryPlaceholder")}</option>
                                 {activeTab === "user" ? (
                                     <>
@@ -284,7 +284,7 @@ export default function ContactForm() {
                         {/* 共通項目：お問い合わせ内容 */}
                         <div>
                             <label htmlFor="message" className="block text-sm font-bold text-on-surface-variant mb-2">{t("message")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
-                            <textarea id="message" name="お問い合わせ内容" required rows={6} defaultValue={(searchParams.get("message") ?? "").slice(0, 1000)} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-surface-container-lowest/80 transition-all resize-none" placeholder={t("messagePlaceholder")}></textarea>
+                            <textarea id="message" name="お問い合わせ内容" required rows={6} defaultValue={(searchParams.get("message") ?? "").slice(0, 1000)} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest/80 transition-all resize-none" placeholder={t("messagePlaceholder")}></textarea>
                         </div>
 
                         {/* 画像添付：ファイル選択・ドラッグ&ドロップ・クリップボード貼り付け(Ctrl+V)に対応 */}

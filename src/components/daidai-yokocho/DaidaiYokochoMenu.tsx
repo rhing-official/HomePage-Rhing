@@ -221,7 +221,7 @@ export default function DaidaiYokochoMenu() {
                         className={
                             merged
                                 ? "flex flex-row items-center"
-                                : "flex flex-col-reverse md:flex-row items-center bg-surface-container-lowest/80 backdrop-blur-md rounded-full shadow-lg border border-glass-edge/60 shadow-blue-300/10 overflow-hidden"
+                                : "flex flex-col-reverse md:flex-row items-center bg-surface-container-lowest/80 backdrop-blur-md rounded-full shadow-lg border border-glass-edge/60 shadow-primary/10 overflow-hidden"
                         }
                     >
                         {/* お気に入りとカートのチップは、daidai横丁のページの中で、ここへ入る（YokochoQuickIcons.tsx） */}

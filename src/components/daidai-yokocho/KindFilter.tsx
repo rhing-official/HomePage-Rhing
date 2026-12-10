@@ -35,7 +35,7 @@ export default function KindFilter({
                         role="tab"
                         aria-selected={active}
                         onClick={() => onChange(t.value)}
-                        className={`rounded-full px-4 py-2 text-sm font-bold tracking-wider transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        className={`rounded-full px-4 py-2 text-sm font-bold tracking-wider transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             active ? "bg-primary text-on-primary shadow" : "text-on-surface-subtle hover:text-on-surface"
                         }`}
                     >

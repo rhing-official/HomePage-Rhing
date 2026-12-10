@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { PRICE_FILTER_OPTIONS, SEARCH_TARGET_OPTIONS, EMPTY_FILTERS, type PackFilters } from "@/lib/packFilter";
 
 export const inputClass =
-    "w-full px-4 py-2.5 rounded-full bg-surface-container-lowest/80 border border-outline-variant text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-blue-200 transition-colors";
+    "w-full px-4 py-2.5 rounded-full bg-surface-container-lowest/80 border border-outline-variant text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-primary/40 transition-colors";
 
 export function toggle(list: string[], value: string): string[] {
     return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -155,7 +155,7 @@ export default function PackFilterPanel({
                         type="button"
                         onClick={a.clear}
                         aria-label={t("removeFilter", { label: a.label })}
-                        className="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-bold hover:brightness-95 transition"
+                        className="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-bold hover:ring-1 hover:ring-primary/30 transition"
                     >
                         {a.label}
                         <X className="w-3.5 h-3.5" />

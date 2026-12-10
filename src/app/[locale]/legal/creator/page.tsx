@@ -78,7 +78,7 @@ export default async function CreatorPolicyPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
                         {logoKits.map((kit) => (
                             <div key={kit.name} className="aspect-square flex flex-col bg-surface-container-lowest/90 border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
-                                <div className="flex-1 flex items-center justify-center bg-blue-50/60 dark:bg-blue-950/40">
+                                <div className="flex-1 flex items-center justify-center bg-primary-container/60">
                                     {kit.page ? (
                                         <Link href={kit.page} className="font-bold text-on-surface text-lg underline decoration-outline/50 underline-offset-4 hover:text-primary-text hover:decoration-primary transition-colors">
                                             {kit.name}
@@ -91,7 +91,7 @@ export default async function CreatorPolicyPage() {
                                     <a
                                         href={kit.href}
                                         download
-                                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 w-full rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-bold text-sm shadow-sm hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all duration-300"
+                                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 w-full rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-bold text-sm shadow-sm hover:bg-primary-container/60 hover:text-primary-text hover:border-primary/30 transition-all duration-300"
                                     >
                                         <Download className="w-4 h-4" />
                                         {t("download")}

@@ -70,7 +70,7 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder={t("s001")}
                         aria-label={t("s001")}
-                        className="h-12 w-full pl-5 pr-11 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-blue-300/5 text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-blue-200 focus:bg-surface-container-lowest/90 transition-all duration-300"
+                        className="h-12 w-full pl-5 pr-11 rounded-full bg-surface-container-lowest/70 backdrop-blur-sm border border-glass-edge/80 shadow-sm shadow-primary/5 text-sm text-on-surface-variant placeholder:text-outline focus:outline-none focus:border-primary/40 focus:bg-surface-container-lowest/90 transition-all duration-300"
                     />
                     {query && (
                         <button

@@ -60,7 +60,7 @@ export default function DesignCard({ pack, creator, owned = false }: { pack: Pub
     }, [pack.assetPath]);
 
     return (
-        <div className="group flex flex-col bg-surface-container-lowest border border-outline-variant shadow-sm hover:shadow-xl hover:shadow-blue-300/15 transition-all duration-300 overflow-hidden rounded-2xl">
+        <div className="group flex flex-col bg-surface-container-lowest border border-outline-variant shadow-sm hover:shadow-xl hover:shadow-primary/15 transition-all duration-300 overflow-hidden rounded-2xl">
             <Link href={`/daidai-yokocho/designs/${pack.id}`} className="flex flex-col">
                 <div className="relative overflow-hidden">
                     <DesignSwatch data={data} className="w-full aspect-[4/3] transition-transform duration-500 group-hover:scale-105" />
@@ -99,7 +99,7 @@ export default function DesignCard({ pack, creator, owned = false }: { pack: Pub
                 ) : null}
 
                 <div className="flex flex-wrap gap-2">
-                    <span className="text-[10px] font-bold bg-primary-container text-on-primary-container px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span className="text-[10px] font-bold bg-primary text-on-primary px-3 py-1 rounded-full uppercase tracking-wider">
                         {brightnessLabel(t)[pack.brightness] ?? t("s008")}
                     </span>
                 </div>

@@ -20,7 +20,7 @@ export default function KindSwitch({ value, onChange, className = "mb-8" }: { va
             aria-checked={value === "design"}
             aria-label={t("s003")}
             onClick={() => onChange(value === "design" ? "petan" : "design")}
-            className={`relative mx-auto flex h-12 w-64 items-center rounded-full bg-surface-container-lowest/70 border border-glass-edge/80 shadow-inner p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${className}`}
+            className={`relative mx-auto flex h-12 w-64 items-center rounded-full bg-surface-container-lowest/70 border border-glass-edge/80 shadow-inner p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className}`}
         >
             <motion.span
                 aria-hidden

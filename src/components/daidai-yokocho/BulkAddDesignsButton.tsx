@@ -73,7 +73,7 @@ export default function BulkAddDesignsButton({ packs, label }: { packs: PublicTh
     return (
         <div className="flex flex-col items-start gap-2">
             {shownCount > 0 && (
-                <Button variant="tonal" onClick={handleClick} disabled={running} aria-busy={count === null}>
+                <Button variant="filled" onClick={handleClick} disabled={running} aria-busy={count === null}>
                     {running ? t("s001") : t("runningLabel", { label, count: shownCount })}
                 </Button>
             )}
