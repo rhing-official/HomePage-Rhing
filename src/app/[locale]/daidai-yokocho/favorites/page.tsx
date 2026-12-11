@@ -3,7 +3,6 @@
 import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import { getFavoritedStickerEntries, removeFavoritePack } from "@/lib/favorites";
@@ -164,20 +163,23 @@ export default function FavoritesPage() {
                             }
                         />
                         {cartResult && !adding && (
-                            <p className="-mt-3 mb-6 text-sm text-on-surface-variant" role="status">
-                                {cartResult.failed ? (
-                                    t("s005")
-                                ) : (
-                                    <>
-                                        {t("addedN", { n: cartResult.added })}
-                                        {cartResult.skipped > 0 && t("skippedN", { n: cartResult.skipped })}
-                                        {" "}
-                                        <Link href="/daidai-yokocho/cart" className="text-blue-600 dark:text-blue-400 hover:underline">
-                                            {t("s006")}
-                                        </Link>
-                                    </>
+                            <div className="-mt-3 mb-6 flex flex-col items-start gap-2">
+                                <p className="text-sm text-on-surface-variant" role="status">
+                                    {cartResult.failed ? (
+                                        t("s005")
+                                    ) : (
+                                        <>
+                                            {t("addedN", { n: cartResult.added })}
+                                            {cartResult.skipped > 0 && t("skippedN", { n: cartResult.skipped })}
+                                        </>
+                                    )}
+                                </p>
+                                {!cartResult.failed && (
+                                    <Button href="/daidai-yokocho/cart" variant="outlined">
+                                        {t("s006")}
+                                    </Button>
                                 )}
-                            </p>
+                            </div>
                         )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                             {items.map((item) => {

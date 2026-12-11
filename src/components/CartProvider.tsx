@@ -5,6 +5,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
 import { addToCart, cartCollection, removeFromCart, CART_MAX_ITEMS } from "@/lib/cart";
+import { isEmbedSignInPending, subscribeEmbedSignIn } from "@/lib/embedAuthState";
 import { timestampToMillis } from "@/lib/mixedList";
 import { addToDesignList, designListCollection, removeFromDesignList, DESIGN_CART_MAX_ITEMS } from "@/lib/designLists";
 
@@ -77,10 +78,18 @@ export default function CartProvider({ children }: { children: React.ReactNode }
     const [snapshotFavDesign, setFavDesign] = useState(0);
     const favoriteCount = user ? snapshotFavPetan + snapshotFavDesign : 0;
 
-    useEffect(() => onAuthStateChanged(auth, (u) => {
-        setUser(u);
-        setAuthReady(true);
-    }), []);
+    useEffect(() => {
+        const off = onAuthStateChanged(auth, (u) => {
+            setUser(u);
+            // アプリ内のトークンでのサインイン中は、nullでも未ログインとは限らない。終わるまで待つ
+            if (u || !isEmbedSignInPending()) setAuthReady(true);
+        });
+        const offEmbed = subscribeEmbedSignIn(() => setAuthReady(true));
+        return () => {
+            off();
+            offEmbed();
+        };
+    }, []);
 
     useEffect(() => {
         if (!user) return;

@@ -569,3 +569,46 @@ html:lang(ja) footer :is(a, h3) {
 .grecaptcha-badge {
     visibility: hidden;
 }
+
+/* カルーセルを、ドラッグしている間だけ、左右の端のカードをぼかして薄く消す（滲み。ui/Carousel.tsx が data-dragging を付ける）。
+   --carousel-edge を 0 から広げて、ビューポートの端のマスクを動かす。端の帯は、ぼかしの強さに傾斜を付ける。
+   時間とイージングは、他の滲み（page-blur-in）に合わせる */
+@property --carousel-edge {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+.carousel-viewport {
+    --carousel-edge: 0px;
+    transition: --carousel-edge 0.3s ease-in-out;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--carousel-edge), #000 calc(100% - var(--carousel-edge)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--carousel-edge), #000 calc(100% - var(--carousel-edge)), transparent);
+}
+[data-dragging] > .carousel-viewport {
+    --carousel-edge: 56px;
+}
+.carousel-bleed {
+    position: absolute;
+    top: -1rem;
+    bottom: -1rem;
+    width: 56px;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.carousel-bleed-left {
+    left: 0;
+    -webkit-mask-image: linear-gradient(to right, #000, transparent);
+    mask-image: linear-gradient(to right, #000, transparent);
+}
+.carousel-bleed-right {
+    right: 0;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+    mask-image: linear-gradient(to left, #000, transparent);
+}
+[data-dragging] > .carousel-bleed {
+    opacity: 1;
+}

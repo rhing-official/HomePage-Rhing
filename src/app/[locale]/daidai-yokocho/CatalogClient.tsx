@@ -103,11 +103,15 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
 
             {/* 説明と、結果の状態を、1行にまとめる。右側のボタンは、有ったり無かったりして高さが変わるので、上揃えにする。
                 中央揃えだと、ぺったんと意匠の切り替えで、説明文が上下に動く。説明文と右側は、同じ高さ（ボタンの高さ）を取る */}
-            <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-                <p className="flex min-h-10 items-center text-sm text-on-surface-subtle">
+            {/* 狭い幅（md未満）では、常に縦に積む。flex-wrap の折り返しは、説明文の長さで決まる為、意匠の説明は長く、
+                幅680〜720pxの縦画面で、意匠だけ右側が次の行へ落ちて、ぺったんより余白が48px広くなっていた。
+                縦積みの間は、説明と右側の最低の高さ（min-h-10）を外し、右側が空なら詰める。最低の高さは、横並び（md以上）で、
+                右側の有無による説明文の上下動を防ぐ為のもの */}
+            <div className="mb-6 flex flex-col items-start gap-y-2 md:flex-row md:flex-wrap md:justify-between md:gap-x-6">
+                <p className="flex items-center text-sm text-on-surface-subtle md:min-h-10">
                     {kind === "petan" ? t("s003") : t("s004")}
                 </p>
-                <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2" role="status">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden md:min-h-10 md:empty:flex" role="status">
                     {kind === "petan" ? (
                         <>
                             {(query.trim() !== "" || activeFilterCount > 0) && (

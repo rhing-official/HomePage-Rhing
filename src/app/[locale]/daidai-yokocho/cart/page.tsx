@@ -14,6 +14,7 @@ import { checkoutDesignCart, loadDesignList } from "@/lib/designLists";
 import { itemKey, mergeByAddedAt, parseItemKey, type MixedItem } from "@/lib/mixedList";
 import type { PublicThemePack } from "@/lib/themePackReview";
 import Button from "@/components/ui/Button";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { PackGridSkeleton } from "@/components/Skeleton";
 import StickerPackCard from "@/components/StickerPackCard";
 import DesignCard from "@/components/daidai-yokocho/DesignCard";
@@ -34,6 +35,8 @@ interface CheckoutSummary {
 // ぺったんと意匠を、1つの一覧にまとめたカート。追加した新しい順に並べる
 export default function CartPage() {
     const t = useTranslations("cartPage");
+    // ブラウザ標準の確認画面の代わりに、ページの中に確認のポップアップを出す
+    const { confirm, dialog } = useConfirm();
     const router = useRouter();
     const { user, authReady, cartReady, designCartReady, ids, designIds, addedAt, designAddedAt, remove, removeDesign } = useCart();
     const [packs, setPacks] = useState<StickerPack[]>([]);
@@ -125,7 +128,7 @@ export default function CartPage() {
 
     // 選んだものを、まとめてカートから外す
     const handleRemoveSelected = async (keys: string[]) => {
-        if (!window.confirm(t("removeConfirm", { n: keys.length }))) return;
+        if (!(await confirm({ message: t("removeConfirm", { n: keys.length }), confirmLabel: t("removeConfirmButton") }))) return;
         setRemovingSelected(true);
         try {
             await Promise.all(
@@ -143,7 +146,7 @@ export default function CartPage() {
     // 無料のぺったんと、意匠を、順に入手する（Cloud Functionsへの同時リクエストを避ける）
     const handleCheckout = async () => {
         if (acquirable === 0) return;
-        if (!window.confirm(t("acquireConfirm", { n: acquirable }))) return;
+        if (!(await confirm({ message: t("acquireConfirm", { n: acquirable }), confirmLabel: t("acquireConfirmButton") }))) return;
         setResult(null);
         setProgress({ done: 0, total: acquirable });
         const summary: CheckoutSummary = { acquired: 0, alreadyOwned: 0, failed: 0 };
@@ -253,6 +256,7 @@ export default function CartPage() {
                     </>
                 )}
             </div>
+            {dialog}
         </div>
     );
 }

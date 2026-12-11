@@ -866,7 +866,7 @@
   },
   "daidaiPage": {
     "s001": "Ordonné, protégé, à votre image. Une application de messagerie sans publicité, sans numéro de téléphone ni adresse e-mail à saisir. Nous publions les informations que nous collectons et ne collectons pas, nos limites actuelles et nos projets.",
-    "s002": "APK uniquement",
+    "s002": "Groupe de testeurs uniquement",
     "s003": "TestFlight uniquement",
     "s004": "« Ordonné, protégé, à votre image. »",
     "s005": "Une application de messagerie qui respecte votre vie privée, sans publicité et sans numéro de téléphone ni adresse e-mail à saisir",
@@ -1126,7 +1126,7 @@
     "s075": "Prix",
     "s076": "Gratuit. Premium coûte 300 ¥ par mois",
     "s077": "Systèmes pris en charge",
-    "s078": "Le web, Android en APK uniquement, et iOS via TestFlight uniquement. Windows, macOS et Linux sont prévus",
+    "s078": "Le web, Android via le groupe de testeurs uniquement, et iOS via TestFlight uniquement. Windows, macOS et Linux sont prévus",
     "s079": "Comparaison avec d’autres applications",
     "s080": "Nous mettons côte à côte ce que disent les pages officielles de LINE, Discord et Signal. Pour les autres sociétés, nous citons tel quel le texte original des pages officielles, avec un lien vers la source. Là où DaiDai est moins bon, nous l’indiquons tel quel, dans les cases en gras.",
     "s081": "Source",
@@ -1149,7 +1149,7 @@
     "s098": "Qui peut lire mes messages ?",
     "s099": "Les participants de la conversation peuvent les lire. De plus, comme le chiffrement de bout en bout des messages n’est pas mis en œuvre actuellement, le contenu peut techniquement être lu côté serveur. Nous prévoyons de mettre en œuvre le chiffrement de bout en bout vers l’été 2027, mais comme il n’est pas encore planifié, cela peut changer.",
     "s100": "Quels systèmes sont pris en charge ?",
-    "s101": "Actuellement, vous pouvez utiliser la version web, la version Android et une version bêta pour iOS. La version Android est en APK uniquement. La version iOS est une bêta distribuée via TestFlight, et n’est pas sur l’App Store. Windows, macOS et Linux sont prévus, mais aucune date n’est fixée.",
+    "s101": "Actuellement, vous pouvez utiliser la version web, la version Android et une version bêta pour iOS. La version Android est en test fermé sur Google Play, et seules les personnes ayant rejoint le groupe de testeurs peuvent l’utiliser. La version iOS est une bêta distribuée via TestFlight, et n’est pas sur l’App Store. Windows, macOS et Linux sont prévus, mais aucune date n’est fixée.",
     "s102": "Est-ce payant ?",
     "s103": "Les fonctions de base sont gratuites. Le forfait Premium coûte 300 ¥ par mois et donne accès, par exemple, au masquage des accusés de lecture et à des polices exclusives. Il n’y a pas de publicité.",
     "s104": "Combien de personnes peuvent participer à un appel ?",
@@ -1255,6 +1255,10 @@
     "addedN": "{n} ajouté(s) au panier. ",
     "overLimit": "{n} n’ont pas pu être ajoutés à cause de la limite."
   },
+  "confirmDialog": {
+    "title": "Confirmer",
+    "cancel": "Annuler"
+  },
   "cartPage": {
     "s001": "Panier",
     "s002": "Voir les achats →",
@@ -1262,6 +1266,8 @@
     "s004": "Retirer du panier",
     "removeConfirm": "Retirer {n} du panier. Confirmer ?",
     "acquireConfirm": "Obtenir {n}. Confirmer ?",
+    "removeConfirmButton": "Retirer",
+    "acquireConfirmButton": "Obtenir",
     "acquiredN": "{n} obtenu(s). ",
     "alreadyOwnedN": "{n} étaient déjà à vous. ",
     "failedN": "{n} ont échoué. Veuillez réessayer.",

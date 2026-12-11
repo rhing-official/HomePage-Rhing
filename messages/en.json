@@ -866,7 +866,7 @@
   },
   "daidaiPage": {
     "s001": "Tidy, protected, and made to fit you. A messaging app with no ads and no need to enter a phone number or email address. We publish what information we collect and do not collect, and our current limits and future plans.",
-    "s002": "APK only",
+    "s002": "Testers group only",
     "s003": "TestFlight only",
     "s004": "“Tidy, protected, and made to fit you.”",
     "s005": "A messaging app that values your privacy, with no ads and no need to enter a phone number or email address",
@@ -1126,7 +1126,7 @@
     "s075": "Price",
     "s076": "Free. Premium is ¥300 a month",
     "s077": "Supported OS",
-    "s078": "The web, Android with APK only, and iOS with TestFlight only. Windows, macOS and Linux are planned",
+    "s078": "The web, Android through the testers group only, and iOS with TestFlight only. Windows, macOS and Linux are planned",
     "s079": "Comparison with other apps",
     "s080": "We set what the official pages of LINE, Discord and Signal say next to DaiDai. For other companies, we quote the original text of the official pages as it is, with a link to the source. Where DaiDai is weaker, we show it as it is, in the boxes marked in bold.",
     "s081": "Source",
@@ -1149,7 +1149,7 @@
     "s098": "Who can read my messages?",
     "s099": "The participants in the conversation can read them. Also, because end-to-end encryption of messages is not implemented at present, the content can technically be read on the server side. We plan to implement end-to-end encryption around summer 2027, but since it is not yet scheduled, it may change.",
     "s100": "Which operating systems are supported?",
-    "s101": "Currently you can use the web version, the Android version and a beta of the iOS version. The Android version is APK only. The iOS version is a beta distributed through TestFlight, and is not on the App Store. Windows, macOS and Linux are planned, but no date is set.",
+    "s101": "Currently you can use the web version, the Android version and a beta of the iOS version. The Android version is in closed testing on Google Play, and only people who have joined the testers group can use it. The iOS version is a beta distributed through TestFlight, and is not on the App Store. Windows, macOS and Linux are planned, but no date is set.",
     "s102": "Does it cost money?",
     "s103": "The basic features are free. The Premium plan costs ¥300 a month, and gives you things like hidden read receipts and exclusive fonts. There are no ads.",
     "s104": "How many people can join a call?",
@@ -1255,6 +1255,10 @@
     "addedN": "{n} added to the cart. ",
     "overLimit": "{n} could not be added because of the limit."
   },
+  "confirmDialog": {
+    "title": "Confirm",
+    "cancel": "Cancel"
+  },
   "cartPage": {
     "s001": "Cart",
     "s002": "View purchased →",
@@ -1262,6 +1266,8 @@
     "s004": "Remove from cart",
     "removeConfirm": "Remove {n} from the cart. Are you sure?",
     "acquireConfirm": "Get {n}. Are you sure?",
+    "removeConfirmButton": "Remove",
+    "acquireConfirmButton": "Get",
     "acquiredN": "{n} obtained. ",
     "alreadyOwnedN": "{n} were already yours. ",
     "failedN": "{n} failed. Please try again.",

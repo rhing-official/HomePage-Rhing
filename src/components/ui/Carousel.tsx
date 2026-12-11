@@ -9,6 +9,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 // 一定の間隔で自動で送り、端まで来たら、最初へ戻ってループする。マウスを載せている間、指で触れている間、フォーカスが中に有る間、タブが隠れている間は、止める。
 // 全ての項目が収まる幅では、送れないので、動かさず、矢印も出さない。項目の幅は、slideClassName（basis-*）で決める。
 // Tailwind は、完成した文字列しか拾えないので、間隔は、決めた値の名前で選ぶ。
+// ドラッグしている間（離して止まるまで）だけ、左右の端のカードを、ぼかして薄く消す（滲み。globals.css の carousel-bleed）。
+// 自動送りと矢印では、触れないので、出ない。再描画を避けるため、状態ではなく、枠の data-dragging 属性で切り替える。
 const GAPS = {
     "6": { track: "-ml-6", slide: "pl-6" },
     "10": { track: "-ml-10", slide: "pl-10" },
@@ -36,6 +38,7 @@ export default function Carousel({
     const [viewportRef, api] = useEmblaCarousel({ align: "start", slidesToScroll: 1, loop: true });
     // 自動で送るのを止める理由。どれか1つでも立っている間は、送らない
     const hold = useRef({ hover: false, focus: false, touch: false });
+    const frameRef = useRef<HTMLDivElement>(null);
     const [canPrev, setCanPrev] = useState(false);
     const [canNext, setCanNext] = useState(false);
 
@@ -55,6 +58,33 @@ export default function Carousel({
             api.off("select", update).off("reInit", update).off("resize", update);
         };
     }, [api, update]);
+
+    // 滲みの表示。触れた時に出し、離して止まった（settle）時に消す。動かさずに離した時は settle が来ないので、時間で消す
+    useEffect(() => {
+        if (!api) return;
+        const frame = frameRef.current;
+        if (!frame) return;
+        let fallback: number | undefined;
+        const show = () => {
+            window.clearTimeout(fallback);
+            frame.dataset.dragging = "";
+        };
+        const hide = () => {
+            window.clearTimeout(fallback);
+            delete frame.dataset.dragging;
+        };
+        const onUp = () => {
+            window.clearTimeout(fallback);
+            fallback = window.setTimeout(hide, 400);
+        };
+        // 離した後、動き続けている間は、settle が来るまで、出し続ける
+        const onSettle = () => hide();
+        api.on("pointerDown", show).on("pointerUp", onUp).on("settle", onSettle);
+        return () => {
+            window.clearTimeout(fallback);
+            api.off("pointerDown", show).off("pointerUp", onUp).off("settle", onSettle);
+        };
+    }, [api]);
 
     useEffect(() => {
         if (!api) return;
@@ -93,6 +123,7 @@ export default function Carousel({
             role="region"
             aria-roledescription="carousel"
             aria-label={label}
+            ref={frameRef}
             className="relative"
             onMouseEnter={() => (hold.current.hover = true)}
             onMouseLeave={() => (hold.current.hover = false)}
@@ -100,7 +131,7 @@ export default function Carousel({
             onBlur={() => (hold.current.focus = false)}
         >
             {/* 影が欠けないよう、上下に余白を取って、同じ量だけ打ち消す */}
-            <div ref={viewportRef} onDragStart={(e) => e.preventDefault()} className="-my-4 overflow-hidden py-4">
+            <div ref={viewportRef} onDragStart={(e) => e.preventDefault()} className="carousel-viewport -my-4 overflow-hidden py-4">
                 <div className={`flex ${g.track}`}>
                     {children.map((child, i) => (
                         <div key={i} role="group" aria-roledescription="slide" className={`min-w-0 shrink-0 grow-0 ${g.slide} ${slideClassName}`}>
@@ -109,6 +140,8 @@ export default function Carousel({
                     ))}
                 </div>
             </div>
+            <span aria-hidden className="carousel-bleed carousel-bleed-left" />
+            <span aria-hidden className="carousel-bleed carousel-bleed-right" />
             {showArrows && (
                 <>
                     <button type="button" aria-label={t("s001")} disabled={!canPrev} onClick={() => api?.scrollPrev()} className={`${arrowClass} left-2`}>

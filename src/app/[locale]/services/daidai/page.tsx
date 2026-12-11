@@ -31,7 +31,7 @@ export default async function DaiDaiPage() {
     const t = await getTranslations("daidaiPage");
     const platforms: Platform[] = [
         { name: "Web", status: "available", url: "https://daidai.rhing.jp" },
-        { name: "Android", status: "available", url: "https://github.com/rhing-official/DaiDai/releases/latest", note: t("s002") },
+        { name: "Android", status: "available", url: "https://groups.google.com/g/daidai-testers", note: t("s002") },
         { name: "iOS", status: "available", url: "https://testflight.apple.com/join/3VDJRTKw", note: t("s003") },
         { name: "Windows", status: "planned" },
         { name: "macOS", status: "planned" },
