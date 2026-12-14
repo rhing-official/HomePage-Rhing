@@ -20,7 +20,7 @@ export default async function AboutPage() {
                 <p className="text-on-surface-subtle tracking-wider text-sm">{t("pageTitle")}</p>
             </div>
 
-            {/* 団体理念セクション */}
+            {/* 理念セクション */}
             <section className="mb-24">
                 <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     PHILOSOPHY
@@ -38,7 +38,7 @@ export default async function AboutPage() {
                 </div>
             </section>
 
-            {/* 団体概要セクション */}
+            {/* 概要セクション */}
             <section>
                 <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     PROFILE
@@ -47,7 +47,7 @@ export default async function AboutPage() {
 
                 <div className="w-full">
                     <dl className="divide-y divide-outline-variant border-b border-outline-variant">
-                        {/* 団体名 */}
+                        {/* 名前 */}
                         <div className="py-8 flex flex-col md:flex-row gap-4 md:gap-12 hover:bg-surface-container transition-colors px-4">
                             <dt className="w-48 shrink-0 font-bold text-on-surface tracking-wider">{t("rows.name")}</dt>
                             <dd className="text-on-surface-variant">Rhing</dd>

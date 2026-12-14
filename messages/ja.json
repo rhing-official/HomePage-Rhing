@@ -43,7 +43,7 @@
     "heroLine2": "縛らない。",
     "cards": {
       "about": {
-        "title": "団体概要・理念",
+        "title": "概要・理念",
         "desc": "理念と組織について"
       },
       "services": {
@@ -112,11 +112,11 @@
     "recaptchaNote": "このフォームは、reCAPTCHAで保護されています。"
   },
   "about": {
-    "metaTitle": "団体概要・理念 | Rhing",
-    "metaDescription": "Rhingの団体概要と、名前に込められた理念について",
-    "pageTitle": "団体概要・理念",
+    "metaTitle": "概要・理念 | Rhing",
+    "metaDescription": "Rhingの概要と、名前に込められた理念について",
+    "pageTitle": "概要・理念",
     "philosophy": "理念",
-    "originTitle": "【団体名の由来について】",
+    "originTitle": "【名前の由来について】",
     "origin1": "Rhingという名前は、代表者の故郷である長野県飯田市の「林檎（りんご）」と、人と人を結ぶ「輪（リング）」に由来しています。",
     "origin2": "我々は、飯田の地で代々受け継がれてきた「結」の精神をデジタル社会に実現することを目指しています。",
     "profile": "概要",
@@ -127,7 +127,7 @@
     "biz2": "コミュニティ運営",
     "biz3": "ユーザーサポート",
     "rows": {
-      "name": "団体名",
+      "name": "名前",
       "founded": "設立",
       "representative": "代表者",
       "business": "事業内容",
