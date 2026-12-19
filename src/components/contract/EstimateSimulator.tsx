@@ -95,7 +95,7 @@ function Result({ estimate, summary }: { estimate: Estimate; summary: string }) 
             </p>
 
             <Link
-                href={`/contact?type=business&message=${encodeURIComponent(message)}`}
+                href={`/contact/business?message=${encodeURIComponent(message)}`}
                 className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-primary text-on-primary px-8 py-3.5 rounded-full font-bold tracking-wider hover:bg-primary/90 hover:shadow-elevation-2 transition-all"
             >
                 この内容でご相談する

@@ -62,7 +62,7 @@ export function ContractFooter({ disclaimer }: { disclaimer: string }) {
         <>
             <p className="text-xs text-on-surface-subtle leading-relaxed">{disclaimer}</p>
             <div className="flex justify-center">
-                <CtaCard href="/contact?type=business" label="CONTACT" title="ご相談・お見積もり" caption="ご依頼の内容を、こちらからお知らせください" />
+                <CtaCard href="/contact/business" label="CONTACT" title="ご相談・お見積もり" caption="ご依頼の内容を、こちらからお知らせください" />
             </div>
         </>
     );

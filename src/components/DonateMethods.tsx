@@ -109,7 +109,7 @@ export default function DonateMethods() {
                         <li>
                             {t.rich("btcHelp", {
                                 contact: (chunks) => (
-                                    <Link href="/contact?type=user" className="underline underline-offset-4 hover:text-on-surface transition-colors">
+                                    <Link href="/contact/user" className="underline underline-offset-4 hover:text-on-surface transition-colors">
                                         {chunks}
                                     </Link>
                                 ),

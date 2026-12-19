@@ -6,6 +6,8 @@ import Script from "next/script";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { uploadContactAttachment } from "@/lib/firebaseStorage";
+import Select, { type SelectOption } from "@/components/ui/Select";
+import { contactPathFor, contactTypeFromQuery, type ContactType } from "@/lib/contactType";
 
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 const MAX_ATTACHMENTS = 3;
@@ -25,13 +27,39 @@ async function getRecaptchaToken(): Promise<string> {
     });
 }
 
-export default function ContactForm() {
+export default function ContactForm({ type }: { type?: ContactType }) {
     const t = useTranslations("contact");
     const searchParams = useSearchParams();
     const typeQuery = searchParams.get("type");
 
-    // 🌟 修正ポイント: 欠落していた activeTab の状態（State）定義を追加します
-    const [activeTab, setActiveTab] = useState<"user" | "business">(typeQuery === "business" ? "business" : "user");
+    // 種類の優先順位は、パスの type（/contact/user など）、旧クエリ（?type=）、既定の利用者向けの順
+    const initialType = type ?? contactTypeFromQuery(typeQuery);
+    const [activeTab, setActiveTab] = useState<ContactType>(initialType ?? "user");
+
+    // タブを押したら、URLも種類のパスへ追従させる。履歴は積まず、クエリは保つ
+    const selectTab = (next: ContactType) => {
+        setActiveTab(next);
+        window.history.replaceState(null, "", contactPathFor(window.location.pathname, next) + window.location.search + window.location.hash);
+    };
+
+    // お問い合わせ種別。一覧は、個人向けと法人向けで違う。値は日本語の固定の文字列で、送信先の集計がそのまま読む
+    const categoryOptions: SelectOption[] =
+        activeTab === "user"
+            ? [
+                  { value: "サービスの使い方について", label: t("catUsage") },
+                  { value: "不具合の報告", label: t("catBug") },
+                  { value: "子どもの安全に関する通報", label: t("catSafety") },
+                  { value: "ご意見・ご要望", label: t("catFeedback") },
+                  { value: "その他", label: t("catOther") },
+              ]
+            : [
+                  { value: "協業・提携について", label: t("catPartner") },
+                  { value: "取材・メディア掲載について", label: t("catPress") },
+                  { value: "その他", label: t("catOther") },
+              ];
+    const [category, setCategory] = useState(searchParams.get("category") ?? "");
+    // 個人向けと法人向けを切り替えて、選んでいた種別が一覧に無くなったら、未選択へ戻す。以前の select も、同じ動きだった
+    const categoryValue = categoryOptions.some((o) => o.value === category) ? category : "";
 
     // 送信ステータスを管理する状態
     const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -45,9 +73,8 @@ export default function ContactForm() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        if (typeQuery === "business") setActiveTab("business");
-        if (typeQuery === "user") setActiveTab("user");
-    }, [typeQuery]);
+        if (initialType) setActiveTab(initialType);
+    }, [initialType]);
 
     // 送信ボタンはフォームの下端に在り、押した位置のままだと、完了の表示が画面の上に隠れる。最上部へ飛ばす。
     // behaviorを明示して、滑らかなスクロールの設定が有るブラウザでも飛ばす（ScrollToTop.tsxと同じ）
@@ -160,7 +187,7 @@ export default function ContactForm() {
             <div className="flex justify-center gap-4 sm:gap-12 border-b border-outline-variant mb-12">
                 <button
                     disabled={status === "submitting"}
-                    onClick={() => setActiveTab("user")}
+                    onClick={() => selectTab("user")}
                     className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "user" ? "border-b-2 border-primary text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
                         } disabled:opacity-50`}
                 >
@@ -168,7 +195,7 @@ export default function ContactForm() {
                 </button>
                 <button
                     disabled={status === "submitting"}
-                    onClick={() => setActiveTab("business")}
+                    onClick={() => selectTab("business")}
                     className={`px-4 sm:px-8 py-4 text-center font-bold tracking-widest transition-colors ${activeTab === "business" ? "border-b-2 border-primary text-blue-600 dark:text-blue-400" : "text-outline hover:text-on-surface-variant"
                         } disabled:opacity-50`}
                 >
@@ -261,24 +288,15 @@ export default function ContactForm() {
                         {/* お問い合わせ種別 */}
                         <div>
                             <label htmlFor="category" className="block text-sm font-bold text-on-surface-variant mb-2">{t("category")} <span className="text-red-500 dark:text-red-400 ml-1 text-xs font-normal">{t("required")}</span></label>
-                            <select id="category" name="お問い合わせ種別" required defaultValue={searchParams.get("category") ?? ""} className="w-full px-4 py-3 bg-surface-container-lowest/50 border border-glass-edge/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest/80 transition-all appearance-none cursor-pointer">
-                                <option value="" className="text-on-surface bg-surface-container-lowest">{t("categoryPlaceholder")}</option>
-                                {activeTab === "user" ? (
-                                    <>
-                                        <option value="サービスの使い方について" className="text-on-surface bg-surface-container-lowest">{t("catUsage")}</option>
-                                        <option value="不具合の報告" className="text-on-surface bg-surface-container-lowest">{t("catBug")}</option>
-                                        <option value="子どもの安全に関する通報" className="text-on-surface bg-surface-container-lowest">{t("catSafety")}</option>
-                                        <option value="ご意見・ご要望" className="text-on-surface bg-surface-container-lowest">{t("catFeedback")}</option>
-                                        <option value="その他" className="text-on-surface bg-surface-container-lowest">{t("catOther")}</option>
-                                    </>
-                                ) : (
-                                    <>
-                                        <option value="協業・提携について" className="text-on-surface bg-surface-container-lowest">{t("catPartner")}</option>
-                                        <option value="取材・メディア掲載について" className="text-on-surface bg-surface-container-lowest">{t("catPress")}</option>
-                                        <option value="その他" className="text-on-surface bg-surface-container-lowest">{t("catOther")}</option>
-                                    </>
-                                )}
-                            </select>
+                            <Select
+                                id="category"
+                                name="お問い合わせ種別"
+                                required
+                                value={categoryValue}
+                                onChange={setCategory}
+                                options={categoryOptions}
+                                placeholder={t("categoryPlaceholder")}
+                            />
                         </div>
 
                         {/* 共通項目：お問い合わせ内容 */}

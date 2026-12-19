@@ -163,7 +163,7 @@ export default async function AboutPage() {
                             <dd className="text-on-surface-variant">
                                 {t.rich("contactBody", {
                                     form: (chunks) => (
-                                        <Link href="/contact?type=user" className="underline hover:text-on-surface transition-colors">
+                                        <Link href="/contact/user" className="underline hover:text-on-surface transition-colors">
                                             {chunks}
                                         </Link>
                                     ),
@@ -209,7 +209,7 @@ export default async function AboutPage() {
                                 {t("returnsBody2")}
                                 {t.rich("returnsBody3", {
                                     form: (chunks) => (
-                                        <Link href="/contact?type=user" className="underline hover:text-on-surface transition-colors">
+                                        <Link href="/contact/user" className="underline hover:text-on-surface transition-colors">
                                             {chunks}
                                         </Link>
                                     ),

@@ -17,7 +17,7 @@ const headingClass = "text-2xl font-black text-on-surface mb-8 tracking-wide bor
 const listClass = "list-disc pl-6 space-y-3 leading-loose text-lg text-on-surface-variant";
 
 // 通報の窓口は、お問い合わせフォームの種別「子どもの安全に関する通報」。種別の値は、日本語のまま（送信先が日本語を前提とする為）
-const REPORT_FORM_HREF = "/contact?type=user&category=" + encodeURIComponent("子どもの安全に関する通報");
+const REPORT_FORM_HREF = "/contact/user?category=" + encodeURIComponent("子どもの安全に関する通報");
 
 export default async function ChildSafetyPage() {
     const t = await getTranslations("childSafety");

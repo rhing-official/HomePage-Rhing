@@ -22,6 +22,12 @@ describe("localizedMetadata", () => {
         });
     });
 
+    it("お問い合わせの種類別のパスも、言語ごとの代替を示す", () => {
+        const m = localizedMetadata("en", "/contact/user");
+        expect(m.alternates?.canonical).toBe("https://rhing.jp/en/contact/user");
+        expect(m.alternates?.languages).toMatchObject({ ja: "https://rhing.jp/contact/user", fr: "https://rhing.jp/fr/contact/user" });
+    });
+
     it("リンクのプレビュー用に、og:url と og:type を、言語ごとに出す", () => {
         const m = localizedMetadata("en", "/about");
         expect(m.openGraph).toMatchObject({ type: "website", url: "https://rhing.jp/en/about", locale: "en_US" });

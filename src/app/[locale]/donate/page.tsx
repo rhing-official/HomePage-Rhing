@@ -71,7 +71,7 @@ export default async function DonatePage() {
                     ))}
                 </dl>
                 <div className="mt-12 flex justify-center">
-                    <CtaCard href="/contact?type=user" label="CONTACT" title={t("ctaTitle")} caption={t("ctaCaption")} />
+                    <CtaCard href="/contact/user" label="CONTACT" title={t("ctaTitle")} caption={t("ctaCaption")} />
                 </div>
             </section>
         </div>

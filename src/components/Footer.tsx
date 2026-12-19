@@ -89,8 +89,8 @@ export default async function Footer() {
                                 {t("contact")}
                             </h3>
                             <ul className="space-y-4 pl-2">
-                                <li><UnderlineLink href="/contact?type=user">{t("contactUser")}</UnderlineLink></li>
-                                <li><UnderlineLink href="/contact?type=business">{t("contactBusiness")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/contact/user">{t("contactUser")}</UnderlineLink></li>
+                                <li><UnderlineLink href="/contact/business">{t("contactBusiness")}</UnderlineLink></li>
                             </ul>
                         </div>
 
