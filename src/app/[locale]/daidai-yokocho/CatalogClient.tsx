@@ -111,7 +111,8 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                 <p className="flex items-center text-sm text-on-surface-subtle md:min-h-10">
                     {kind === "petan" ? t("s003") : t("s004")}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden md:min-h-10 md:empty:flex" role="status">
+                {/* md未満では、件数もボタンも見えない時は、行ごと詰める。隠している側のボタンは数えない */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:min-h-10 max-md:[&:not(:has(>span,>[data-active]>*))]:hidden" role="status">
                     {kind === "petan" ? (
                         <>
                             {(query.trim() !== "" || activeFilterCount > 0) && (
@@ -127,9 +128,6 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                                         </button>
                                     )}
                                 </span>
-                            )}
-                            {filteredPacks.length > 0 && (
-                                <BulkAddToCartButton packs={filteredPacks} label={t("s006")} />
                             )}
                         </>
                     ) : (
@@ -148,11 +146,17 @@ export default function CatalogClient({ packs, initialKind }: { packs: StickerPa
                                 )}
                             </span>
                         )}
-                        {shownDesigns.length > 0 && (
-                            <BulkAddDesignsButton packs={shownDesigns} label={t("s007")} />
-                        )}
                         </>
                     )}
+                    {/* まとめて追加するボタンは、両方を置いたまま、選んでいない側を隠す。切り替えのたびに作り直すと、件数を
+                        数え直す間の見えない枠が下の一覧を押し下げ、0件と分かると消えて、画面が跳ねる（アプリで横スワイプを
+                        戻した時に目立った） */}
+                    <div data-active={kind === "petan" ? "" : undefined} className={kind === "petan" ? "contents" : "hidden"}>
+                        {filteredPacks.length > 0 && <BulkAddToCartButton packs={filteredPacks} label={t("s006")} />}
+                    </div>
+                    <div data-active={kind === "design" ? "" : undefined} className={kind === "design" ? "contents" : "hidden"}>
+                        {shownDesigns.length > 0 && <BulkAddDesignsButton packs={shownDesigns} label={t("s007")} />}
+                    </div>
                 </div>
             </div>
 
