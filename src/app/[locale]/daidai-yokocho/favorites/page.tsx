@@ -18,7 +18,7 @@ import StickerPackCard from "@/components/StickerPackCard";
 import DesignCard from "@/components/daidai-yokocho/DesignCard";
 import KindBadge from "@/components/daidai-yokocho/KindBadge";
 import FindInYokochoLink from "@/components/daidai-yokocho/FindInYokochoLink";
-import { SelectableItem, SelectionToolbar, useSelection } from "@/components/daidai-yokocho/Selection";
+import { CountLabel, SelectableItem, SelectionToolbar, useSelection } from "@/components/daidai-yokocho/Selection";
 import { PackGridSkeleton } from "@/components/Skeleton";
 import { flyToChip } from "@/lib/flyToChip";
 import { freezeChipCount } from "@/lib/chipCount";
@@ -158,7 +158,7 @@ export default function FavoritesPage() {
                             onAction={handleRemoveSelected}
                             trailing={
                                 <Button variant="tonal" onClick={(e) => handleAddToCart(keys.filter((k) => sel.selected.has(k)), e.currentTarget)} disabled={removing || adding || selectedCount === 0}>
-                                    {adding ? t("s004") : t("addToCart", { n: selectedCount })}
+                                    {adding ? t("s004") : <CountLabel count={selectedCount} max={keys.length} render={(n) => t("addToCart", { n })} />}
                                 </Button>
                             }
                         />

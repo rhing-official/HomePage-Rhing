@@ -45,6 +45,22 @@ function Box({ checked, onChange, label, className = "" }: { checked: boolean; o
     );
 }
 
+// 件数の入ったボタンの文言。件数が変わっても、ボタンの幅が変わらないように、同じ桁数の数字で作った文言を、
+// 見えない状態で同じ場所に重ねて、一番広い幅を確保する。キウイ丸は数字の幅が揃わず、tabular-nums も効かない
+export function CountLabel({ count, max, render }: { count: number; max: number; render: (n: string) => string }) {
+    const digits = String(max).length;
+    return (
+        <span className="inline-grid justify-items-center">
+            <span className="col-start-1 row-start-1">{render(String(count))}</span>
+            {Array.from({ length: 10 }, (_, d) => (
+                <span key={d} aria-hidden className="invisible col-start-1 row-start-1">
+                    {render(String(d).repeat(digits))}
+                </span>
+            ))}
+        </span>
+    );
+}
+
 export function SelectionToolbar({
     ids,
     selected,
@@ -79,7 +95,8 @@ export function SelectionToolbar({
                 <Box checked={all} onChange={() => (all ? onClear() : onSelectAll(ids))} label={t("s001")} />
                 {t("s001")}
             </label>
-            <span className="text-sm text-on-surface-subtle" role="status">
+            {/* 件数は、ボタンの表示に出るので、読み上げにだけ伝える。画面に出すと、幅が足りなくなって、ボタンが次の行へ落ちる */}
+            <span className="sr-only" role="status">
                 {chosen.length > 0 ? t("chosenN", { n: chosen.length }) : ""}
             </span>
             <span className="flex-1" />
@@ -89,7 +106,7 @@ export function SelectionToolbar({
                 disabled={busy || chosen.length === 0}
                 className="rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-                {busy ? t("s002") : t("actionLabel", { action: actionLabel, n: chosen.length })}
+                {busy ? t("s002") : <CountLabel count={chosen.length} max={ids.length} render={(n) => t("actionLabel", { action: actionLabel, n })} />}
             </button>
             {trailing}
         </div>

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { auth, onAuthStateChanged, type User } from "@/lib/firebaseAuth";
+import { isEmbedSignInPending, subscribeEmbedSignIn } from "@/lib/embedAuthState";
 import { getOwnedStickerEntries, type StickerPack } from "@/lib/stickerPacks";
 import { listOwnedThemePackEntries, type PublicThemePack } from "@/lib/themePackReview";
 import { uninstallStickerPack, uninstallThemePack } from "@/lib/firebaseFunctions";
@@ -47,10 +48,18 @@ export default function OwnedPage() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => onAuthStateChanged(auth, (u) => {
-        setUser(u);
-        setReady(true);
-    }), []);
+    useEffect(() => {
+        const off = onAuthStateChanged(auth, (u) => {
+            setUser(u);
+            // アプリ内のトークンでのサインイン中は、nullでも未ログインとは限らない。終わるまで待つ
+            if (u || !isEmbedSignInPending()) setReady(true);
+        });
+        const offEmbed = subscribeEmbedSignIn(() => setReady(true));
+        return () => {
+            off();
+            offEmbed();
+        };
+    }, []);
 
     // 未ログインならログインページに送り、処理後はこのページへ自動で戻す。
     useEffect(() => {
