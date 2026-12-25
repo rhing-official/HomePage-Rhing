@@ -396,10 +396,9 @@ body[data-locale-leaving] :is(main, [data-locale-fade]) {
     }
     html[data-recede="tilt"] .page-frame {
         border-radius: 28px;
+        /* 右へずらした面の影は付けない。ページが二重に見える（2026-12-25、ユーザー報告） */
         box-shadow:
             0 0 0 1px var(--color-outline-variant),
-            9px 0 0 -3px var(--color-surface-container),
-            18px 0 0 -6px var(--color-surface-container-high),
             var(--shadow-elevation-3);
     }
     /* 右端から引き出している間（Header.tsx）。--recede-progress（0 が水平、1 が全開の傾き）に合わせて、指に追従する。
@@ -415,8 +414,6 @@ body[data-locale-leaving] :is(main, [data-locale-fade]) {
         border-radius: calc(var(--recede-progress, 0) * 28px);
         box-shadow:
             0 0 0 1px var(--color-outline-variant),
-            9px 0 0 -3px var(--color-surface-container),
-            18px 0 0 -6px var(--color-surface-container-high),
             var(--shadow-elevation-3);
     }
     /* ドロワーから選んだ遷移は、ぼかしで現れず、傾きが戻る動きを見せる。
@@ -568,47 +565,4 @@ html:lang(ja) footer :is(a, h3) {
    display: noneは、判定に影響する恐れが有るので使わない */
 .grecaptcha-badge {
     visibility: hidden;
-}
-
-/* カルーセルを、ドラッグしている間だけ、左右の端のカードをぼかして薄く消す（滲み。ui/Carousel.tsx が data-dragging を付ける）。
-   --carousel-edge を 0 から広げて、ビューポートの端のマスクを動かす。端の帯は、ぼかしの強さに傾斜を付ける。
-   時間とイージングは、他の滲み（page-blur-in）に合わせる */
-@property --carousel-edge {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-.carousel-viewport {
-    --carousel-edge: 0px;
-    transition: --carousel-edge 0.3s ease-in-out;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--carousel-edge), #000 calc(100% - var(--carousel-edge)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 var(--carousel-edge), #000 calc(100% - var(--carousel-edge)), transparent);
-}
-[data-dragging] > .carousel-viewport {
-    --carousel-edge: 56px;
-}
-.carousel-bleed {
-    position: absolute;
-    top: -1rem;
-    bottom: -1rem;
-    width: 56px;
-    z-index: 5;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-}
-.carousel-bleed-left {
-    left: 0;
-    -webkit-mask-image: linear-gradient(to right, #000, transparent);
-    mask-image: linear-gradient(to right, #000, transparent);
-}
-.carousel-bleed-right {
-    right: 0;
-    -webkit-mask-image: linear-gradient(to left, #000, transparent);
-    mask-image: linear-gradient(to left, #000, transparent);
-}
-[data-dragging] > .carousel-bleed {
-    opacity: 1;
 }

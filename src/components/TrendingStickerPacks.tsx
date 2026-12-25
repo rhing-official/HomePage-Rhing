@@ -21,7 +21,7 @@ export default function TrendingStickerPacks({ packs, designs = [] }: { packs: S
     const creatorOf = (id: string) => (creatorProfiles ? (creatorProfiles.get(id) ?? null) : undefined);
 
     return (
-        <Carousel label="daidai横丁の人気のぺったんと意匠" slideClassName="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/5">
+        <Carousel label="daidai横丁の人気のぺったんと意匠" slideClassName="basis-[calc(min(100%,96rem)_-_8px)] sm:basis-[calc((min(100%,96rem)_-_8px)/2)] lg:basis-[calc((min(100%,96rem)_-_8px)/3)] xl:basis-[calc((min(100%,96rem)_-_8px)/5)]">
             {[
                 ...packs.map((pack) => (
                     <div key={`petan:${pack.id}`} className="relative h-full">

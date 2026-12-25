@@ -54,8 +54,11 @@ async function TrendingSection() {
     const { petan: trendingPacks, designs } = pickTrendingSlots(trendingPetan, trendingDesigns);
     if (trendingPacks.length === 0 && designs.length === 0) return null;
     return (
-        <section className="container mx-auto px-4 py-24 max-w-screen-2xl">
-            <TrendingHeader />
+        // カルーセルは、画面の横いっぱいに広げるので、見出しだけを枠の中に置く
+        <section className="py-24">
+            <div className="container mx-auto px-4 max-w-screen-2xl">
+                <TrendingHeader />
+            </div>
             <CartProvider>
                 <TrendingStickerPacks packs={trendingPacks} designs={designs} />
             </CartProvider>
@@ -91,9 +94,9 @@ export default async function Home() {
                 <TrendingSection />
             </Suspense>
 
-            <section className="container mx-auto px-4 py-24 max-w-screen-2xl">
+            <section className="py-24">
                 {/* 見出しと「全てのニュース」ボタン */}
-                <div className="flex flex-col items-center mb-16">
+                <div className="flex flex-col items-center mb-16 px-4">
                     <p className="text-sm font-bold text-outline tracking-[0.2em] mb-2 uppercase">NEWS</p>
                     <h2 className="text-3xl font-bold tracking-widest text-on-surface mb-8">{t("news")}</h2>
 
@@ -103,7 +106,7 @@ export default async function Home() {
                 </div>
 
                 {/* カルーセル（6つまで表示） */}
-                <Carousel label={t("news")} gap="10" slideClassName="basis-full sm:basis-1/2 lg:basis-1/3">
+                <Carousel label={t("news")} gap="10" slideClassName="basis-[calc(min(100%,96rem)_+_8px)] sm:basis-[calc((min(100%,96rem)_+_8px)/2)] lg:basis-[calc((min(100%,96rem)_+_8px)/3)]">
                     {newsList.slice(0, 6).map((news) => (
                         <a
                             href={news.url}

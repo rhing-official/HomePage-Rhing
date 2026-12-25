@@ -1,19 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { carouselLayout } from "@/lib/carouselLayout";
 
-// 横に並べた項目を、ドラッグ・スワイプ・矢印で送るカルーセル（embla-carousel）。
+// 画面の横いっぱいに並べた項目を、ドラッグ・スワイプ・矢印で送るカルーセル（embla-carousel）。
 // 一定の間隔で自動で送り、端まで来たら、最初へ戻ってループする。マウスを載せている間、指で触れている間、フォーカスが中に有る間、タブが隠れている間は、止める。
-// 全ての項目が収まる幅では、送れないので、動かさず、矢印も出さない。項目の幅は、slideClassName（basis-*）で決める。
+// 項目が画面の横を埋めない時は、中央に寄せて静止させ、送る操作も矢印も無くす（判定は lib/carouselLayout.ts）。
+// 項目の幅は、slideClassName（basis-*）で決める。カードの間隔は、各項目の左右の余白にする（中央寄せがずれないように）。
 // Tailwind は、完成した文字列しか拾えないので、間隔は、決めた値の名前で選ぶ。
-// ドラッグしている間（離して止まるまで）だけ、左右の端のカードを、ぼかして薄く消す（滲み。globals.css の carousel-bleed）。
-// 自動送りと矢印では、触れないので、出ない。再描画を避けるため、状態ではなく、枠の data-dragging 属性で切り替える。
 const GAPS = {
-    "6": { track: "-ml-6", slide: "pl-6" },
-    "10": { track: "-ml-10", slide: "pl-10" },
+    "6": "px-3",
+    "10": "px-5",
 } as const;
 
 const arrowClass =
@@ -33,12 +33,20 @@ export default function Carousel({
     autoplayMs?: number;
 }) {
     const t = useTranslations("carousel");
+    const [{ moving, copies }, setLayout] = useState({ moving: false, copies: 1 });
     // 常に1枚ずつ送る（"auto" だと、端の近くで、1枚送りと複数枚送りが混ざる）
-    // loop: 端から端へ、続けて送れる。項目が少なく、幅に収まる時は、embla が自動でループを切る
-    const [viewportRef, api] = useEmblaCarousel({ align: "start", slidesToScroll: 1, loop: true });
+    // active: false の間は、embla は何もしない（ドラッグもスワイプも効かない）
+    const [emblaRef, api] = useEmblaCarousel({ active: moving, align: "center", slidesToScroll: 1, loop: true });
+    const viewportElement = useRef<HTMLDivElement | null>(null);
+    const viewportRef = useCallback(
+        (el: HTMLDivElement | null) => {
+            viewportElement.current = el;
+            emblaRef(el);
+        },
+        [emblaRef],
+    );
     // 自動で送るのを止める理由。どれか1つでも立っている間は、送らない
     const hold = useRef({ hover: false, focus: false, touch: false });
-    const frameRef = useRef<HTMLDivElement>(null);
     const [canPrev, setCanPrev] = useState(false);
     const [canNext, setCanNext] = useState(false);
 
@@ -59,35 +67,26 @@ export default function Carousel({
         };
     }, [api, update]);
 
-    // 滲みの表示。触れた時に出し、離して止まった（settle）時に消す。動かさずに離した時は settle が来ないので、時間で消す
-    useEffect(() => {
-        if (!api) return;
-        const frame = frameRef.current;
-        if (!frame) return;
-        let fallback: number | undefined;
-        const show = () => {
-            window.clearTimeout(fallback);
-            frame.dataset.dragging = "";
+    // 画面の幅と項目の幅を測って、送るか静止するかを決める。
+    // 幅は computed style で読む。ドロワーを開いて、ページが縮んで傾いている間も、値が変わらない
+    const count = children.length;
+    useLayoutEffect(() => {
+        const viewport = viewportElement.current;
+        const slide = viewport?.firstElementChild?.firstElementChild;
+        if (!viewport || !slide) return;
+        const measure = () => {
+            const next = carouselLayout(viewport.clientWidth, parseFloat(getComputedStyle(slide).width), count);
+            setLayout((prev) => (prev.moving === next.moving && prev.copies === next.copies ? prev : next));
         };
-        const hide = () => {
-            window.clearTimeout(fallback);
-            delete frame.dataset.dragging;
-        };
-        const onUp = () => {
-            window.clearTimeout(fallback);
-            fallback = window.setTimeout(hide, 400);
-        };
-        // 離した後、動き続けている間は、settle が来るまで、出し続ける
-        const onSettle = () => hide();
-        api.on("pointerDown", show).on("pointerUp", onUp).on("settle", onSettle);
-        return () => {
-            window.clearTimeout(fallback);
-            api.off("pointerDown", show).off("pointerUp", onUp).off("settle", onSettle);
-        };
-    }, [api]);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(viewport);
+        observer.observe(slide);
+        return () => observer.disconnect();
+    }, [count]);
 
     useEffect(() => {
-        if (!api) return;
+        if (!api || !moving) return;
         let timer: number | undefined;
         const stop = () => window.clearInterval(timer);
         const start = () => {
@@ -112,18 +111,18 @@ export default function Carousel({
             stop();
             api.off("pointerDown", onDown).off("pointerUp", onUp).off("select", start);
         };
-    }, [api, autoplayMs]);
+    }, [api, autoplayMs, moving]);
 
     const g = GAPS[gap];
-    const showArrows = canPrev || canNext;
+    const showArrows = moving && (canPrev || canNext);
 
     return (
         <div
-            data-no-drawer-swipe
+            // 静止している時は、この上からの左への引きで、ドロワーを開ける
+            data-no-drawer-swipe={moving ? "" : undefined}
             role="region"
             aria-roledescription="carousel"
             aria-label={label}
-            ref={frameRef}
             className="relative"
             onMouseEnter={() => (hold.current.hover = true)}
             onMouseLeave={() => (hold.current.hover = false)}
@@ -132,16 +131,17 @@ export default function Carousel({
         >
             {/* 影が欠けないよう、上下に余白を取って、同じ量だけ打ち消す */}
             <div ref={viewportRef} onDragStart={(e) => e.preventDefault()} className="carousel-viewport -my-4 overflow-hidden py-4">
-                <div className={`flex ${g.track}`}>
-                    {children.map((child, i) => (
-                        <div key={i} role="group" aria-roledescription="slide" className={`min-w-0 shrink-0 grow-0 ${g.slide} ${slideClassName}`}>
-                            {child}
-                        </div>
-                    ))}
+                <div className={`flex ${moving ? "" : "justify-center"}`}>
+                    {Array.from({ length: copies }, (_, copy) =>
+                        children.map((child, i) => (
+                            // 2組目からは、送りを続ける為の複製なので、読み上げない
+                            <div key={`${copy}-${i}`} role="group" aria-roledescription="slide" aria-hidden={copy > 0 || undefined} className={`min-w-0 shrink-0 grow-0 ${g} ${slideClassName}`}>
+                                {child}
+                            </div>
+                        )),
+                    )}
                 </div>
             </div>
-            <span aria-hidden className="carousel-bleed carousel-bleed-left" />
-            <span aria-hidden className="carousel-bleed carousel-bleed-right" />
             {showArrows && (
                 <>
                     <button type="button" aria-label={t("s001")} disabled={!canPrev} onClick={() => api?.scrollPrev()} className={`${arrowClass} left-2`}>
