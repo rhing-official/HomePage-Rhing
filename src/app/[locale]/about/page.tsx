@@ -22,7 +22,7 @@ export default async function AboutPage() {
 
             {/* 理念セクション */}
             <section className="mb-24">
-                <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
+                <h2 className="text-2xl font-bold mb-4 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     PHILOSOPHY
                     <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("philosophy")}</span>
                 </h2>
@@ -40,7 +40,7 @@ export default async function AboutPage() {
 
             {/* 概要セクション */}
             <section>
-                <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
+                <h2 className="text-2xl font-bold tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     PROFILE
                     <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("profile")}</span>
                 </h2>
@@ -122,13 +122,13 @@ export default async function AboutPage() {
 
             {/* 特定商取引法に基づく表記セクション */}
             <section id="tokushoho" className="mt-24">
-                <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
+                <h2 className="text-2xl font-bold tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     LEGAL NOTICE
                     <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("legalNotice")}</span>
                 </h2>
 
                 {locale !== "ja" && (
-                    <p className="mb-6 text-sm text-on-surface-subtle leading-relaxed">{t("legalTranslationNote")}</p>
+                    <p className="pt-4 text-sm text-on-surface-subtle leading-relaxed">{t("legalTranslationNote")}</p>
                 )}
 
                 <div className="w-full">

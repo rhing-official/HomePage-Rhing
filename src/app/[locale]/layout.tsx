@@ -101,6 +101,9 @@ export default async function RootLayout({
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
                 />
 
+                {/* ライトとダークの切り替えの間だけ、背景色を受け持つ面（globals.cssの.theme-backdrop） */}
+                <div className="theme-backdrop" aria-hidden />
+
                 <NextIntlClientProvider>
                 <LocaleChangeWatcher />
                 {/* ヘッダーの読み込み */}

@@ -588,7 +588,7 @@ export default function FinancialClient({ years: yearsProp }: { years: Record<st
                     </div>
                 ) : current && currentMonth ? (
                     <div className="w-full">
-                        <h2 className="text-2xl font-bold mb-10 tracking-widest text-on-surface border-b border-outline-variant pb-4">
+                        <h2 className="text-2xl font-bold mb-4 tracking-widest text-on-surface border-b border-outline-variant pb-4">
                             {t("monthlyReport", { year: yearLabel(activeYear), tab: tabLabel(activeTab) })}
                         </h2>
 

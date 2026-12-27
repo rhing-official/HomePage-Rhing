@@ -32,7 +32,7 @@ export default async function DonatePage() {
 
             {/* 趣旨 */}
             <section className="mb-24">
-                <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
+                <h2 className="text-2xl font-bold mb-4 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     SUPPORT
                     <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("supportSub")}</span>
                 </h2>
@@ -49,7 +49,7 @@ export default async function DonatePage() {
 
             {/* お支払い方法 */}
             <section className="mb-24">
-                <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
+                <h2 className="text-2xl font-bold mb-4 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     METHOD
                     <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("methodSub")}</span>
                 </h2>
@@ -58,7 +58,7 @@ export default async function DonatePage() {
 
             {/* よくある質問 */}
             <section>
-                <h2 className="text-2xl font-bold mb-10 tracking-widest border-b border-outline-variant pb-4 text-on-surface">
+                <h2 className="text-2xl font-bold tracking-widest border-b border-outline-variant pb-4 text-on-surface">
                     FAQ
                     <span className="block text-sm text-on-surface-subtle font-normal mt-2 tracking-normal">{t("faqSub")}</span>
                 </h2>

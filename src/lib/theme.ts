@@ -1,3 +1,5 @@
+import { hideParticlesUnderCards } from "./particleMask";
+
 // 表示のテーマ（システムに合わせる・ライト・ダーク）。選んだ値は、このブラウザのlocalStorageに保存する。
 // 描画の前に`<html>`へ`dark`を付ける処理は、layout.tsxのTHEME_INIT_SCRIPTが行う（ちらつきを避けるため）。
 
@@ -50,9 +52,16 @@ export function setPreference(pref: ThemePreference): void {
     if (typeof document.startViewTransition === "function") {
         // 切り替えの間だけ、<html> に theme-flip を付ける。他の View Transition（上へ戻るなど）は、滲みのまま
         const html = document.documentElement;
+        // 本文の横帯を、今見えている範囲に置く為の位置（globals.css の theme-page）
+        html.style.setProperty("--theme-flip-top", `${window.scrollY}px`);
         html.classList.add("theme-flip");
+        // 粒子を別の層にする時（globals.css）だけ、カードの下の粒子を切り抜く
+        const showParticles = html.dataset.recede || html.dataset.embed ? () => {} : hideParticlesUnderCards();
         const transition = document.startViewTransition(apply);
-        const clear = () => html.classList.remove("theme-flip");
+        const clear = () => {
+            html.classList.remove("theme-flip");
+            showParticles();
+        };
         transition.finished.then(clear, clear);
     } else {
         apply();
