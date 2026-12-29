@@ -24,14 +24,14 @@ const appServices: Service[] = [
         category: "Messages",
         link: "/services/daidai",
         bgColor: "bg-outline/60",
-        image: "/logos/daidai.png",
+        image: "/logos/daidai-d.png",
     },
     {
         id: "daidai-yokocho",
         category: "Store",
         link: "/services/daidai-yokocho",
         bgColor: "bg-outline-variant/60",
-        image: "/logos/daidai-yokocho.png",
+        image: "/logos/daidai-yokocho-d.png",
     },
     {
         id: "dolce",
