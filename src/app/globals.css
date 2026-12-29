@@ -429,6 +429,34 @@ html.theme-flip::view-transition-old(theme-page) {
     }
 }
 
+/* 後ろに絵（html[data-recede]::before）を敷く画面では、ドロワーの面を透かして、絵を見せる。条件は、絵と同じにする。
+   絵の無い画面は、透かすとページの文字が重なって読めないので、そのままにする。
+   ぼかすと鉛筆の線が消えるので、ぼかしは掛けない。項目の位置と大きさは変えない。絵の上でも読めるよう、選んでいない項目は、薄めない（2026-12-29、ユーザー指示） */
+@media (orientation: portrait) or (min-height: 600px) {
+    nav[data-drawer] {
+        background-color: color-mix(in oklab, var(--color-surface) 45%, transparent);
+        backdrop-filter: none;
+    }
+    nav[data-drawer] [data-drawer-href].text-on-surface-variant\/70 {
+        color: var(--color-on-surface-variant);
+    }
+    /* 絵の線が文字に重なる所でも読めるよう、文字の周りだけ、面の色でふちを取る */
+    nav[data-drawer] :is(a, button) {
+        text-shadow: 0 0 3px var(--color-surface), 0 0 6px var(--color-surface), 0 0 10px var(--color-surface);
+    }
+    /* 選んでいる項目の青は、絵の上では薄く見えるので、ライトだけ少し濃くする */
+    html:not(.dark) nav[data-drawer] [data-drawer-href].text-primary-text {
+        color: color-mix(in oklab, var(--color-primary-text) 80%, black);
+    }
+    /* ダークは、透けた絵が面より明るいので、面を少し濃くして、文字も明るくする */
+    .dark nav[data-drawer] {
+        background-color: color-mix(in oklab, var(--color-surface) 66%, transparent);
+    }
+    .dark nav[data-drawer] [data-drawer-href].text-on-surface-variant\/70 {
+        color: var(--color-on-surface);
+    }
+}
+
 /* 画面遷移で、新しいページが滲んで現れる（template.tsx）。
    fill-modeをbackwardsにして、終わった後にfilterを残さない（残すと、中のposition: fixedの基準が変わる） */
 @keyframes page-blur-in {
@@ -501,13 +529,13 @@ body[data-locale-leaving] :is(main, [data-locale-fade]) {
         position: fixed;
         z-index: 10;
         top: 50%;
-        /* 絵の一辺は、画面の縦横比ごとの拡大率（--drawer-bg-size、下の @media で決める）。絵の中の鳥（左から約64%）が、画面の幅の約70%の所に来るように置く */
+        /* 絵の一辺は、画面の縦横比ごとの拡大率（--drawer-bg-size、下の @media で決める）。絵の左から約64%の所が、画面の幅の約70%の所に来るように置く */
         --drawer-bg-size: 160vmin;
         left: calc(70vw - 0.64 * var(--drawer-bg-size));
         width: var(--drawer-bg-size);
         height: var(--drawer-bg-size);
         transform: translateY(-50%);
-        background: url("/illustrations/drawer-background.webp") center / cover no-repeat;
+        background: url("/illustrations/drawer-background-rhing.webp") center / cover no-repeat;
         border-radius: 3%;
         opacity: 0;
         pointer-events: none;
