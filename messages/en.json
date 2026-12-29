@@ -2126,5 +2126,17 @@
     "m004": "This image cannot be loaded",
     "m005": "Animated images cannot be shrunk. Choose one that is {v1} MB or less and {v2}px or less on the long side.",
     "m006": "The file must be {v1} MB or less."
-  }
+  },
+    "yokochoWalk": {
+        "title": "Walk through daidai Yokocho | Rhing",
+        "description": "Walk from the alley through the noren curtain and pick stickers inside the daidai Yokocho shop.",
+        "heading": "Walk through the daidai Yokocho shop",
+        "alley": "Scroll down to walk to the shop",
+        "noren": "Through the curtain",
+        "interior": "Welcome",
+        "products": "New stickers",
+        "empty": "Stickers are coming soon",
+        "toList": "View as a list",
+        "enter": "Walk into the shop"
+    }
 }

@@ -2126,5 +2126,17 @@
     "m004": "Cette image ne peut pas être chargée",
     "m005": "Les images animées ne peuvent pas être réduites. Choisissez-en une de {v1} Mo maximum et de {v2} px maximum sur le grand côté.",
     "m006": "Le fichier doit faire {v1} Mo maximum."
-  }
+  },
+    "yokochoWalk": {
+        "title": "Visiter daidai Yokocho | Rhing",
+        "description": "Depuis la ruelle, passez le rideau noren et choisissez des autocollants dans la boutique daidai Yokocho.",
+        "heading": "Visiter la boutique daidai Yokocho",
+        "alley": "Faites défiler pour avancer vers la boutique",
+        "noren": "Passez le rideau",
+        "interior": "Bienvenue",
+        "products": "Nouveaux autocollants",
+        "empty": "Les autocollants arrivent bientôt",
+        "toList": "Voir la liste",
+        "enter": "Entrer dans la boutique"
+    }
 }

@@ -562,6 +562,10 @@ body[data-locale-leaving] :is(main, [data-locale-fade]) {
     html[data-recede] .page-shell {
         transform: translateY(calc(var(--recede-offset, 0px) * -1));
     }
+    /* 「店内を歩く」の固定した画面（WalkExperience.tsx）。傾いた枠の中では sticky が効かず、画面の外へ出る為、固定していた分だけ下げる */
+    html[data-recede] .walk-pin {
+        translate: 0 var(--walk-stuck, 0px);
+    }
     html[data-recede="tilt"] .page-frame {
         border-radius: 28px;
         /* 右へずらした面の影は付けない。ページが二重に見える（2026-12-25、ユーザー報告） */

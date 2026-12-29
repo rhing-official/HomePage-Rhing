@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { path: '', priority: 1.0, changefreq: 'daily' },
         { path: '/about', priority: 0.8, changefreq: 'monthly' },
         { path: '/daidai-yokocho', priority: 0.8, changefreq: 'daily' }, // daidai横丁のトップ（ぺったんと意匠の一覧）
+        { path: '/daidai-yokocho/walk', priority: 0.7, changefreq: 'daily' }, // daidai横丁の店内を歩くページ
         { path: '/services', priority: 0.8, changefreq: 'monthly' },
         { path: '/services/daidai', priority: 0.7, changefreq: 'monthly' }, // 必要に応じて追加・削除してください
         { path: '/services/daidai-yokocho', priority: 0.7, changefreq: 'monthly' },
@@ -31,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // 英語・仏語の本文を訳し終えたページだけ、言語別のURLを載せる。未訳のページは、/en・/fr でも日本語の本文が出るため、
     // 載せると、同じ内容の重複として検索エンジンに見られる。訳したら、ここへパスを足す。各ページの generateMetadata の localizedMetadata（i18n/alternates.ts）と、同じパスの組にする
-    const translatedPaths = new Set<string>(['', '/about', '/contact', '/contact/user', '/contact/business', '/services', '/legal/child-safety', '/legal/charter', '/legal/disclaimer', '/legal/terms', '/legal/creator', '/legal/delete-account', '/legal/privacy', '/services/daidai-yokocho', '/services/dolce', '/services/daidai', '/daidai-yokocho'])
+    const translatedPaths = new Set<string>(['', '/about', '/contact', '/contact/user', '/contact/business', '/services', '/legal/child-safety', '/legal/charter', '/legal/disclaimer', '/legal/terms', '/legal/creator', '/legal/delete-account', '/legal/privacy', '/services/daidai-yokocho', '/services/dolce', '/services/daidai', '/daidai-yokocho', '/daidai-yokocho/walk'])
 
     // 日本語は接頭辞なし、他の言語は /en・/fr を付ける。全ての言語のURLを、互いの代替として示す（hreflang）
     const urlFor = (locale: string, path: string) =>

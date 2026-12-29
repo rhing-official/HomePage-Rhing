@@ -2126,5 +2126,17 @@
     "idLine": "id: {id}　対応する外観: {brightness}",
     "contrastLine": "{text}。{note}",
     "contrastBase": "基準は{min}以上です。"
-  }
+  },
+    "yokochoWalk": {
+        "title": "daidai横丁を歩く | Rhing",
+        "description": "路地から暖簾をくぐり、daidai横丁の店内でぺったんを選べます。",
+        "heading": "daidai横丁の店内を歩く",
+        "alley": "下へ進むと、店へ歩きます",
+        "noren": "暖簾をくぐる",
+        "interior": "いらっしゃいませ",
+        "products": "新しいぺったん",
+        "empty": "ぺったんは準備中です",
+        "toList": "一覧で見る",
+        "enter": "店内を歩く"
+    }
 }
